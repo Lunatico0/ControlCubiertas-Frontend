@@ -149,7 +149,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
                       </div>
                     </div>
                     <Callout Icon={ReportProblemOutlinedIcon} tone="var(--ink-orange)" dashed className="">
-                      Ejes sin configurar — definí el esquema del vehículo.
+                      Ejes sin configurar: definí el esquema del vehículo.
                     </Callout>
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-[7px] text-[12.5px] font-semibold" style={{ color: v.cubiertas === 0 ? "var(--ink-orange)" : "var(--ink-teal)" }}>

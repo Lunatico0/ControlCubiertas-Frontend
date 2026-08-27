@@ -145,7 +145,7 @@ const AdminLayout = () => {
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú de administración"
               aria-expanded={menuAbierto}
-              className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-control"
+              className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-control"
               style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-2)" }}
             >
               <MenuOutlinedIcon sx={{ fontSize: 21 }} />
@@ -160,7 +160,7 @@ const AdminLayout = () => {
               onClick={() => navigate("/")}
               aria-label="Ir a la operación"
               title="Ir a la operación"
-              className="inline-flex h-10 flex-none items-center justify-center gap-2 rounded-control px-3 text-label font-semibold md:h-auto md:px-4 md:py-2.5 md:text-[13.5px]"
+              className="inline-flex h-[var(--h-control)] min-w-[var(--h-control)] flex-none items-center justify-center gap-2 rounded-control px-3 text-label font-semibold md:h-auto md:px-4 md:py-2.5 md:text-[13.5px]"
               style={{ background: "color-mix(in srgb, var(--ink-lime) 6%, transparent)", border: "1px solid color-mix(in srgb, var(--ink-lime) 45%, transparent)", color: "var(--ink-lime)" }}
             >
               <OpenInNewRoundedIcon sx={{ fontSize: 16 }} />

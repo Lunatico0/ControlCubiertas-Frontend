@@ -149,6 +149,7 @@ const Inicio = ({ onNavigate }) => {
         </span>
         <input
           ref={searchRef}
+          aria-label="Buscar cubierta por código, marca o número de serie"
           value={q}
           onChange={(e) => { setQ(e.target.value); setAbierto(true); setActivo(-1) }}
           onKeyDown={onSearchKeyDown}

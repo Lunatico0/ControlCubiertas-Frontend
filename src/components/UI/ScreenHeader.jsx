@@ -64,10 +64,14 @@ const ScreenHeader = ({ title, search, primaryAction, secondaryAction, viewToggl
   return (
     <div className="sticky top-0 z-5 px-4 pb-4 pt-4 md:px-7 md:pt-5" style={{ background: "var(--bg)", borderBottom: "1px solid var(--bd-faint)" }}>
       <div className="flex items-center gap-3 md:gap-4">
-        <h1 className="text-[21px] font-bold tracking-[-.02em] md:text-[24px]" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>{title}</h1>
+        <h1 className="min-w-0 flex-none text-[21px] font-bold tracking-[-.02em] md:text-[24px]" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>{title}</h1>
         {!isMobile && buscador}
-        <div className="ml-auto flex flex-none items-center gap-2 md:gap-4">
-          {secondaryAction}
+        {/* En mobile el secundario NO va en esta fila: baja a una propia (más abajo). Con título +
+            secundario + primario, un texto largo como "Configurar ejes (14)" empujaba al botón
+            primario CONTRA EL BORDE de la pantalla y lo dejaba inalcanzable. La fila de arriba
+            queda con dos elementos como máximo, así que siempre entra. */}
+        <div className="ml-auto flex min-w-0 flex-none items-center gap-2 md:gap-4">
+          {!isMobile && secondaryAction}
           {primaryAction && (
             <Button
               variant="lime"
@@ -91,6 +95,10 @@ const ScreenHeader = ({ title, search, primaryAction, secondaryAction, viewToggl
         </div>
       </div>
       {isMobile && buscador && <div className="mt-3">{buscador}</div>}
+      {/* El secundario en mobile: fila propia, ancho completo. Es una acción con texto largo
+          (un aviso accionable, no un botón de barra), así que a ancho completo se lee mejor que
+          comprimida al lado del primario. */}
+      {isMobile && secondaryAction && <div className="mt-3 [&>*]:w-full">{secondaryAction}</div>}
       {children}
     </div>
   )

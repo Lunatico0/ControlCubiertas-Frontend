@@ -133,8 +133,8 @@ const Comprobantes = () => {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative max-w-[340px] flex-1">
           <SearchRoundedIcon sx={{ fontSize: 17 }} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "var(--tx-7)" }} />
-          <input value={q} onChange={(e) => onSearch(e.target.value)} placeholder="Buscar N°, cubierta, patente…"
-            className="h-[42px] w-full rounded-[10px] pl-[38px] pr-3 text-[13.5px] outline-none"
+          <input value={q} onChange={(e) => onSearch(e.target.value)} placeholder="Buscar N°, cubierta, patente…" aria-label="Buscar comprobante por número, cubierta o patente"
+            className="h-[var(--h-field)] w-full rounded-control pl-[38px] pr-3 text-label outline-none"
             style={{ background: "var(--input)", border: "1px solid var(--bd)", color: "var(--tx)" }}
             onFocus={(e) => (e.target.style.borderColor = "var(--ink-lime)")} onBlur={(e) => (e.target.style.borderColor = "var(--bd)")} />
         </div>
@@ -142,7 +142,7 @@ const Comprobantes = () => {
           {FILTERS.map((f) => {
             const on = type === f.value
             return (
-              <button key={f.value} onClick={() => onFilter(f.value)} className="h-[38px] rounded-[9px] px-[14px] text-[12.5px] font-semibold"
+              <button key={f.value} onClick={() => onFilter(f.value)} className="h-[var(--h-control)] flex-none rounded-control px-[14px] text-meta font-semibold"
                 style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--elev)", color: on ? "var(--ink-lime)" : "var(--tx-4)" }}>
                 {f.label}
               </button>
@@ -174,11 +174,11 @@ const Comprobantes = () => {
             const acciones = (
               <>
                 <button onClick={() => reprint.execute({ entry: toEntry(c), tire: toTire(c) })} disabled={reprint.isPrinting} title="Reimprimir" aria-label={`Reimprimir comprobante ${c.numero}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-chip md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-chip md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                   <PrintOutlinedIcon sx={{ fontSize: 15 }} />
                 </button>
                 <button onClick={() => openView(c)} title="Ver" aria-label={`Ver comprobante ${c.numero}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-chip md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-chip md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                   <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
                 </button>
               </>

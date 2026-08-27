@@ -170,7 +170,7 @@ const Cubiertas = ({ intent, onNavigate }) => {
             {TABS.map((f) => {
               const on = tab === f.key
               return (
-                <button key={f.key} onClick={() => setTab(f.key)} className="inline-flex h-[38px] flex-none items-center gap-2 rounded-control px-[15px] text-label font-semibold"
+                <button key={f.key} onClick={() => setTab(f.key)} className="inline-flex h-[var(--h-control)] flex-none items-center gap-2 rounded-control px-[15px] text-label font-semibold"
                   style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--card)", color: on ? "var(--tx)" : "var(--tx-3)" }}>
                   {f.label}
                   <Pill className="px-[7px] py-px text-[11.5px]" style={{ fontFamily: "'IBM Plex Mono'", background: "var(--elev)", color: "var(--tx-5)" }}>{counts[f.key]}</Pill>
@@ -178,7 +178,7 @@ const Cubiertas = ({ intent, onNavigate }) => {
               )
             })}
           </div>
-          <button onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className="inline-flex h-[38px] flex-none items-center gap-2 rounded-control px-3 text-label font-semibold md:px-[14px]"
+          <button onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-label="Filtros avanzados" className="inline-flex h-[var(--h-control)] min-w-[var(--h-control)] flex-none items-center justify-center gap-2 rounded-control px-3 text-label font-semibold md:px-[14px]"
             style={{ border: `1px solid ${showFilters || activeFilters ? "var(--ink-lime)" : "var(--bd)"}`, background: showFilters || activeFilters ? tint("var(--ink-lime)", 12) : "var(--card)", color: showFilters || activeFilters ? "var(--tx)" : "var(--tx-3)" }}>
             <TuneRoundedIcon sx={{ fontSize: 16 }} />
             <span className="hidden sm:inline">Filtros</span>

@@ -135,7 +135,7 @@ const Vehiculos = ({ onNavigate, intent }) => {
             {["", ...types].map((t) => {
               const on = fType === t
               return (
-                <button key={t || "all"} onClick={() => setFType(t)} className="inline-flex h-[34px] items-center rounded-[9px] px-[13px] text-[12.5px] font-semibold"
+                <button key={t || "all"} onClick={() => setFType(t)} className="inline-flex h-[var(--h-control)] flex-none items-center rounded-control px-[13px] text-meta font-semibold"
                   style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--card)", color: on ? "var(--tx)" : "var(--tx-4)" }}>
                   {t || "Todos"}
                 </button>
@@ -206,7 +206,7 @@ const Vehiculos = ({ onNavigate, intent }) => {
                   </div>
                 ) : (
                   <div className="rounded-[9px] px-3 py-2.5 text-[12px]" style={{ background: "var(--input)", border: "1px dashed var(--bd-strong)", color: "var(--tx-5)" }}>
-                    Ejes sin configurar — abrí el detalle para configurarlos.
+                    Ejes sin configurar: abrí el detalle para configurarlos.
                   </div>
                 )}
 

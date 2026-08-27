@@ -136,7 +136,7 @@ const OperativaLayout = () => {
                 type="button"
                 onClick={() => goToRoute("/admin")}
                 aria-label="Ir al panel administrativo"
-                className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-control"
+                className="ml-auto inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-control"
                 style={{ border: "1px solid color-mix(in srgb, var(--ink-lime) 45%, transparent)", background: "color-mix(in srgb, var(--ink-lime) 8%, transparent)", color: "var(--ink-lime)" }}
               >
                 <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 20 }} />

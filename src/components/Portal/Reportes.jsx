@@ -213,11 +213,14 @@ const WearResumen = ({ wear }) => {
 }
 
 // Selector de tipo/opciones estilo diseño (native select con chevron custom).
-const Selector = ({ value, onChange, options, icon }) => (
+// `label` es OBLIGATORIO: son siete selects en la misma pantalla y ninguno tenía nombre
+// accesible, así que un lector de pantalla leía siete veces "cuadro combinado" sin decir de qué.
+// No se dibuja (el valor elegido ya se ve dentro del control); va como aria-label.
+const Selector = ({ value, onChange, options, icon, label }) => (
   <div style={{ position: "relative", flex: "none", minWidth: icon ? 180 : undefined }}>
     {icon && <span style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--tx-5)", pointerEvents: "none", display: "inline-flex" }}>{icon}</span>}
-    <select value={value} onChange={(e) => onChange(e.target.value)}
-      style={{ appearance: "none", WebkitAppearance: "none", width: icon ? "100%" : undefined, height: 34, padding: icon ? "0 30px 0 34px" : "0 30px 0 12px", border: "1px solid var(--bd-strong)", borderRadius: 8, background: "var(--elev)", color: icon ? "var(--tx)" : "var(--tx-2)", fontSize: 12.5, fontWeight: 600, fontFamily: "'IBM Plex Sans'", cursor: "pointer", outline: "none" }}>
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
+      style={{ appearance: "none", WebkitAppearance: "none", width: icon ? "100%" : undefined, height: "var(--h-control)", padding: icon ? "0 30px 0 34px" : "0 30px 0 12px", border: "1px solid var(--bd-strong)", borderRadius: "var(--radius-control)", background: "var(--elev)", color: icon ? "var(--tx)" : "var(--tx-2)", fontSize: 13, fontWeight: 600, fontFamily: "'IBM Plex Sans'", cursor: "pointer", outline: "none" }}>
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
     <span style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", color: "var(--tx-6)", pointerEvents: "none", display: "inline-flex" }}>
@@ -235,7 +238,7 @@ const ChartCard = ({ title, sub, type, onType, typeOpts, extraSelector, insight,
         <div style={{ fontSize: 12, color: "var(--tx-6)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>
       </div>
       {extraSelector}
-      {typeOpts && <Selector value={type} onChange={onType} options={typeOpts} />}
+      {typeOpts && <Selector value={type} onChange={onType} options={typeOpts} label={`Tipo de gráfico: ${title}`} />}
     </div>
     {children}
     {insight && (
@@ -371,7 +374,7 @@ const Reportes = () => {
           <p className="mt-1 text-sm" style={{ color: "var(--tx-4)" }}>Trazabilidad y rendimiento de la flota · análisis por kilometraje</p>
         </div>
         <div className="flex w-full items-center gap-3 sm:ml-auto sm:w-auto">
-          <Selector value={range} onChange={setRange} options={RANGES}
+          <Selector value={range} onChange={setRange} options={RANGES} label="Período del reporte"
             icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>} />
           <button onClick={exportCSV} className="inline-flex items-center gap-2 rounded-[10px] px-[17px] py-[11px] text-sm font-semibold"
             style={{ background: "var(--elev)", border: "1px solid var(--bd-strong)", color: "var(--tx-2)" }}>
@@ -387,7 +390,7 @@ const Reportes = () => {
       ) : (
         <>
           {/* Summary cards */}
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard variant="spread" label="Marca líder por vida útil" tint="var(--ink-lime)" icon={<EmojiEventsOutlinedIcon sx={{ fontSize: 17 }} />}
               value={data.leader?.name ?? "—"} sublabel={data.leader ? `${fmtKm(data.leader.life)} prom. de vida útil` : "Sin datos suficientes"} />
             <StatCard variant="spread" label="Vida útil promedio" tint="var(--ink-blue)" icon={<TimelineRoundedIcon sx={{ fontSize: 17 }} />}
@@ -404,12 +407,12 @@ const Reportes = () => {
               <h2 className="font-display text-[17px] font-semibold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>Ranking de marcas</h2>
               <p className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-6)" }}>Ordenado por vida útil promedio. La base para decidir qué marca conviene comprar.</p>
             </div>
-            <div className="px-6 pb-1.5 pt-3.5">
-              <div className="grid gap-3.5 border-b pb-2.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)" }}>
+            <div className="overflow-x-auto px-4 pb-1.5 pt-3.5 md:px-6">
+              <div className="grid gap-3.5 border-b pb-2.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, minWidth: 620, borderColor: "var(--bd-soft)", fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)" }}>
                 <div>#</div><div>Marca</div><div>Cubiertas</div><div>Vida útil promedio</div><div className="text-right">Recap. prom.</div><div className="text-right">Descarte</div>
               </div>
               {brandsDot.map((b, i) => (
-                <div key={b.name} className="grid items-center gap-3.5 py-[13px]" style={{ gridTemplateColumns: RANK_COLS, borderBottom: "1px solid var(--bd-faint)" }}>
+                <div key={b.name} className="grid items-center gap-3.5 py-[13px]" style={{ gridTemplateColumns: RANK_COLS, minWidth: 620, borderBottom: "1px solid var(--bd-faint)" }}>
                   <div className="font-display text-[14px] font-bold" style={{ fontFamily: "'Space Grotesk'", color: i === 0 ? "var(--ink-lime)" : i === 1 ? "var(--ink-teal)" : i === 2 ? "var(--ink-blue)" : "var(--tx-4)" }}>{i + 1}</div>
                   <div className="flex items-center gap-2.5 text-[13.5px] font-semibold" style={{ color: "var(--tx)", minWidth: 0 }}>
                     <span className="flex-none rounded-full" style={{ width: 9, height: 9, background: b.dot }} /><span className="truncate">{b.name}</span>
@@ -451,7 +454,7 @@ const Reportes = () => {
             <ChartCard title="Desgaste por vehículo" sub="Cuánto rinden las cubiertas en cada móvil y cada cuánto las rota."
               type={types.vehicle} onType={(v) => setType("vehicle", v)} typeOpts={TYPE_BAR_LINE}
               insight={vehicleInsight}
-              extraSelector={<Selector value={vehMetric} onChange={setVehMetric} options={VEH_METRICS}
+              extraSelector={<Selector value={vehMetric} onChange={setVehMetric} options={VEH_METRICS} label="Métrica por vehículo"
                 icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1" /><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M9 18h6" /></svg>} />}>
               <CatChart type={types.vehicle} data={vehicleData} unit={vehUnit} xShort={(v) => String(v).replace("Móvil ", "")} />
             </ChartCard>
@@ -463,7 +466,7 @@ const Reportes = () => {
               title="Desgaste por posición"
               sub={posVehObj ? `${posVehObj.mobile} · vista superior — km acumulado en cada posición del eje` : "Elegí un camión para ver el mapa de desgaste."}
               insight="El % de cada posición es su km acumulado relativo a la más exigida del camión (verde = poco, rojo = mucho). Deja ver si una posición o un eje entero desgasta más — señal de alineación o rotación."
-              extraSelector={<Selector value={posVeh || ""} onChange={setPosVeh} options={posOptions}
+              extraSelector={<Selector value={posVeh || ""} onChange={setPosVeh} options={posOptions} label="Vehículo para el mapa de desgaste"
                 icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1" /><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M9 18h6" /></svg>} />}>
               {wearLoading ? (
                 <p style={{ padding: "48px 0", textAlign: "center", color: "var(--tx-6)", fontSize: 13 }}>Cargando…</p>

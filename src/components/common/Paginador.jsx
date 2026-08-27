@@ -21,9 +21,11 @@ const Paginador = ({ currentPage, totalPages, goToPage, nextPage, prevPage, tota
   if (totalPages <= 1) return null
 
   const btn = (activo) => ({
-    minWidth: 34,
-    height: 34,
-    borderRadius: 9,
+    // Alto y ancho mínimo por token: 34px era imposible de acertar con el dedo, y el paginador
+    // es justamente lo que se toca al final de una lista larga en el teléfono.
+    height: "var(--h-control)",
+    minWidth: "var(--h-control)",
+    borderRadius: "var(--radius-control)",
     border: `1px solid ${activo ? "var(--ink-lime)" : "var(--bd)"}`,
     background: activo ? "color-mix(in srgb, var(--ink-lime) 12%, transparent)" : "var(--card)",
     color: activo ? "var(--tx)" : "var(--tx-3)",

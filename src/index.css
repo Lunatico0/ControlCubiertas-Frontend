@@ -252,8 +252,15 @@
 }
 
 /* Tira de chips que scrollea en horizontal (los tabs de filtro en mobile). Sin la barra visible:
-   ocupa alto propio sobre una fila de 38px y en un panel operativo se lee como un glitch. El
-   scroll sigue funcionando con el dedo, con la rueda y con `scroll-snap` en el chip. */
+   ocupa alto propio sobre una fila de 44px y en un panel operativo se lee como un glitch. El
+   scroll sigue funcionando con el dedo, con la rueda y con `scroll-snap` en el chip.
+
+   El DEGRADADO del borde derecho es lo que hace que el scroll se descubra. Sin él, el último chip
+   quedaba cortado a media palabra ("Disponib") y eso no se lee como "hay más": se lee como un
+   bug de layout. Nadie iba a deslizar para encontrar "En circulación" ni "A recapar".
+   `mask-image` se desvanece de verdad sobre cualquier fondo, así que funciona igual en los dos
+   temas sin hardcodear un color; y solo se aplica MIENTRAS haya algo por scrollear
+   (animation-timeline: scroll), así que en desktop, con todos los chips a la vista, no aparece. */
 .op-chips {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -262,6 +269,16 @@
 }
 .op-chips::-webkit-scrollbar { display: none; }
 .op-chips > * { scroll-snap-align: start; }
+
+@media (max-width: 767px) {
+  .op-chips {
+    /* El degradado vive en los últimos 28px. Padding a la derecha para que el chip no termine
+       tapado por su propio desvanecido. */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    padding-right: 14px;
+  }
+}
 
 /* Respeta a quien pidió menos movimiento en el sistema operativo. Las animaciones de entrada
    de drawer, diálogo y toast son decorativas: nada de lo que comunican se pierde sin ellas. */
