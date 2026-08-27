@@ -156,7 +156,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
                         <TripOriginOutlinedIcon sx={{ fontSize: 15 }} />{v.cubiertas} {v.cubiertas === 1 ? "cubierta" : "cubiertas"}
                       </span>
                       <span className="text-[12.5px]" style={{ color: "var(--tx-5)", fontFamily: "'IBM Plex Mono'" }}>{fmtKm(v.kilometers)}</span>
-                      <Button variant="lime" onClick={() => openEditor(v)} className="ml-auto h-10 text-[13.5px]" style={{ background: "#C4ED2B", color: "#0A0C0D" }}>
+                      <Button variant="lime" onClick={() => openEditor(v)} className="ml-auto h-10 text-[13.5px]">
                         Configurar ejes <ArrowForwardRoundedIcon sx={{ fontSize: 15 }} />
                       </Button>
                     </div>
@@ -179,7 +179,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
             </div>
             <div className="ml-auto flex items-center gap-2.5">
               <button onClick={backToList} className="h-10 rounded-[9px] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
-              <Button variant="lime" onClick={save} disabled={saving || hasPositionless} className="h-10 text-[13.5px]" style={{ background: "#C4ED2B", color: "#0A0C0D", opacity: saving || hasPositionless ? 0.5 : 1, cursor: hasPositionless ? "not-allowed" : "pointer" }}>{saving ? "Guardando…" : "Guardar esquema"}</Button>
+              <Button variant="lime" onClick={save} disabled={saving || hasPositionless} className="h-10 text-[13.5px]" style={{ opacity: saving || hasPositionless ? 0.5 : 1, cursor: hasPositionless ? "not-allowed" : "pointer" }}>{saving ? "Guardando…" : "Guardar esquema"}</Button>
             </div>
           </div>
 

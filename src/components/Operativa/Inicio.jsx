@@ -134,7 +134,7 @@ const Inicio = ({ onNavigate }) => {
   return (
     <div className="mx-auto max-w-[1000px] px-8 pb-10 pt-12">
       <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>
-        Hola, {displayName} 👋
+        Hola, {displayName}
       </h1>
       <p className="mt-[7px] text-[15px]" style={{ color: "var(--tx-4)" }}>
         {fmtFechaHora(now)} · <span style={{ color: resumenColor, fontWeight: 500 }}>{resumen}</span>
@@ -199,15 +199,16 @@ const Inicio = ({ onNavigate }) => {
         )}
       </div>
 
-      {/* Tiles de acción — SIEMPRE 3 columnas (no wrappean; se comprimen en pantallas angostas). */}
-      <div className="mt-[26px] grid grid-cols-3 gap-[14px]">
+      {/* Tiles de acción. En mobile van apilados: a 390px, tres columnas dejan cada tile en
+          ~110px y el título parte en tres líneas. La acción primaria queda primera. */}
+      <div className="mt-[26px] grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {TILES.map((t) => (
           <button
             key={t.key}
             onClick={t.onClick}
-            className="flex min-h-[130px] flex-col justify-between rounded-[14px] p-5 text-left transition"
+            className="flex min-h-[92px] flex-col justify-between gap-3 rounded-panel p-5 text-left transition sm:min-h-[130px]"
             style={t.primary
-              ? { background: "#C4ED2B", color: "#0A0C0D" } // lima brillante fijo (no var(--ink-lime), que en tema claro es verde oscuro)
+              ? { background: "var(--color-action)", color: "var(--color-action-ink)" } // superficie de acción, no tinta de acento
               : { background: "var(--card)", border: "1px solid var(--bd)", color: "var(--tx)" }}
           >
             <span className="grid h-11 w-11 place-items-center rounded-[11px]"
@@ -216,7 +217,7 @@ const Inicio = ({ onNavigate }) => {
             </span>
             <span>
               <span className="block text-[16px] font-bold" style={{ fontFamily: "'Space Grotesk'" }}>{t.title}</span>
-              <span className="mt-0.5 block text-[12.5px]" style={{ color: t.primary ? "rgba(10,12,13,.7)" : "var(--tx-4)" }}>{t.sub}</span>
+              <span className="mt-0.5 block text-meta" style={{ color: t.primary ? "rgba(10,12,13,.7)" : "var(--tx-4)" }}>{t.sub}</span>
             </span>
           </button>
         ))}

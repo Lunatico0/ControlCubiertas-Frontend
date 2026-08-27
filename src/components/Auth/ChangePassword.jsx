@@ -99,7 +99,7 @@ const ChangePassword = () => {
               />
             </div>
 
-            <Button type="submit" variant="lime" disabled={isSubmitting} className="w-full text-[15px]" style={{ background: "#C4ED2B", color: "#0A0C0D", opacity: isSubmitting ? 0.6 : 1 }}>
+            <Button type="submit" variant="lime" disabled={isSubmitting} className="w-full text-[15px]" style={{ opacity: isSubmitting ? 0.6 : 1 }}>
               {isSubmitting ? "Guardando…" : mustChangePassword ? "Guardar y entrar" : "Guardar"}
             </Button>
             <button type="button" onClick={mustChangePassword ? logout : () => navigate(-1)} className="mt-3 w-full text-center text-[13px]" style={{ color: "var(--tx-5)", background: "none", border: "none", cursor: "pointer" }}>

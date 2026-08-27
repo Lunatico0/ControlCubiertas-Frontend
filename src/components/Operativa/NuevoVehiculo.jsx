@@ -96,7 +96,7 @@ const NuevoVehiculo = ({ onClose, onCreated }) => {
         </div>
         <div className="ml-auto flex items-center gap-2.5">
           <button onClick={onClose} className="h-10 rounded-[9px] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
-          <Button variant="lime" onClick={submit} disabled={submitting} className="h-10 text-[13.5px]" style={{ background: "#C4ED2B", color: "#0A0C0D", opacity: submitting ? 0.6 : 1 }}>
+          <Button variant="lime" onClick={submit} disabled={submitting} className="h-10 text-[13.5px]" style={{ opacity: submitting ? 0.6 : 1 }}>
             {submitting ? "Creando…" : "Crear vehículo"}
           </Button>
         </div>

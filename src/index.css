@@ -10,6 +10,50 @@
         --font-display      ->  className="font-display"
    ============================================================================ */
 @theme {
+  /* --- SUPERFICIE DE ACCIÓN -------------------------------------------------
+     LA REGLA, en una línea: `action` es la SUPERFICIE de una acción (fondo de botón
+     primario, chip activo, fill de toggle encendido). `--ink-lime` es la TINTA de acento
+     (texto, ícono, borde). Nunca uno rellena lo que le toca al otro.
+
+     Por qué existe este token y no se usa var(--ink-lime): --ink-lime es theme-aware y en
+     tema CLARO resuelve a #4C7A07 (verde oscuro), porque como TEXTO sobre fondo claro el
+     lima brillante da 1,26:1 y es ilegible. Pero como FONDO el lima tiene que ser el mismo
+     en los dos temas: es la marca. Cuando esa distinción vivía solo en la cabeza de quien
+     escribía el componente, el botón "Confirmar" del drawer terminó pintado con --ink-lime
+     y salía verde oscuro mientras el resto de los primarios de la app iban en lima.
+     Con el token nombrado, elegir mal cuesta más que elegir bien.
+     Uso: className="bg-action text-action-ink" */
+  --color-action: #C4ED2B;
+  --color-action-ink: #0A0C0D;
+
+  /* Superficie DESTRUCTIVA, con la misma lógica: `danger` es el fondo del botón que da de baja;
+     --ink-red / --st-red son la tinta y el color de estado. Circulaban tres rojos para el mismo
+     rol (#E04434 en el diálogo, --ink-red y --st-red en los drawers). */
+  --color-danger: #E04434;
+  --color-danger-ink: #FFFFFF;
+
+  /* --- ESCALA TIPOGRÁFICA ---------------------------------------------------
+     SIETE pasos con rol. Antes había 26 tamaños arbitrarios, nueve de ellos separados por
+     medio píxel (11 vs 11.5, 12 vs 12.5, 13 vs 13.5…). Medio píxel no se percibe como
+     jerarquía, pero desalinea la línea de base entre componentes que deberían ser gemelos.
+     Si un texto nuevo no entra en estos siete pasos, el problema es la jerarquía, no la escala.
+     Uso: className="text-body" */
+  --text-micro: 10px;      /* label de sección en mono, tracking wide */
+  --text-meta: 12px;       /* dato secundario, sublabel, pie de tarjeta */
+  --text-label: 13px;      /* label de campo, botón chico, celda de tabla */
+  --text-body: 14px;       /* cuerpo, botón, valor de formulario */
+  --text-subtitle: 17px;   /* título de sección dentro de una card */
+  --text-overlay: 21px;    /* título de drawer y de modal */
+  --text-screen: 28px;     /* h1 de pantalla (ver `tituloPantalla` en utils/tokens.js) */
+
+  /* --- ESCALA DE RADIO ------------------------------------------------------
+     CUATRO pasos con rol, contra los 13 valores que convivían (3,5,7,8,9,10,11,13,14 +
+     md/lg/xl/full), donde `rounded-lg` y `rounded-[8px]` eran el MISMO valor escrito de dos
+     formas. Uso: className="rounded-control" */
+  --radius-chip: 7px;      /* chip, badge cuadrado, botón-ícono */
+  --radius-control: 10px;  /* botón, input, ítem de navegación */
+  --radius-panel: 14px;    /* card, panel, drawer, modal */
+
   /* --- MARCA / primario -----------------------------------------------------
      Dirección "logística limpia con carácter" (ver ART-DIRECTION.md): verde lima
      vibrante. OJO: el lima es brillante → los fills sólidos (bg-brand-500/600) van
@@ -58,6 +102,41 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* --- ALTURA DE CONTROL ----------------------------------------------------
+     UN alto de botón, no dos. Antes los botones de la app medían 40px con radio 10 y los
+     de los diálogos 44px con radio 9: nunca aparecen juntos en pantalla, pero el usuario
+     los ve en secuencia y el salto se percibe.
+     En touch suben a 44px, que es el mínimo de área táctil (WCAG 2.5.5 / HIG). El operario
+     de pañol trabaja con guantes: 40px es un objetivo que se erra.
+     Uso: style={{height:"var(--h-control)"}} o className="h-[var(--h-control)]" */
+  --h-control: 40px;
+  --h-field: 46px;
+
+  /* Velo de overlay: UNO. Antes había cuatro opacidades (.45 drawer de cubierta, .55 drawer
+     de vehículo, .62 diálogo, .66 modal) y justamente el overlay MÁS usado de la app tenía
+     el velo MÁS claro, así que el inventario de atrás seguía legible y competía con el panel. */
+  --veil: rgba(4, 5, 6, .62);
+
+  /* Ancho del sidebar por breakpoint. Lo consumen el shell y los overlays anclados
+     (ConfigurarEjes / NuevoVehiculo usan `left:var(--sidebar-w)`). */
+  --sidebar-w: 256px;
+}
+
+/* Touch: el puntero grueso manda sobre el ancho de pantalla. Un desktop angosto sigue con
+   controles de 40px; una tablet de 1024px con dedo los quiere de 44. */
+@media (pointer: coarse) {
+  :root { --h-control: 44px; --h-field: 48px; }
+}
+
+/* Tablet: el sidebar colapsa a íconos y devuelve 192px al contenido. */
+@media (max-width: 1023px) {
+  :root { --sidebar-w: 64px; }
+}
+
+/* Mobile: no hay sidebar lateral — la navegación baja a una barra inferior. */
+@media (max-width: 767px) {
+  :root { --sidebar-w: 0px; }
 }
 
 /* ============================================================================
@@ -97,6 +176,14 @@
   outline-offset: 2px;
   border-radius: inherit;
 }
+
+/* El campo con label flotante queda FUERA del anillo global: ya tiene su propio tratamiento
+   de foco (borde lima + label lima). Los dos juntos dibujaban un marco DOBLE — anillo por
+   fuera, borde por dentro, mismo color — que se leía como un error de render. El borde de 2px
+   sobre --input supera el 3:1 que WCAG 2.4.11 pide para el indicador de foco, así que quitar
+   el anillo acá no baja la accesibilidad: la sube, porque el indicador pasa a ser uno solo
+   y legible. Ver .ff-control:focus más abajo. */
+.ff-control:focus-visible { outline: none; }
 
 /* El foco por click o toque no debe pintar el anillo; solo la navegacion por teclado. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) {
@@ -140,9 +227,30 @@
   --st-magenta:#C41E8A; --st-amber:#96700A;
   --scroll:#D7DBCE;
 }
-/* Animaciones del rediseño (drawer/toast) — se usan en hitos posteriores. */
+/* Animaciones del rediseño (drawer/toast). */
 @keyframes opDrawerIn { from { transform: translateX(24px); opacity:.4 } to { transform: translateX(0); opacity:1 } }
 @keyframes opToastIn  { from { transform: translateY(14px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+
+/* ============================================================================
+   RESPONSIVE — reglas que no se pueden expresar como utilidad de Tailwind porque
+   tienen que ganarle a un `style` inline. Ver src/components/UI/Drawer.jsx.
+   ============================================================================ */
+
+/* Mobile: el drawer toma la pantalla completa. Cada caller pasa su maxWidth por style inline
+   (460 la cubierta, 480 el vehículo, 440 editar), así que solo !important lo suelta. */
+@media (max-width: 767px) {
+  .op-drawer { max-width: none !important; border-left: none !important; }
+}
+
+/* Respeta a quien pidió menos movimiento en el sistema operativo. Las animaciones de entrada
+   de drawer, diálogo y toast son decorativas: nada de lo que comunican se pierde sin ellas. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
 
 /* ============================================================================
    FLOATING FIELD — input/textarea/select con label flotante (patrón del login),
@@ -152,16 +260,25 @@
    ============================================================================ */
 .ff { position: relative; }
 .ff-control {
-  width: 100%; height: 46px; padding: 0 13px; border-radius: 10px;
+  width: 100%; height: var(--h-field); padding: 0 13px; border-radius: var(--radius-control);
   background: var(--input); border: 1.5px solid var(--bd-strong); color: var(--tx);
-  font-size: 14.5px; font-family: inherit; outline: none; transition: border-color .16s ease;
+  font-size: 15px; font-family: inherit; outline: none; transition: border-color .16s ease;
+}
+/* iOS Safari hace ZOOM automático sobre cualquier input de menos de 16px al enfocarlo, y de
+   ese zoom no vuelve solo: el operario queda con la app ampliada y tiene que pellizcar para
+   salir. Los 16px no son una preferencia de diseño, son la única forma de evitarlo. */
+@media (pointer: coarse) {
+  .ff-control { font-size: 16px; }
 }
 textarea.ff-control { height: auto; min-height: 84px; padding: 11px 13px; line-height: 1.5; resize: vertical; }
-.ff-control:focus { border-color: var(--ink-lime); }
+/* Borde de 2px y no 1.5: es el ÚNICO indicador de foco del campo (el anillo global se
+   suprime arriba), así que tiene que sostenerse solo. */
+.ff-control:focus { border-color: var(--ink-lime); border-width: 2px; padding: 0 12.5px; }
+textarea.ff-control:focus { padding: 10.5px 12.5px; }
 .ff-control:disabled { opacity: .55; cursor: not-allowed; }
 .ff-label {
   position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-  font-size: 14.5px; color: var(--tx-5); background: transparent; padding: 0 6px; border-radius: 7px;
+  font-size: 15px; color: var(--tx-5); background: transparent; padding: 0 6px; border-radius: 7px;
   pointer-events: none; transition: all .16s ease;
   max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }

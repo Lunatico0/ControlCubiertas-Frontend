@@ -23,7 +23,7 @@ const Drawer = ({
   onClose,
   onSubmit,
   background = "var(--card)",
-  backdrop = "rgba(0,0,0,.45)",
+  backdrop = "var(--veil)",
   maxWidth = "460px",
   z = 50,
   animation = "opDrawerIn .18s ease",
@@ -50,7 +50,10 @@ const Drawer = ({
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
-        className="flex h-full w-full flex-col"
+        /* `op-drawer` (index.css) suelta el maxWidth en mobile para que el panel tome la pantalla
+           entera. Va por clase y no por `max-md:max-w-none` porque el maxWidth llega en el style
+           inline de cada caller, y solo una regla con !important le gana a eso. */
+        className="op-drawer flex h-full w-full flex-col"
         style={{ maxWidth, background, borderLeft: "1px solid var(--bd)", animation }}
       >
         {children}

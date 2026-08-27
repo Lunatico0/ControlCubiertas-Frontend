@@ -61,17 +61,29 @@ export const button = {
   outline: "border border-gray-300 dark:border-gray-600 bg-transparent text-gray-700 dark:text-gray-300",
   ghost: "text-blue-600 hover:bg-blue-50 dark:hover:bg-gray-700",
   menu: "w-full px-4 py-3 text-sm text-left transition-colors",
-  // Botón de acción principal de la operativa (lima). Color lima BRILLANTE FIJO en ambos temas
-  // (#C4ED2B/#0A0C0D) — es el diseño intencional de la app (no theme-aware; ver comentario en
-  // Inicio.jsx). Tipografía/padding centralizados; el tamaño (alto/ancho) se ajusta por caso con className.
-  // El token fija tamaño, line-height Y ALTURA. Sin la altura, el mismo botón "Crear usuario"
+  // ── ACCIÓN PRIMARIA ────────────────────────────────────────────────────────────────────
+  // Pinta con los tokens `action` (ver index.css): lima BRILLANTE fijo en ambos temas, porque
+  // como SUPERFICIE el lima es la marca. NO usar var(--ink-lime) acá: ese token es la TINTA de
+  // acento y en tema claro resuelve a verde oscuro. Confundirlos es lo que dejó el botón
+  // "Confirmar" del drawer de otro color que el resto de los primarios de la app.
+  //
+  // El token fija tipografía, padding Y ALTURA. Sin la altura, el mismo botón "Crear usuario"
   // medía 40px en la página y 43px dentro del modal: no era el padding ni el line-height (los
   // dos tenían 10px y 20px), era que el de la página lleva un ícono. Un <svg> de 17px como
   // flex item deja la caja del contenido en los 20px del line-height, mientras que un botón
   // de solo texto usa la altura real de su caja de línea, ~23px con IBM Plex Sans a 14px.
-  // Por eso la altura es FIJA (h-10): un min-height no baja lo que ya quedó más alto.
-  lime: "inline-flex items-center justify-center gap-2 h-10 bg-[#C4ED2B] text-[#0A0C0D] text-[14px] leading-5 font-bold px-5 rounded-[10px] transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed",
+  // Por eso la altura es FIJA: un min-height no baja lo que ya quedó más alto. Sale de
+  // --h-control, que en pantallas táctiles sube a 44px por área de toque.
+  lime: "inline-flex items-center justify-center gap-2 h-[var(--h-control)] bg-action text-action-ink text-body leading-5 font-bold px-5 rounded-control transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed",
+  // ── ACCIÓN SECUNDARIA ──────────────────────────────────────────────────────────────────
+  // El "Cancelar" de todo formulario, drawer y diálogo. Existía copiado a mano en cinco
+  // variantes distintas (dos alturas, dos radios, un link de texto plano).
+  neutral: "inline-flex items-center justify-center gap-2 h-[var(--h-control)] text-body leading-5 font-semibold px-4 rounded-control border transition disabled:opacity-60 disabled:cursor-not-allowed",
 }
+
+// Estilo del secundario. Va por `style` y no por clase porque los tokens de tema son CSS vars
+// y no utilidades de Tailwind. Pareja obligada de `button.neutral`.
+export const neutralStyle = { borderColor: "var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }
 
 // Utilidades visuales
 export const utility = {

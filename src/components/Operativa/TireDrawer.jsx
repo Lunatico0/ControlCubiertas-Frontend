@@ -536,14 +536,18 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                 </div>
 
                 <div className="mt-5 flex gap-3">
-                  <button onClick={() => setAction(null)} className="flex-1 rounded-[9px] py-2.5 text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
+                  <button onClick={() => setAction(null)} className="h-[var(--h-control)] flex-1 rounded-control text-label font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
                     Cancelar
                   </button>
+                  {/* Superficie de acción, NO tinta de acento: iba pintado con var(--ink-lime), que en
+                      tema claro resuelve a verde oscuro. Este es el botón que cierra un movimiento y
+                      emite comprobante — el más importante de la app — y era el único primario que
+                      salía de otro color que todos los demás. */}
                   <button
                     onClick={actionHandlers[action]}
                     disabled={submitting}
-                    className="flex-1 rounded-[9px] py-2.5 text-[13px] font-bold"
-                    style={{ background: action === "discard" ? "var(--ink-red)" : "var(--ink-lime)", color: action === "discard" ? "#fff" : "#0A0C0D", opacity: submitting ? 0.6 : 1 }}
+                    className="h-[var(--h-control)] flex-1 rounded-control text-label font-bold"
+                    style={{ background: action === "discard" ? "var(--ink-red)" : "var(--color-action)", color: action === "discard" ? "#fff" : "var(--color-action-ink)", opacity: submitting ? 0.6 : 1 }}
                   >
                     {submitting ? "Guardando…" : action === "discard" ? "Descartar" : action === "sendRecap" ? "Enviar a recapar" : action === "edit" ? "Guardar cambios" : action === "undo" ? "Deshacer" : action === "editHist" ? "Guardar" : "Confirmar"}
                   </button>

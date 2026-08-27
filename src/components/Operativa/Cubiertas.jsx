@@ -285,7 +285,11 @@ const Cubiertas = ({ intent, onNavigate }) => {
             {pag.currentItems.map((t) => {
               const m = metaOf(t.status)
               return (
-                <div key={t._id} className="grid items-center gap-3 py-3 pl-[14px] pr-[18px]" style={{ gridTemplateColumns: GRID_COLS, borderLeft: `4px solid ${m.color}`, borderBottom: "1px solid var(--bd-faint)" }}>
+                /* Sin borde de color en la arista izquierda: ART-DIRECTION lo prohíbe explícitamente
+                   (el clásico left-accent) y el AppSidebar ya lo había retirado por esa misma regla.
+                   No se pierde información: el color del estado sigue estando en el StateBadge de la
+                   columna Estado, que además lo dice con palabras. */
+                <div key={t._id} className="grid items-center gap-3 px-[18px] py-3" style={{ gridTemplateColumns: GRID_COLS, borderBottom: "1px solid var(--bd-faint)" }}>
                   <div className="cursor-pointer" {...clickable(openDrawer(t._id))} aria-label={`Cubierta ${formatTireCode(t.code, tireCodePrefix)}`}>
                     <div className="text-[15px] font-bold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>#{formatTireCode(t.code, tireCodePrefix)}</div>
                     <div className="text-[10.5px]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)" }}>{t.serialNumber || "—"}</div>

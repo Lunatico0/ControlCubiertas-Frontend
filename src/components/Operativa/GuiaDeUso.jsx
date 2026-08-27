@@ -66,11 +66,14 @@ const GuiaDeUso = () => (
     <P>Cada cubierta avanza por un ciclo. El estado siempre se muestra con su <B>nombre</B> (por accesibilidad) y con un <B>color</B> distinto como ayuda visual:</P>
     <div className="mt-3.5 flex flex-col gap-2">
       {ESTADOS.map((e) => (
-        <div key={e.label} className="flex items-center gap-[13px] rounded-[9px] px-3.5 py-[11px]" style={{ border: "1px solid var(--bd)", borderLeft: `4px solid ${e.dot}`, background: "var(--card)" }}>
-          <span className="inline-flex items-center gap-[7px] rounded-full px-[11px] py-[3px] text-[12.5px] font-semibold" style={{ color: e.color, background: e.bg, minWidth: 120 }}>
+        /* Sin left-accent (lo prohíbe ART-DIRECTION) y sin pérdida: el color del estado ya lo
+           lleva el pill, con su punto y su nombre. El borde de color era la tercera vez que se
+           decía lo mismo en la misma fila. */
+        <div key={e.label} className="flex flex-col gap-2 rounded-control px-3.5 py-[11px] sm:flex-row sm:items-center sm:gap-[13px]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
+          <span className="inline-flex w-fit flex-none items-center gap-[7px] rounded-full px-[11px] py-[3px] text-meta font-semibold sm:min-w-[120px]" style={{ color: e.color, background: e.bg }}>
             <span className="rounded-full" style={{ width: 7, height: 7, background: e.dot }} />{e.label}
           </span>
-          <span className="text-[13.5px]" style={{ color: "var(--tx-2)", lineHeight: 1.5 }}>{e.desc}</span>
+          <span className="text-label" style={{ color: "var(--tx-2)", lineHeight: 1.5 }}>{e.desc}</span>
         </div>
       ))}
     </div>

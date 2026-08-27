@@ -77,7 +77,7 @@ const EditarVehiculo = ({ vehicle, onClose, onSaved }) => {
 
           <div className="mt-5 flex gap-3">
             <button onClick={onClose} className="flex-1 rounded-[9px] py-2.5 text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>Cancelar</button>
-            <Button variant="lime" onClick={submit} disabled={submitting} className="flex-1 text-[13px]" style={{ background: "#C4ED2B", color: "#0A0C0D", opacity: submitting ? 0.6 : 1 }}>
+            <Button variant="lime" onClick={submit} disabled={submitting} className="flex-1 text-[13px]" style={{ opacity: submitting ? 0.6 : 1 }}>
               {submitting ? "Guardando…" : "Guardar cambios"}
             </Button>
           </div>

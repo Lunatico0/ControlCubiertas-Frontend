@@ -58,7 +58,7 @@ const AxleEditor = ({
           <div className="mt-1 text-[11.5px]" style={{ color: "var(--tx-5)" }}>No coincide con ningún tipo conocido. Dale un nombre para guardarlo y reusarlo.</div>
           <div className="mt-2.5 flex gap-2">
             <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Ej. Bitrén 7 ejes" className="h-10 flex-1 rounded-[9px] px-3 text-[13px] outline-none" style={{ background: "var(--input)", border: "1.5px solid var(--bd)", color: "var(--tx)" }} />
-            <Button variant="lime" onClick={saveCustomType} disabled={savingType} className="h-10 text-[12.5px]" style={{ background: "#C4ED2B", color: "#0A0C0D", opacity: savingType ? 0.6 : 1 }}>{savingType ? "Guardando…" : "Guardar tipo"}</Button>
+            <Button variant="lime" onClick={saveCustomType} disabled={savingType} className="h-10 text-[12.5px]" style={{ opacity: savingType ? 0.6 : 1 }}>{savingType ? "Guardando…" : "Guardar tipo"}</Button>
           </div>
         </div>
       )}

@@ -49,7 +49,7 @@ const ScreenHeader = ({ title, search, primaryAction, secondaryAction, viewToggl
         <div className="ml-auto flex items-center gap-4">
           {secondaryAction}
           {primaryAction && (
-            <Button variant="lime" data-tour={primaryAction.tour} onClick={primaryAction.onClick} className="h-[46px] text-[14.5px]" style={{ background: "#C4ED2B", color: "#0A0C0D" }}>
+            <Button variant="lime" data-tour={primaryAction.tour} onClick={primaryAction.onClick} className="h-[46px] text-[14.5px]">
               {primaryAction.icon || <AddRoundedIcon sx={{ fontSize: 18 }} />} {primaryAction.label}
             </Button>
           )}
