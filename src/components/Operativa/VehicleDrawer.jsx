@@ -48,7 +48,6 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
       <Drawer
         onClose={handleClose}
         z={40}
-        backdrop="rgba(4,5,6,.55)"
         maxWidth="480px"
         background="var(--elev)"
         animation="opDrawerIn .22s cubic-bezier(.22,1,.36,1)"
