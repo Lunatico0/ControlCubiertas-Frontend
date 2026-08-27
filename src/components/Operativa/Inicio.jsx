@@ -2,6 +2,7 @@ import { useState, useContext, useEffect, useMemo } from "react"
 import ApiContext from "@context/apiContext"
 import { useAuth } from "@context/AuthContext"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded"
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
 import TripOriginOutlinedIcon from "@mui/icons-material/TripOriginOutlined"
@@ -42,6 +43,7 @@ const Inicio = ({ onNavigate }) => {
 
   // Atajo Ctrl/Cmd + K → enfoca el buscador del inicio.
   const searchRef = useHotkeyFocus()
+  const { isCompact } = useBreakpoint()
 
   const displayName = user?.name || user?.email?.split("@")[0] || "Operario"
   const catalogo = useStatusCatalog() // los conteos por rol dependen del catálogo del tenant
@@ -160,7 +162,11 @@ const Inicio = ({ onNavigate }) => {
           onFocus={(e) => (e.target.style.borderColor = "var(--ink-lime)")}
           onBlur={(e) => { e.target.style.borderColor = "var(--bd)"; setAbierto(false) }}
         />
-        <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[12px]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
+        {/* El atajo solo se anuncia donde hay un teclado que lo dispare. En un teléfono, "Ctrl K"
+            es una instrucción imposible de seguir ocupando el lugar del texto que se está tipeando. */}
+        {!isCompact && (
+          <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 rounded-chip px-2 py-1 text-meta" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
+        )}
 
         {desplegado && (
           <ul
