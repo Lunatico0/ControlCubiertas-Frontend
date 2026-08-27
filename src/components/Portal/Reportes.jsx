@@ -365,12 +365,12 @@ const Reportes = () => {
   return (
     <div style={{ maxWidth: 1120 }}>
       {/* Header */}
-      <div className="mb-[22px] flex items-start gap-5">
+      <div className="mb-[22px] flex flex-col items-start gap-3 sm:flex-row sm:gap-5">
         <div>
           <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>Reportes</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--tx-4)" }}>Trazabilidad y rendimiento de la flota · análisis por kilometraje</p>
         </div>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="flex w-full items-center gap-3 sm:ml-auto sm:w-auto">
           <Selector value={range} onChange={setRange} options={RANGES}
             icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>} />
           <button onClick={exportCSV} className="inline-flex items-center gap-2 rounded-[10px] px-[17px] py-[11px] text-sm font-semibold"
@@ -471,11 +471,11 @@ const Reportes = () => {
                 <p style={{ padding: "48px 0", textAlign: "center", color: "var(--tx-6)", fontSize: 13, lineHeight: 1.5 }}>Este camión no tiene ejes configurados. Definí su esquema en Vehículos para ver el desgaste por posición.</p>
               ) : (
                 <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: 24, alignItems: "start" }}>
+                  <div className="grid gap-6 md:grid-cols-[1.25fr_1fr]" style={{ alignItems: "start" }}>
                     <TruckHeatmap wear={wear} />
                     <WearResumen wear={wear} />
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--bd-soft)" }}>
+                  <div className="grid gap-5 sm:grid-cols-2" style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--bd-soft)" }}>
                     <div>
                       <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--tx-3)", marginBottom: 6 }}>Desgaste promedio por eje</div>
                       <CatChart type="bar" data={axleBars} unit="km" />

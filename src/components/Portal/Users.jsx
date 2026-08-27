@@ -12,12 +12,14 @@ import Button from "@components/UI/Button"
 import { listUsers, setUserStatus, resetPassword } from "../../api/admin"
 import UserForm from "./UserForm"
 import { tituloPantalla } from "@utils/tokens"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 
 const roleLabel = { "tenant-admin": "Administrador", operator: "Operario" }
 const initialsOf = (u) => (u.name || u.email || "?").slice(0, 2).toUpperCase()
 const COLS = "2.2fr 1fr 0.9fr 1.3fr"
 
 const Users = () => {
+  const { isMobile } = useBreakpoint()
   const { user: me } = useAuth()
   const navigate = useNavigate()
   const [users, setUsers] = useState([])
@@ -103,12 +105,12 @@ const Users = () => {
 
   return (
     <div style={{ maxWidth: 1040 }}>
-      <div className="mb-[22px] flex items-start gap-5">
+      <div className="mb-[22px] flex flex-col items-start gap-3 sm:flex-row sm:gap-5">
         <div>
           <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>Usuarios</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--tx-4)" }}>Quién accede a TireOps</p>
         </div>
-        <Button variant="lime" onClick={() => setShowForm(true)} className="ml-auto">
+        <Button variant="lime" onClick={() => setShowForm(true)} className="w-full sm:ml-auto sm:w-auto">
           <PersonAddAltOutlinedIcon sx={{ fontSize: 17 }} /> Crear usuario
         </Button>
       </div>
@@ -118,50 +120,78 @@ const Users = () => {
       ) : users.length === 0 ? (
         <p className="text-sm" style={{ color: "var(--tx-5)" }}>Todavía no hay usuarios.</p>
       ) : (
-        <div className="overflow-hidden rounded-[14px]" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
-          <div className="grid gap-3 px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)" }}>
-            <div>Usuario</div><div>Rol</div><div>Estado</div><div className="text-right">Acciones</div>
-          </div>
+        /* Tabla en desktop/tablet · tarjetas en mobile. Cuatro columnas a 390px dejaban el email
+           truncado a dos letras y los tres botones de acción pisados unos con otros. Apilado, la
+           identidad va arriba, los badges en el medio y las acciones en su propia fila con área
+           táctil completa. */
+        <div className="overflow-hidden rounded-panel" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
+          {!isMobile && (
+            <div className="grid gap-3 px-5 py-3 text-micro font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)" }}>
+              <div>Usuario</div><div>Rol</div><div>Estado</div><div className="text-right">Acciones</div>
+            </div>
+          )}
           {users.map((u) => {
             const isAdmin = u.role === "tenant-admin"
             const active = u.status === "active"
             const isYou = me && (u._id === me._id || u.email === me.email)
+
+            const identidad = (
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex flex-none items-center justify-center rounded-control text-xs font-bold" style={{ width: 36, height: 36, fontFamily: "'Space Grotesk'", background: isAdmin ? "color-mix(in srgb, var(--ink-lime) 14%, transparent)" : "var(--bd-strong)", color: isAdmin ? "var(--ink-lime)" : "var(--tx-2)" }}>{initialsOf(u)}</div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-[7px] text-[13.5px] font-semibold" style={{ color: "var(--tx)" }}>
+                    {u.name || "—"}
+                    {isYou && <span className="rounded-full px-[7px] py-px text-[9.5px]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--ink-lime)", background: "color-mix(in srgb, var(--ink-lime) 13%, transparent)" }}>VOS</span>}
+                  </div>
+                  <div className="truncate text-meta" style={{ color: "var(--tx-5)" }}>{u.email}</div>
+                </div>
+              </div>
+            )
+            const badgeRol = (
+              <span className="inline-flex flex-none items-center rounded-full px-[11px] py-[3px] text-[11.5px] font-semibold" style={{ color: isAdmin ? "var(--ink-lime)" : "var(--tx-3)", background: isAdmin ? "color-mix(in srgb, var(--ink-lime) 13%, transparent)" : "var(--bd-strong)" }}>{roleLabel[u.role] || u.role}</span>
+            )
+            const badgeEstado = (
+              <span className="inline-flex flex-none items-center gap-[7px] text-meta font-medium" style={{ color: active ? "var(--ink-teal)" : "var(--tx-5)" }}>
+                <span className="rounded-full" style={{ width: 7, height: 7, background: active ? "var(--ink-teal)" : "var(--tx-6)" }} />
+                {active ? "Activo" : "Inactivo"}
+              </span>
+            )
+            /* En mobile los botones-ícono suben a 40px: 32 está por debajo del mínimo táctil. */
+            const acciones = (
+              <>
+                <button onClick={() => setEditTarget(u)} title="Editar usuario" aria-label={`Editar ${u.name || u.email}`}
+                  className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-chip md:h-[32px] md:w-[32px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
+                  <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                </button>
+                <button onClick={() => (isYou ? navigate("/cambiar-password") : doReset(u))} disabled={!isYou && resetting}
+                  title={isYou ? "Cambiar mi contraseña" : "Restablecer contraseña"}
+                  aria-label={isYou ? "Cambiar mi contraseña" : `Restablecer contraseña de ${u.name || u.email}`}
+                  className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-chip md:h-[32px] md:w-[32px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
+                  <LockResetOutlinedIcon sx={{ fontSize: 16 }} />
+                </button>
+                <button onClick={() => toggleStatus(u)} disabled={isYou} title={isYou ? "No podés cambiar tu propio estado" : ""}
+                  className="h-10 rounded-chip px-3 text-meta font-semibold md:h-auto md:py-[7px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: active ? "var(--ink-red)" : "var(--ink-teal)", opacity: isYou ? 0.4 : 1, cursor: isYou ? "not-allowed" : "pointer" }}>
+                  {active ? "Desactivar" : "Activar"}
+                </button>
+              </>
+            )
+
+            if (isMobile) {
+              return (
+                <div key={u._id} className="flex flex-col gap-3 px-4 py-3.5" style={{ borderBottom: "1px solid var(--bd-faint)", opacity: active ? 1 : 0.6 }}>
+                  {identidad}
+                  <div className="flex flex-wrap items-center gap-2">{badgeRol}{badgeEstado}</div>
+                  <div className="flex items-center gap-2">{acciones}</div>
+                </div>
+              )
+            }
+
             return (
               <div key={u._id} className="grid items-center gap-3 px-5 py-3.5" style={{ gridTemplateColumns: COLS, borderBottom: "1px solid var(--bd-faint)", opacity: active ? 1 : 0.6 }}>
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex flex-none items-center justify-center rounded-[9px] text-xs font-bold" style={{ width: 36, height: 36, fontFamily: "'Space Grotesk'", background: isAdmin ? "color-mix(in srgb, var(--ink-lime) 14%, transparent)" : "var(--bd-strong)", color: isAdmin ? "var(--ink-lime)" : "var(--tx-2)" }}>{initialsOf(u)}</div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-[7px] text-[13.5px] font-semibold" style={{ color: "var(--tx)" }}>
-                      {u.name || "—"}
-                      {isYou && <span className="rounded-full px-[7px] py-px text-[9.5px]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--ink-lime)", background: "color-mix(in srgb, var(--ink-lime) 13%, transparent)" }}>VOS</span>}
-                    </div>
-                    <div className="truncate text-[12px]" style={{ color: "var(--tx-5)" }}>{u.email}</div>
-                  </div>
-                </div>
-                <div>
-                  <span className="inline-flex items-center rounded-full px-[11px] py-[3px] text-[11.5px] font-semibold" style={{ color: isAdmin ? "var(--ink-lime)" : "var(--tx-3)", background: isAdmin ? "color-mix(in srgb, var(--ink-lime) 13%, transparent)" : "var(--bd-strong)" }}>{roleLabel[u.role] || u.role}</span>
-                </div>
-                <div>
-                  <span className="inline-flex items-center gap-[7px] text-[12px] font-medium" style={{ color: active ? "var(--ink-teal)" : "var(--tx-5)" }}>
-                    <span className="rounded-full" style={{ width: 7, height: 7, background: active ? "var(--ink-teal)" : "var(--tx-6)" }} />
-                    {active ? "Activo" : "Inactivo"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-end gap-2">
-                  <button onClick={() => setEditTarget(u)} title="Editar usuario"
-                    className="inline-flex h-[32px] w-[32px] flex-none items-center justify-center rounded-lg" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
-                    <EditOutlinedIcon sx={{ fontSize: 16 }} />
-                  </button>
-                  <button onClick={() => (isYou ? navigate("/cambiar-password") : doReset(u))} disabled={!isYou && resetting}
-                    title={isYou ? "Cambiar mi contraseña" : "Restablecer contraseña"}
-                    className="inline-flex h-[32px] w-[32px] flex-none items-center justify-center rounded-lg" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
-                    <LockResetOutlinedIcon sx={{ fontSize: 16 }} />
-                  </button>
-                  <button onClick={() => toggleStatus(u)} disabled={isYou} title={isYou ? "No podés cambiar tu propio estado" : ""}
-                    className="rounded-lg px-3 py-[7px] text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: active ? "var(--ink-red)" : "var(--ink-teal)", opacity: isYou ? 0.4 : 1, cursor: isYou ? "not-allowed" : "pointer" }}>
-                    {active ? "Desactivar" : "Activar"}
-                  </button>
-                </div>
+                {identidad}
+                <div>{badgeRol}</div>
+                <div>{badgeEstado}</div>
+                <div className="flex items-center justify-end gap-2">{acciones}</div>
               </div>
             )
           })}

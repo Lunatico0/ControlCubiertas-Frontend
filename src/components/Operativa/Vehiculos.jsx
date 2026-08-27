@@ -1,6 +1,7 @@
 import { useState, useMemo, useContext, useEffect, useRef } from "react"
 import ApiContext from "@context/apiContext"
 import { usePersistedState } from "@hooks/usePersistedState"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded"
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
@@ -41,6 +42,10 @@ const Vehiculos = ({ onNavigate, intent }) => {
   const types = useMemo(() => [...new Set(vehicles.map((v) => v.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")), [vehicles])
   const pendingAxles = vehicles.filter((v) => !(v.axles && v.axles.length)).length
   const [vview, setView] = usePersistedState("op_vehview", "grid")
+  const { isMobile } = useBreakpoint()
+  // En mobile SIEMPRE tarjetas: la tabla no entra y el ViewToggle no se monta, así que una
+  // preferencia guardada desde el escritorio dejaría al teléfono sin forma de volver.
+  const vistaVeh = isMobile ? "grid" : vview
   const searchRef = useHotkeyFocus() // Ctrl/⌘+K enfoca el buscador (igual que Cubiertas)
 
   // Cubiertas montadas indexadas por vehículo → { byPos: {E1-I: tire}, count }
@@ -118,15 +123,15 @@ const Vehiculos = ({ onNavigate, intent }) => {
           inputRef: searchRef,
         }}
         secondaryAction={pendingAxles > 0 ? (
-          <button onClick={() => setShowConfigEjes(true)} title="Configurar ejes de vehículos migrados" className="inline-flex h-[46px] items-center gap-2 rounded-[11px] px-4 text-[13.5px] font-semibold" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 12), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
+          <button onClick={() => setShowConfigEjes(true)} title="Configurar ejes de vehículos migrados" className="inline-flex h-[var(--h-field)] flex-none items-center gap-2 rounded-control px-3 text-label font-semibold md:px-4" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 12), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
             <ReportProblemOutlinedIcon sx={{ fontSize: 17 }} /> Configurar ejes ({pendingAxles})
           </button>
         ) : null}
-        primaryAction={{ label: "Nuevo vehículo", onClick: () => setShowAlta(true) }}
+        primaryAction={{ label: "Nuevo vehículo", shortLabel: "Nuevo", onClick: () => setShowAlta(true) }}
         viewToggle={{ value: vview === "table" ? "table" : "grid", onChange: setView }}
       >
         {types.length > 1 && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="op-chips mt-3 flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible">
             {["", ...types].map((t) => {
               const on = fType === t
               return (
@@ -140,7 +145,7 @@ const Vehiculos = ({ onNavigate, intent }) => {
         )}
       </ScreenHeader>
 
-      <div className="px-7 pb-8 pt-5">
+      <div className="px-4 pb-8 pt-5 md:px-7">
         {loading ? (
           <p className="text-[13px]" style={{ color: "var(--tx-5)" }}>Cargando vehículos…</p>
         ) : fleet.length === 0 ? (
@@ -148,7 +153,7 @@ const Vehiculos = ({ onNavigate, intent }) => {
             <div className="text-[17px] font-semibold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>Sin resultados</div>
             <div className="mt-1.5 text-[13px]" style={{ color: "var(--tx-5)" }}>No hay vehículos que coincidan.</div>
           </div>
-        ) : vview === "table" ? (
+        ) : vistaVeh === "table" ? (
           /* ===== TABLA ===== */
           <div className="overflow-hidden rounded-[13px]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
             <div className="grid gap-3 px-[18px] py-3 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: TABLE_COLS, fontFamily: "'IBM Plex Mono'", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
@@ -171,9 +176,9 @@ const Vehiculos = ({ onNavigate, intent }) => {
           </div>
         ) : (
           /* ===== CARDS ===== */
-          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(330px,1fr))" }}>
+          <div className="grid items-start gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,330px),1fr))" }}>
             {pag.currentItems.map(({ v, positions, hasAxles, countLabel, countColor, tipoColor, tipoBg, kmLabel }) => (
-              <div key={v._id} {...clickable(() => open(v))} aria-label={`Vehículo ${v.mobile}`} className="flex cursor-pointer flex-col gap-[15px] rounded-[14px] p-[18px]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
+              <div key={v._id} {...clickable(() => open(v))} aria-label={`Vehículo ${v.mobile}`} className="flex cursor-pointer flex-col gap-[15px] rounded-panel p-[18px]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
                 {/* header */}
                 <div className="flex items-start gap-3">
                   <span className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-[11px]" style={{ background: tipoBg, color: tipoColor }}><VehTypeIcon /></span>

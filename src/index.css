@@ -9,7 +9,13 @@
    Uso: --color-brand-500  ->  className="bg-brand-500 text-brand-500 border-brand-500"
         --font-display      ->  className="font-display"
    ============================================================================ */
-@theme {
+/* `static` y no `@theme` normal A PROPÓSITO: Tailwind 4 hace tree-shaking de las variables de
+   @theme y solo emite en :root las que alguna utilidad realmente usa. Estos cuatro colores se
+   consumen de las DOS formas — como clase (`bg-action`) y como `var(--color-action)` en style
+   inline, porque los tokens de tema son CSS vars y no hay utilidad de Tailwind que las lea. Con
+   @theme normal, `--color-danger` salía VACÍO en :root hasta que alguien escribiera `bg-danger`,
+   y el botón destructivo se quedaba sin fondo. Verificado en el navegador, no supuesto. */
+@theme static {
   /* --- SUPERFICIE DE ACCIÓN -------------------------------------------------
      LA REGLA, en una línea: `action` es la SUPERFICIE de una acción (fondo de botón
      primario, chip activo, fill de toggle encendido). `--ink-lime` es la TINTA de acento
@@ -230,6 +236,9 @@
 /* Animaciones del rediseño (drawer/toast). */
 @keyframes opDrawerIn { from { transform: translateX(24px); opacity:.4 } to { transform: translateX(0); opacity:1 } }
 @keyframes opToastIn  { from { transform: translateY(14px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+/* Drawer de navegación del panel admin en mobile: entra desde la IZQUIERDA (el borde donde vive
+   el sidebar en desktop) y recorre todo su ancho, no 24px como los drawers de detalle. */
+@keyframes admDrawerIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
 
 /* ============================================================================
    RESPONSIVE — reglas que no se pueden expresar como utilidad de Tailwind porque
@@ -241,6 +250,18 @@
 @media (max-width: 767px) {
   .op-drawer { max-width: none !important; border-left: none !important; }
 }
+
+/* Tira de chips que scrollea en horizontal (los tabs de filtro en mobile). Sin la barra visible:
+   ocupa alto propio sobre una fila de 38px y en un panel operativo se lee como un glitch. El
+   scroll sigue funcionando con el dedo, con la rueda y con `scroll-snap` en el chip. */
+.op-chips {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.op-chips::-webkit-scrollbar { display: none; }
+.op-chips > * { scroll-snap-align: start; }
 
 /* Respeta a quien pidió menos movimiento en el sistema operativo. Las animaciones de entrada
    de drawer, diálogo y toast son decorativas: nada de lo que comunican se pierde sin ellas. */

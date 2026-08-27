@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useContext } from "react"
 import ApiContext from "@context/apiContext"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
 import { usePersistedState } from "@hooks/usePersistedState"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded"
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded"
@@ -138,6 +139,13 @@ const Cubiertas = ({ intent, onNavigate }) => {
 
   const inputStyle = { background: "var(--card)", border: "1.5px solid var(--bd)", color: "var(--tx)" }
 
+  const { isMobile } = useBreakpoint()
+  // En mobile SIEMPRE tarjetas. La vista de tabla son siete columnas en una grilla de anchos
+  // fijos: a 390px no entra ninguna, y como el ViewToggle no se monta en el teléfono, alguien
+  // que dejó elegida la tabla en el escritorio abriría la app en el celular y vería una tabla
+  // ilegible sin ningún control para salir de ella (`view` se persiste en localStorage).
+  const vista = isMobile ? "grid" : view
+
   return (
     <div>
       {/* Toolbar sticky */}
@@ -150,15 +158,19 @@ const Cubiertas = ({ intent, onNavigate }) => {
           showShortcut: true,
           inputRef: searchRef,
         }}
-        primaryAction={{ label: "Alta de cubierta", onClick: () => setShowAlta(true), tour: "cub-alta" }}
+        primaryAction={{ label: "Alta de cubierta", shortLabel: "Alta", onClick: () => setShowAlta(true), tour: "cub-alta" }}
         viewToggle={{ value: view, onChange: setView, tour: "cub-viewtoggle" }}
       >
-        <div className="mt-4 flex items-center gap-[14px]">
-          <div data-tour="cub-filters" className="flex flex-wrap gap-2">
+        {/* Los tabs van en UNA fila con scroll horizontal, no envueltos: a 390px `flex-wrap` los
+            apilaba en cinco filas y se comían media pantalla antes de la primera cubierta. El
+            scroll lateral es el patrón conocido para una tira de chips en mobile.
+            `Filtros` queda FUERA del área que scrollea, siempre visible a la derecha. */}
+        <div className="mt-4 flex items-center gap-2 md:gap-[14px]">
+          <div data-tour="cub-filters" className="op-chips flex min-w-0 flex-1 gap-2 overflow-x-auto md:flex-wrap md:overflow-visible">
             {TABS.map((f) => {
               const on = tab === f.key
               return (
-                <button key={f.key} onClick={() => setTab(f.key)} className="inline-flex h-[38px] items-center gap-2 rounded-[9px] px-[15px] text-[13.5px] font-semibold"
+                <button key={f.key} onClick={() => setTab(f.key)} className="inline-flex h-[38px] flex-none items-center gap-2 rounded-control px-[15px] text-label font-semibold"
                   style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--card)", color: on ? "var(--tx)" : "var(--tx-3)" }}>
                   {f.label}
                   <Pill className="px-[7px] py-px text-[11.5px]" style={{ fontFamily: "'IBM Plex Mono'", background: "var(--elev)", color: "var(--tx-5)" }}>{counts[f.key]}</Pill>
@@ -166,9 +178,10 @@ const Cubiertas = ({ intent, onNavigate }) => {
               )
             })}
           </div>
-          <button onClick={() => setShowFilters((v) => !v)} className="ml-auto inline-flex h-[38px] items-center gap-2 rounded-[9px] px-[14px] text-[13.5px] font-semibold"
+          <button onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className="inline-flex h-[38px] flex-none items-center gap-2 rounded-control px-3 text-label font-semibold md:px-[14px]"
             style={{ border: `1px solid ${showFilters || activeFilters ? "var(--ink-lime)" : "var(--bd)"}`, background: showFilters || activeFilters ? tint("var(--ink-lime)", 12) : "var(--card)", color: showFilters || activeFilters ? "var(--tx)" : "var(--tx-3)" }}>
-            <TuneRoundedIcon sx={{ fontSize: 16 }} /> Filtros
+            <TuneRoundedIcon sx={{ fontSize: 16 }} />
+            <span className="hidden sm:inline">Filtros</span>
             {activeFilters > 0 && <Pill className="px-[7px] py-px text-[11px]" style={{ fontFamily: "'IBM Plex Mono'", background: "var(--ink-lime)", color: "var(--bg)" }}>{activeFilters}</Pill>}
           </button>
         </div>
@@ -207,7 +220,7 @@ const Cubiertas = ({ intent, onNavigate }) => {
         )}
       </ScreenHeader>
 
-      <div className="px-7 pb-8 pt-5">
+      <div className="px-4 pb-8 pt-5 md:px-7">
         {assignTo && (
           <div className="mb-4 flex items-center gap-3 rounded-[11px] px-4 py-3" style={{ border: `1px solid ${tint("var(--ink-lime)", 40)}`, background: tint("var(--ink-lime)", 8) }}>
             <span className="inline-flex flex-none" style={{ color: "var(--ink-lime)" }}><AddRoundedIcon sx={{ fontSize: 18 }} /></span>
@@ -226,9 +239,12 @@ const Cubiertas = ({ intent, onNavigate }) => {
             <div className="text-[17px] font-semibold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>Sin resultados</div>
             <div className="mt-1.5 text-[13px]" style={{ color: "var(--tx-5)" }}>No hay cubiertas que coincidan con tu búsqueda o filtro.</div>
           </div>
-        ) : view === "grid" ? (
-          /* ---------- GRID ---------- */
-          <div className="grid gap-[14px]" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))" }}>
+        ) : vista === "grid" ? (
+          /* ---------- GRID ----------
+             minmax(240px,1fr) y no 260: a 390px de viewport, con 16px de padding a cada lado,
+             quedan 358px útiles. Con 260 de mínimo la columna entraba igual, pero al rotar a
+             landscape angosto (o en un plegable) 240 deja pasar dos columnas antes. */
+          <div className="grid gap-[14px]" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))" }}>
             {pag.currentItems.map((t) => {
               const m = metaOf(t.status)
               return (
@@ -283,7 +299,6 @@ const Cubiertas = ({ intent, onNavigate }) => {
               })}
             </div>
             {pag.currentItems.map((t) => {
-              const m = metaOf(t.status)
               return (
                 /* Sin borde de color en la arista izquierda: ART-DIRECTION lo prohíbe explícitamente
                    (el clásico left-accent) y el AppSidebar ya lo había retirado por esa misma regla.

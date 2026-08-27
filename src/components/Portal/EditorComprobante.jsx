@@ -132,22 +132,30 @@ const EditorComprobante = () => {
     // data-app-theme propio, y el sidebar + top bar del portal quedan visibles. El margin
     // negativo anula el padding del área de contenido (28/30) y ocupa el alto bajo la top
     // bar (74px), tal como el diseño.
-    <div className="flex flex-col overflow-hidden" style={{ margin: "-28px -30px", height: "calc(100vh - 74px)", background: "var(--bg)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif" }}>
+    /* Los márgenes negativos anulan el padding del área de contenido del AdminLayout y la altura
+       ocupa lo que queda bajo su top bar. Los DOS valores dependen del padre, así que van por
+       breakpoint igual que él: padding 16 / topbar 64 en mobile, 28-30 / 74 desde tablet. Cuando
+       estaban hardcodeados en 28/30/74, el editor se descuadró en cuanto el layout cambió: la
+       barra del editor se metía debajo de la del panel y el título quedaba cortado. */
+    <div className="-mx-4 -my-4 flex h-[calc(100dvh-64px)] flex-col overflow-hidden md:-mx-[30px] md:-my-[28px] md:h-[calc(100dvh-74px)]" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif" }}>
       {/* TOP BAR del editor */}
-      <div className="flex h-[62px] flex-none items-center gap-3.5 px-6" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+      <div className="flex flex-none flex-col gap-2 px-4 py-3 md:h-[62px] md:flex-row md:items-center md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
         <div style={{ lineHeight: 1.2 }}>
           <div className="text-[16px] font-bold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>Editor de comprobante</div>
           <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "'IBM Plex Mono'" }}>Diseño del comprobante impreso · A4</div>
         </div>
-        <div className="ml-auto flex items-center gap-2.5">
-          <button onClick={reset} className="h-10 rounded-[9px] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Restablecer</button>
-          <Button variant="lime" onClick={save} disabled={saving}>{saving ? "Guardando…" : "Guardar cambios"}</Button>
+        <div className="flex items-center gap-2.5 md:ml-auto">
+          <button onClick={reset} className="h-[var(--h-control)] flex-1 rounded-control px-[15px] text-label font-semibold md:flex-none" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Restablecer</button>
+          <Button variant="lime" onClick={save} disabled={saving} className="flex-1 md:flex-none">{saving ? "Guardando…" : "Guardar cambios"}</Button>
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1">
+      {/* Controles y vista previa: lado a lado desde tablet, apilados en mobile. En el teléfono
+          los controles van PRIMERO (es lo que se toca) y la hoja A4 debajo, que a 390px se lee
+          igual porque escala por ancho. */}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* CONTROLS */}
-        <aside className="w-[384px] flex-none overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
+        <aside className="w-full flex-none overflow-y-auto md:w-[384px]" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
           <input type="file" accept="image/*" ref={fileRef} onChange={onLogoFile} style={{ display: "none" }} />
 
           {/* ENCABEZADO */}

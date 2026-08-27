@@ -132,7 +132,7 @@ const Inicio = ({ onNavigate }) => {
   ]
 
   return (
-    <div className="mx-auto max-w-[1000px] px-8 pb-10 pt-12">
+    <div className="mx-auto max-w-[1000px] px-4 pb-10 pt-7 md:px-8 md:pt-12">
       <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>
         Hola, {displayName}
       </h1>
@@ -262,7 +262,7 @@ const Inicio = ({ onNavigate }) => {
 
       {/* Accesos rápidos por estado */}
       <div className="mb-3 mt-[30px] text-[11px] tracking-[.08em]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
-      <div className="grid grid-cols-3 gap-[14px]">
+      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {ACCESS.map((a) => (
           <button
             key={a.tab}
