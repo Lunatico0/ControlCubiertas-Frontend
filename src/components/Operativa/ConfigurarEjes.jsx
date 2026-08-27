@@ -1,4 +1,5 @@
 import { useState, useContext, useMemo } from "react"
+import { createPortal } from "react-dom"
 import ApiContext from "@context/apiContext"
 import { useTheme } from "@context/ThemeContext"
 import { showToast } from "@utils/toast"
@@ -106,7 +107,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
     }
   }
 
-  return (
+  return createPortal(
     <div data-app-theme={isDarkMode ? "dark" : "light"} className="fixed bottom-0 right-0 z-60 flex flex-col" style={{ left: "var(--sidebar-w)", top: isElectron() ? 38 : 0, background: "var(--bg)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif", borderLeft: "1px solid var(--bd-faint)" }}>
       {view === "list" ? (
         /* ===================== LISTA DE PENDIENTES ===================== */
@@ -169,7 +170,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
       ) : (
         /* ===================== EDITOR ===================== */
         <>
-          <div className="flex h-16 flex-none items-center gap-3.5 px-6" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+          <div className="flex flex-none flex-wrap items-center gap-2.5 px-4 py-3 md:h-16 md:flex-nowrap md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
             <button onClick={backToList} title="Volver" className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[9px]" style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}>
               <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
             </button>
@@ -183,9 +184,9 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1">
+          <div className="flex flex-1 flex-col overflow-y-auto md:min-h-0 md:flex-row md:overflow-visible">
             {/* controles */}
-            <div className="w-[430px] flex-none overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
+            <div className="w-full flex-none md:w-[430px] md:overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
               {/* Aviso de cubiertas montadas (guard) */}
               {mountedCount > 0 && (
                 <Callout Icon={ReportProblemOutlinedIcon} tone="var(--ink-orange)" className="mx-6 mt-5">
@@ -230,6 +231,8 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
         </>
       )}
     </div>
+    ,
+    document.body,
   )
 }
 

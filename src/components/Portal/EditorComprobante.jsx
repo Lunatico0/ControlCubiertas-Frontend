@@ -9,6 +9,7 @@ import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownR
 import { renderComprobanteHTML } from "@utils/receipt-template"
 import Button from "@components/UI/Button"
 import FloatingField from "@components/UI/FloatingField"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 
 // Editor del comprobante impreso (Claude Design). Pantalla dedicada del portal admin:
 // controles a la izquierda + preview A4 en vivo a la derecha. Persiste en el tenant
@@ -62,6 +63,8 @@ const EditorComprobante = () => {
   const [footer, setFooter] = useState("")
   const [d, setD] = useState(DEFAULT_DESIGN)
   const [saving, setSaving] = useState(false)
+  const { isCompact } = useBreakpoint()
+  const [pestania, setPestania] = useState("diseno") // solo mobile/tablet: "diseno" | "preview"
   const setDesign = (patch) => setD((prev) => ({ ...prev, ...patch }))
 
   useEffect(() => {
@@ -137,9 +140,9 @@ const EditorComprobante = () => {
        breakpoint igual que él: padding 16 / topbar 64 en mobile, 28-30 / 74 desde tablet. Cuando
        estaban hardcodeados en 28/30/74, el editor se descuadró en cuanto el layout cambió: la
        barra del editor se metía debajo de la del panel y el título quedaba cortado. */
-    <div className="-mx-4 -my-4 flex h-[calc(100dvh-64px)] flex-col overflow-hidden md:-mx-[30px] md:-my-[28px] md:h-[calc(100dvh-74px)]" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif" }}>
+    <div className="-mx-4 -my-4 flex flex-col md:-mx-[30px] md:-my-[28px] md:h-[calc(100dvh-74px)] md:overflow-hidden" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif" }}>
       {/* TOP BAR del editor */}
-      <div className="flex flex-none flex-col gap-2 px-4 py-3 md:h-[62px] md:flex-row md:items-center md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+      <div className="sticky top-0 z-10 flex flex-none flex-col gap-2 px-4 py-3 md:static md:h-[62px] md:flex-row md:items-center md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
         <div style={{ lineHeight: 1.2 }}>
           <div className="text-[16px] font-bold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>Editor de comprobante</div>
           <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "'IBM Plex Mono'" }}>Diseño del comprobante impreso · A4</div>
@@ -150,12 +153,35 @@ const EditorComprobante = () => {
         </div>
       </div>
 
-      {/* Controles y vista previa: lado a lado desde tablet, apilados en mobile. En el teléfono
-          los controles van PRIMERO (es lo que se toca) y la hoja A4 debajo, que a 390px se lee
-          igual porque escala por ancho. */}
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      {/* Pestañas: solo donde los dos paneles no caben lado a lado. */}
+      {isCompact && (
+        <div className="sticky top-0 z-10 flex flex-none gap-1 px-4 py-2" style={{ background: "var(--bg)", borderBottom: "1px solid var(--bd-faint)" }} role="tablist">
+          {[["diseno", "Diseño"], ["preview", "Vista previa"]].map(([key, label]) => {
+            const on = pestania === key
+            return (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={on}
+                onClick={() => setPestania(key)}
+                className="h-[var(--h-control)] flex-1 rounded-control text-label font-semibold"
+                style={{
+                  border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`,
+                  background: on ? tint("var(--ink-lime)", 12) : "var(--card)",
+                  color: on ? "var(--tx)" : "var(--tx-3)",
+                }}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Controles y vista previa: lado a lado desde tablet; una pestaña a la vez en mobile. */}
+      <div className="flex flex-col md:min-h-0 md:flex-1 md:flex-row">
         {/* CONTROLS */}
-        <aside className="w-full flex-none overflow-y-auto md:w-[384px]" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
+        <aside className={`w-full flex-none md:w-[384px] md:overflow-y-auto ${isCompact && pestania !== "diseno" ? "hidden" : ""}`} style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
           <input type="file" accept="image/*" ref={fileRef} onChange={onLogoFile} style={{ display: "none" }} />
 
           {/* ENCABEZADO */}
@@ -254,7 +280,7 @@ const EditorComprobante = () => {
         </aside>
 
         {/* PREVIEW */}
-        <div className="flex-1 overflow-y-auto px-6 py-[34px]" style={{ background: "var(--hover)" }}>
+        <div className={`flex-1 px-4 py-6 md:overflow-y-auto md:px-6 md:py-[34px] ${isCompact && pestania !== "preview" ? "hidden" : ""}`} style={{ background: "var(--hover)" }}>
           <div className="mx-auto" style={{ maxWidth: 520 }}>
             <div className="mb-3.5 flex items-center gap-2 text-[11px]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--tx-5)" }}>
               <span className="h-[7px] w-[7px] rounded-full" style={{ background: "var(--ink-lime)" }} />VISTA PREVIA · HOJA A4 · {d.duplicado ? "Original + Duplicado" : "Solo original"}

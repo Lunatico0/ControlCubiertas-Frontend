@@ -1,4 +1,6 @@
 import { useState, useContext } from "react"
+import { useTheme } from "@context/ThemeContext"
+import { createPortal } from "react-dom"
 import ApiContext from "@context/apiContext"
 import { useModalEscape } from "@hooks/useModalStack"
 import isElectron from "@utils/isElectron"
@@ -19,6 +21,7 @@ import TruckDiagram from "./TruckDiagram"
 // /api/vehicles { mobile, licensePlate, brand, type (derivado), kilometers, axles }.
 // La lógica/UI del editor de ejes es compartida: hook useAxleConfig + AxleEditor + TruckDiagram.
 const NuevoVehiculo = ({ onClose, onCreated }) => {
+  const { isDarkMode } = useTheme()
   const { vehicles, data } = useContext(ApiContext)
   const [form, setForm] = useState({ movil: "", patente: "", marca: "", km: "" })
   const [submitting, setSubmitting] = useState(false)
@@ -83,10 +86,10 @@ const NuevoVehiculo = ({ onClose, onCreated }) => {
   // el conflicto reportado por el backend (errField/errMsg) → borde rojo + mensaje debajo.
   const fieldError = (name) => errors[name] || (errField === name ? errMsg || true : false)
 
-  return (
-    <div className="fixed bottom-0 right-0 z-60 flex flex-col" style={{ left: "var(--sidebar-w)", top: isElectron() ? 38 : 0, background: "var(--bg)", borderLeft: "1px solid var(--bd-faint)" }}>
+  return createPortal(
+    <div data-app-theme={isDarkMode ? "dark" : "light"} className="fixed bottom-0 right-0 z-60 flex flex-col" style={{ left: "var(--sidebar-w)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif", top: isElectron() ? 38 : 0, background: "var(--bg)", borderLeft: "1px solid var(--bd-faint)" }}>
       {/* ===== TOP BAR ===== */}
-      <div className="flex h-16 flex-none items-center gap-3.5 px-6" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+      <div className="flex flex-none flex-wrap items-center gap-2.5 px-4 py-3 md:h-16 md:flex-nowrap md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
         <button onClick={onClose} title="Volver" className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[9px]" style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}>
           <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
         </button>
@@ -94,21 +97,21 @@ const NuevoVehiculo = ({ onClose, onCreated }) => {
           <div className="text-[17px] font-bold" style={{ fontFamily: "'Space Grotesk'", color: "var(--tx)" }}>Nuevo vehículo</div>
           <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "'IBM Plex Mono'" }}>Vehículos · Alta</div>
         </div>
-        <div className="ml-auto flex items-center gap-2.5">
-          <button onClick={onClose} className="h-10 rounded-[9px] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
-          <Button variant="lime" onClick={submit} disabled={submitting} className="h-10 text-[13.5px]" style={{ opacity: submitting ? 0.6 : 1 }}>
+        <div className="ml-auto flex w-full items-center gap-2.5 md:w-auto">
+          <button onClick={onClose} className="h-[var(--h-control)] flex-1 rounded-control px-[15px] text-label font-semibold md:flex-none" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
+          <Button variant="lime" onClick={submit} disabled={submitting} className="flex-1 text-label md:flex-none" style={{ opacity: submitting ? 0.6 : 1 }}>
             {submitting ? "Creando…" : "Crear vehículo"}
           </Button>
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex flex-1 flex-col overflow-y-auto md:min-h-0 md:flex-row md:overflow-visible">
         {/* ===== FORM ===== */}
-        <div className="w-[440px] flex-none overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
+        <div className="w-full flex-none md:w-[440px] md:overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
           {/* DATOS */}
-          <div className="px-6 py-[22px]" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
+          <div className="px-4 py-[22px] md:px-6" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
             <MonoLabel className="mb-4 text-[10px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>DATOS DEL VEHÍCULO</MonoLabel>
-            <div className="grid grid-cols-2 gap-[13px]">
+            <div className="grid grid-cols-1 gap-[13px] sm:grid-cols-2">
               <FloatingField label="Móvil / Identificador" required error={fieldError("movil")} value={form.movil} onChange={set("movil")} />
               <FloatingField label="Patente" required error={fieldError("patente")} value={formatPlate(form.patente, data.plateSep)} onChange={set("patente")} style={{ fontFamily: "'IBM Plex Mono'", textTransform: "uppercase" }} />
               <FloatingField label="Marca" value={form.marca} onChange={set("marca")} />
@@ -148,6 +151,8 @@ const NuevoVehiculo = ({ onClose, onCreated }) => {
         />
       </div>
     </div>
+    ,
+    document.body,
   )
 }
 

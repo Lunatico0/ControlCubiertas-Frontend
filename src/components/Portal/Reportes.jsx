@@ -74,10 +74,18 @@ const CatChart = ({ type, data, unit, xShort }) => {
 
   // Etiquetas largas o muchas categorías → se inclinan para no pisarse.
   const needAngle = data.length > 6 || data.some((d) => String(d.name).length > 6)
+  // En pantalla angosta las etiquetas inclinadas se salen por el borde izquierdo del área del
+  // gráfico ("Bridgestone" quedaba como "...vestone"). Se recortan a 7 caracteres; el tooltip
+  // sigue mostrando el nombre completo, así que el dato no se pierde.
+  const angosto = typeof window !== "undefined" && window.innerWidth < 768
+  const fmtTick = (v) => {
+    const t = xShort ? xShort(v) : String(v ?? "")
+    return angosto && t.length > 8 ? `${t.slice(0, 7)}.` : t
+  }
   const xAxis = (
     <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: "var(--bd)" }} interval={0}
       tick={{ fill: "var(--tx-4)", fontSize: 11, fontFamily: "'IBM Plex Mono'" }}
-      tickFormatter={xShort} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
+      tickFormatter={fmtTick} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
   )
   const yAxis = <YAxis {...AXIS} tickFormatter={unit === "km" ? fmtKmShort : undefined} width={44} />
   const margin = { top: 8, right: 12, left: -12, bottom: needAngle ? 6 : 0 }
@@ -191,7 +199,7 @@ const WearResumen = ({ wear }) => {
   const flags = []
   if (axles.length > 1 && hotDev > 15) flags.push({ warn: true, text: `El Eje ${hotAxle.axle} concentra ${hotDev}% más desgaste que el promedio del camión.` })
   if (hotPos) flags.push({ warn: true, text: `La posición ${hotPos.code} es la más exigida (${fmtKm(hotPos.km)}).` })
-  if (imbalance > 15) flags.push({ warn: true, text: `Desbalance izquierda/derecha del ${imbalance}% — conviene revisar la alineación.` })
+  if (imbalance > 15) flags.push({ warn: true, text: `Desbalance izquierda/derecha del ${imbalance}%, conviene revisar la alineación.` })
   if (!flags.length) flags.push({ warn: false, text: "El desgaste está parejo entre ejes y posiciones. Buen indicio mecánico." })
   flags.push({ warn: false, text: "Rotá las cubiertas entre posiciones para emparejar el desgaste y estirar su vida útil." })
 
@@ -231,14 +239,18 @@ const Selector = ({ value, onChange, options, icon, label }) => (
 
 // Card de chart con chrome del diseño: título/sub, selector(es) y (opcional) insight al pie.
 const ChartCard = ({ title, sub, type, onType, typeOpts, extraSelector, insight, children }) => (
-  <div style={{ background: "var(--card)", border: "1px solid var(--bd)", borderRadius: 14, padding: "20px 22px 18px 22px" }}>
-    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 16 }}>
+  <div className="p-4 md:p-[20px_22px_18px_22px]" style={{ background: "var(--card)", border: "1px solid var(--bd)", borderRadius: 14 }}>
+    <div className="mb-4 flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:gap-3">
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: "'Space Grotesk'", fontSize: 16, fontWeight: 600, color: "var(--tx)" }}>{title}</div>
         <div style={{ fontSize: 12, color: "var(--tx-6)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>
       </div>
-      {extraSelector}
-      {typeOpts && <Selector value={type} onChange={onType} options={typeOpts} label={`Tipo de gráfico: ${title}`} />}
+      {(extraSelector || typeOpts) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {extraSelector}
+          {typeOpts && <Selector value={type} onChange={onType} options={typeOpts} label={`Tipo de gráfico: ${title}`} />}
+        </div>
+      )}
     </div>
     {children}
     {insight && (
@@ -351,7 +363,7 @@ const Reportes = () => {
     if (brands.length < 2) return brands.length ? `${brands[0].name} es la única marca con historial suficiente.` : ""
     const top = brands[0], last = brands[brands.length - 1]
     const diff = last.life ? Math.round(((top.life - last.life) / last.life) * 100) : 0
-    return `${top.name} lidera con ${fmtKm(top.life)}${diff > 0 ? ` — ${diff}% por encima de ${last.name}, la de menor rendimiento` : ""}.`
+    return `${top.name} lidera con ${fmtKm(top.life)}${diff > 0 ? `, ${diff}% por encima de ${last.name}, la de menor rendimiento` : ""}.`
   }, [brands])
   const stageInsight = useMemo(() => {
     const withKm = stages.filter((s) => s.km > 0)
@@ -435,7 +447,7 @@ const Reportes = () => {
           </div>
 
           {/* Chart cards conmutables */}
-          <div className="mt-4 grid grid-cols-2 items-start gap-4">
+          <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <ChartCard title="Vida útil por marca" sub="Km totales promedio antes del descarte, por marca."
               type={types.brandLife} onType={(v) => setType("brandLife", v)} typeOpts={TYPE_BAR_LINE}>
               <CatChart type={types.brandLife} data={brandLifeData} unit="km" />
@@ -464,8 +476,8 @@ const Reportes = () => {
           <div className="mt-4">
             <ChartCard
               title="Desgaste por posición"
-              sub={posVehObj ? `${posVehObj.mobile} · vista superior — km acumulado en cada posición del eje` : "Elegí un camión para ver el mapa de desgaste."}
-              insight="El % de cada posición es su km acumulado relativo a la más exigida del camión (verde = poco, rojo = mucho). Deja ver si una posición o un eje entero desgasta más — señal de alineación o rotación."
+              sub={posVehObj ? `${posVehObj.mobile} · vista superior, km acumulado en cada posición del eje` : "Elegí un camión para ver el mapa de desgaste."}
+              insight="El % de cada posición es su km acumulado relativo a la más exigida del camión (verde = poco, rojo = mucho). Deja ver si una posición o un eje entero desgasta más: señal de alineación o rotación."
               extraSelector={<Selector value={posVeh || ""} onChange={setPosVeh} options={posOptions} label="Vehículo para el mapa de desgaste"
                 icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1" /><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M9 18h6" /></svg>} />}>
               {wearLoading ? (
