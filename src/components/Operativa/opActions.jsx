@@ -37,10 +37,8 @@ const ACTIONS = {
   view: { label: "Ver detalle", Icon: VisibilityOutlinedIcon, tone: "muted" },
 }
 
-// `size` en null (el default) usa --h-control: 40px con mouse, 44px en pantalla táctil. Estaba
-// fijo en 40 y los botones de acción de las tarjetas quedaban por debajo del mínimo de área
-// táctil justamente en el dispositivo donde se tocan con el dedo. Un número explícito (la tabla
-// pasa 36) sigue mandando, porque ahí la fila tiene su propio alto.
+// `size` en null (default) usa --h-control: 40px con mouse, 44px en pantalla táctil. Un número
+// explícito (la tabla pasa 36) sigue mandando, porque ahí la fila tiene su propio alto.
 export const OpActionBtn = ({ type, onClick, disabled, full, square, size = null }) => {
   const a = ACTIONS[type]
   const T = TONES[a.tone]
@@ -64,8 +62,8 @@ export const OpActionBtn = ({ type, onClick, disabled, full, square, size = null
         height: alto, width: square ? alto : undefined, flex: full ? 1 : "none",
         minWidth: full ? 0 : undefined,
         padding: label ? (full ? "0 clamp(6px, 3.6cqi, 14px)" : "0 14px") : 0,
-        border: `1px solid ${T.bd}`, background: T.bg, color: T.fg, borderRadius: "var(--radius-control)",
-        fontSize: 13, fontWeight: 600, fontFamily: "'IBM Plex Sans'",
+        border: `1px solid ${T.bd}`, background: T.bg, color: T.fg, borderRadius: "var(--r-md)",
+        fontSize: 13, fontWeight: 600, fontFamily: "var(--font-sans)",
         cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.55 : 1, overflow: "hidden",
       }}
     >

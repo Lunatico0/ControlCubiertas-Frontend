@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useTheme } from "@context/ThemeContext"
+import { showDanger } from "@utils/toast"
 import { externalPageProps } from "@utils/isElectron"
 import BrandLogo from "@components/BrandLogo"
 import UpdaterButton from "@components/Updater/UpdaterButton"
@@ -25,27 +26,52 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined"
 //   user      — { name, roleLabel, initials, avatarBg, avatarColor } para la fila de perfil
 //   help      — { dataTour, onStartTour, guideHref, guideLabel, guideSubtitle }
 //   onLogout  — handler de cierre de sesión
-// `compact` = tablet (768-1023px): el sidebar se queda pero solo con íconos, y devuelve 192px de
-// los 768 al contenido, que es donde vive el inventario. La navegación sigue a UN toque; una
-// hamburguesa la habría puesto a dos.
-//
-// `drawer` = el sidebar se renderiza SIEMPRE (sin el `hidden md:flex`) porque el caller lo montó
-// dentro de un panel deslizante. Lo usa el panel de administración en mobile: sus seis secciones
-// no entran en una barra inferior, así que ahí el patrón correcto es hamburguesa + drawer. La
-// operativa, con tres secciones de uso diario, usa <MobileNav/> y no pasa por acá.
-const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, compact = false, drawer = false }) => {
+//   drawer    — true cuando el caller lo monta dentro de un panel deslizante (el panel de
+//               administración en mobile: sus seis secciones no entran en una barra inferior, asi
+//               que ahi el patron es hamburguesa + drawer). Se renderiza SIEMPRE, a 256px y con
+//               labels, sin el rail ni el `hidden` de mobile. La operativa, con tres secciones de
+//               uso diario, usa <MobileNav/> y no pasa por aca.
+// Responsive: < 768px el aside no se muestra (la navegacion baja a la barra inferior o al drawer);
+// 768-1023px es un rail de 64px solo con iconos; desde 1024px, completo.
+const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, drawer = false }) => {
   const { isDarkMode, toggleTheme } = useTheme()
   const [helpMenu, setHelpMenu] = useState(false) // popover de ayuda en el perfil
 
+  // t149: cerrar sesión es irreversible dentro de la sesión (hay que volver a loguearse y lo
+  // tipeado se pierde), y el botón está pegado al de Ayuda. Va por el diálogo destructivo.
+  const confirmarLogout = async () => {
+    const ok = await showDanger({
+      title: "¿Cerrar sesión?",
+      text: "Si tenés un formulario a medio llenar, lo que escribiste se pierde.",
+      confirmButtonText: "Sí, cerrar sesión",
+    })
+    if (ok) onLogout()
+  }
+
   return (
-    <aside
-      className={`flex-none flex-col ${drawer ? "flex h-full" : "hidden md:flex"} ${compact ? "w-16 items-center" : "w-64"}`}
-      style={{ background: "var(--sidebar)", borderRight: "1px solid var(--bd-faint)" }}
-    >
-      {/* Logo. Colapsado se muestra solo el isotipo: el wordmark a 64px de ancho quedaría
-          ilegible o recortado. */}
-      <div className={`flex items-center ${compact ? "justify-center px-0 pb-4 pt-4" : "px-5 pb-5 pt-[22px]"}`}>
-        <BrandLogo height={compact ? 34 : 65} iconOnly={compact} />
+    // RAIL bajo lg (1024px). Con 256px fijos, a 768px quedaban 512px de contenido y las
+    // pantallas anchas (Reportes, Editor de comprobante) se recortaban SIN scroll: había
+    // elementos con right > 768 a los que el usuario no podía llegar de ninguna manera.
+    // Colapsado quedan iconos con su `title` como etiqueta accesible.
+    <aside className={`flex flex-none flex-col ${drawer ? "h-full w-64" : "group/rail hidden w-16 md:flex lg:w-64"}`} style={{ background: "var(--sidebar)", borderRight: "1px solid var(--bd-faint)" }}>
+      {/* Logo — completo con el sidebar abierto, sólo la ilustración (la rueda) en el rail.
+
+          La visibilidad va en un <span> que ENVUELVE al logo y no en el propio <img>: BrandLogo
+          fija `display: block` por style inline, y un style inline le gana a la clase `hidden`
+          de Tailwind, así que puestas ahí las dos versiones se veían a la vez. */}
+      <div className={`flex items-center pb-5 pt-[22px] ${drawer ? "px-5" : "justify-center px-2 lg:justify-start lg:px-5"}`}>
+        {drawer ? (
+          <BrandLogo height={65} />
+        ) : (
+          <>
+            <span className="hidden lg:block">
+              <BrandLogo height={65} />
+            </span>
+            <span className="block lg:hidden">
+              <BrandLogo height={34} wheel />
+            </span>
+          </>
+        )}
       </div>
 
       {/* Navegación
@@ -54,7 +80,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, compact = false,
           cursor pointer era su única señal de que se podían tocar.
           El hover cambia fondo y color: la transición ya estaba declarada, pero no había ningún
           estado que animar, así que pasar el mouse por encima no producía absolutamente nada. */}
-      <nav className={`flex flex-col gap-1 pt-2 ${compact ? "w-full items-center px-2" : "px-3"}`} aria-label="Navegación principal">
+      <nav className="flex flex-col gap-1 px-3 pt-2">
         {nav.map((item) => (
           <button
             key={item.key}
@@ -62,11 +88,10 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, compact = false,
             data-tour={item.dataTour}
             onClick={item.onClick}
             aria-current={item.active ? "page" : undefined}
-            /* Colapsado el label desaparece de la pantalla pero NO del árbol de accesibilidad:
-               sigue como aria-label, así que un lector de pantalla lee "Cubiertas" y no "botón". */
-            aria-label={compact ? item.label : undefined}
-            title={compact ? item.label : undefined}
-            className={`flex cursor-pointer items-center rounded-control text-left text-body transition-colors ${compact ? "h-11 w-11 justify-center" : "w-full gap-[13px] px-[13px] py-[11px]"}`}
+            title={item.label}
+            /* En el rail el label desaparece de la pantalla pero NO del arbol de accesibilidad. */
+            aria-label={drawer ? undefined : item.label}
+            className={`flex min-h-[var(--h-control)] w-full cursor-pointer items-center gap-[13px] rounded-[var(--r-md)] px-[13px] py-[11px] text-left text-[14px] transition-colors ${drawer ? "" : "justify-center lg:justify-start"}`}
             style={{
               fontWeight: item.active ? 600 : 500,
               color: item.active ? "var(--ink-lime)" : "var(--tx-4)",
@@ -89,68 +114,64 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, compact = false,
             }}
           >
             <span className="inline-flex h-5 w-5 flex-none items-center justify-center">{item.icon}</span>
-            {!compact && <span>{item.label}</span>}
+            <span className={drawer ? undefined : "hidden lg:inline"}>{item.label}</span>
           </button>
         ))}
       </nav>
 
-      {/* Contenido opcional debajo del nav (acceso admin / chip de cuenta). Colapsado se oculta:
-          son controles con texto largo que a 64px quedarían recortados. En tablet el acceso al
-          panel sigue disponible desde la barra superior. */}
-      {belowNav && !compact && <div className="px-3">{belowNav}</div>}
+      {/* Contenido opcional debajo del nav (acceso admin / chip de cuenta) */}
+      {belowNav && <div className={drawer ? "px-3" : "hidden px-3 lg:block"}>{belowNav}</div>}
 
       {/* Updater (solo desktop) + toggle de tema, pegados al fondo */}
-      <div className={`mt-auto flex flex-col gap-2 pt-2 pb-3 ${compact ? "w-full items-center px-2" : "px-3"}`}>
-        {upd.isDesktop && !compact && <UpdaterButton current={upd.current} bip={upd.bip} onClick={upd.openModal} />}
+      <div className="mt-auto flex flex-col gap-2 px-3 pt-2 pb-3">
+        {upd.isDesktop && <UpdaterButton current={upd.current} bip={upd.bip} onClick={upd.openModal} />}
         <button
           onClick={toggleTheme}
+          title={isDarkMode ? "Tema oscuro" : "Tema claro"}
           aria-label={isDarkMode ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-          title={compact ? (isDarkMode ? "Tema oscuro" : "Tema claro") : undefined}
-          className={`flex items-center rounded-control border ${compact ? "h-11 w-11 justify-center" : "w-full gap-[11px] px-3 py-[10px]"}`}
+          className={`flex min-h-[var(--h-control)] w-full items-center gap-[11px] rounded-[var(--r-md)] border px-3 py-[10px] ${drawer ? "" : "justify-center lg:justify-start"}`}
           style={{ borderColor: "var(--bd)", background: "var(--elev)" }}
         >
-          <span className="inline-flex h-5 w-5 flex-none items-center justify-center" style={{ color: "var(--ink-lime)" }}>
+          <span className="inline-flex h-5 w-5 flex-none items-center" style={{ color: "var(--ink-lime)" }}>
             {isDarkMode ? <DarkModeOutlinedIcon sx={{ fontSize: 18 }} /> : <LightModeOutlinedIcon sx={{ fontSize: 19 }} />}
           </span>
-          {!compact && (
-            <span className="text-label font-medium" style={{ color: "var(--tx-2)" }}>
-              {isDarkMode ? "Tema oscuro" : "Tema claro"}
-            </span>
-          )}
+          <span className={`text-[13px] font-medium ${drawer ? "" : "hidden lg:inline"}`} style={{ color: "var(--tx-2)" }}>
+            {isDarkMode ? "Tema oscuro" : "Tema claro"}
+          </span>
         </button>
       </div>
 
-      {/* Perfil + ayuda + logout. Colapsado se apila en vertical: tres controles de 44px no entran
-          en fila en 64px de ancho. */}
-      <div className={`relative flex p-3 ${compact ? "flex-col items-center gap-2" : "items-center gap-[11px]"}`} style={{ borderTop: "1px solid var(--bd-faint)" }}>
+      {/* Perfil + ayuda + logout */}
+      <div className={`relative flex gap-[11px] p-3 ${drawer ? "items-center" : "flex-col items-center lg:flex-row"}`} style={{ borderTop: "1px solid var(--bd-faint)" }}>
         <div
-          className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-meta font-bold"
-          style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "'Space Grotesk'" }}
-          title={compact ? `${user.name} · ${user.roleLabel}` : undefined}
+          className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[12px] font-bold"
+          style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "var(--font-display)" }}
         >
           {user.initials}
         </div>
-        {!compact && (
-          <div className="min-w-0 flex-1" style={{ lineHeight: 1.3 }}>
-            <div className="truncate text-label font-semibold" style={{ color: "var(--tx)" }}>{user.name}</div>
-            <div className="text-[11px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</div>
-          </div>
-        )}
+        <div className={`min-w-0 flex-1 ${drawer ? "" : "hidden lg:block"}`} style={{ lineHeight: 1.3 }}>
+          <div className="truncate text-[13px] font-semibold" style={{ color: "var(--tx)" }}>{user.name}</div>
+          <div className="text-[12px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</div>
+        </div>
         <button
           data-tour={help.dataTour}
           title="Ayuda"
           aria-label="Ayuda"
           onClick={() => setHelpMenu((v) => !v)}
-          className="inline-flex cursor-pointer items-center justify-center rounded-chip p-[7px]"
+          className="inline-flex h-[var(--h-control)] w-[var(--h-control)] cursor-pointer items-center justify-center rounded-[var(--r-sm)]"
           style={{ color: helpMenu ? "var(--ink-lime)" : "var(--tx-6)", background: helpMenu ? "color-mix(in srgb, var(--ink-lime) 12%, transparent)" : "transparent" }}
         >
           <HelpOutlineRoundedIcon sx={{ fontSize: 17 }} />
         </button>
+        {/* t149: era un ícono sin etiqueta, del mismo tamaño y a centímetros del de Ayuda, y un
+            solo clic cerraba la sesión al instante. Con guantes o en pantalla táctil, un
+            misclick cuesta volver a loguearse y perder lo que estabas tipeando. Ahora confirma
+            (variante destructiva) y tiene nombre accesible. */}
         <button
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
-          onClick={onLogout}
-          className="inline-flex cursor-pointer items-center justify-center rounded-chip p-[7px]"
+          onClick={confirmarLogout}
+          className="inline-flex h-[var(--h-control)] w-[var(--h-control)] cursor-pointer items-center justify-center rounded-[var(--r-sm)]"
           style={{ color: "var(--tx-6)" }}
         >
           <LogoutOutlinedIcon sx={{ fontSize: 17 }} />
@@ -159,27 +180,23 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, compact = false,
         {helpMenu && (
           <>
             <div className="fixed inset-0 z-35" onClick={() => setHelpMenu(false)} />
-            {/* Colapsado el popover sale HACIA LA DERECHA, fuera del sidebar: anclado a los
-                bordes de una columna de 64px quedaría de 40px de ancho y el texto ilegible. */}
-            <div
-              className="absolute z-40 overflow-hidden rounded-panel"
-              style={compact
-                ? { bottom: 8, left: "calc(100% + 8px)", width: 260, background: "var(--card)", border: "1px solid var(--bd-strong)", boxShadow: "var(--elev-1)" }
-                : { bottom: 58, right: 12, left: 12, background: "var(--card)", border: "1px solid var(--bd-strong)", boxShadow: "var(--elev-1)" }}
-            >
-              <div className="px-3.5 py-[11px] text-[10px] tracking-[.08em]" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--tx-6)", borderBottom: "1px solid var(--bd-soft)" }}>AYUDA</div>
+            {/* En el rail el popover sale HACIA LA DERECHA, fuera del sidebar: anclado a los bordes de una
+                columna de 64px quedaria de 40px de ancho y el texto ilegible. Desde lg (y en el
+                drawer) va anclado a los bordes, como siempre. */}
+            <div className={`absolute z-40 overflow-hidden rounded-[var(--r-lg)] ${drawer ? "bottom-[58px] left-3 right-3" : "bottom-2 left-[calc(100%+8px)] w-[260px] lg:bottom-[58px] lg:left-3 lg:right-3 lg:w-auto"}`} style={{ background: "var(--card)", border: "1px solid var(--bd-strong)", boxShadow: "var(--elev-1)" }}>
+              <div className="px-3.5 py-[11px] text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)", borderBottom: "1px solid var(--bd-soft)" }}>AYUDA</div>
               <button onClick={() => { setHelpMenu(false); help.onStartTour() }} className="flex w-full items-center gap-[11px] px-3.5 py-3 text-left">
-                <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-lg" style={{ background: "color-mix(in srgb, var(--ink-lime) 13%, transparent)", color: "var(--ink-lime)" }}><PlayArrowOutlinedIcon sx={{ fontSize: 16 }} /></span>
+                <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ background: "color-mix(in srgb, var(--ink-lime) 13%, transparent)", color: "var(--ink-lime)" }}><PlayArrowOutlinedIcon sx={{ fontSize: 16 }} /></span>
                 <span style={{ lineHeight: 1.25 }}>
                   <span className="block text-[13px] font-semibold" style={{ color: "var(--tx)" }}>Ver guía interactiva</span>
-                  <span className="block text-[11px]" style={{ color: "var(--tx-5)" }}>Tour rápido por la app</span>
+                  <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>Tour rápido por la app</span>
                 </span>
               </button>
               <a {...externalPageProps(help.guideHref)} onClick={() => setHelpMenu(false)} className="flex items-center gap-[11px] px-3.5 py-3" style={{ textDecoration: "none", borderTop: "1px solid var(--bd-soft)" }}>
-                <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-lg" style={{ background: "color-mix(in srgb, var(--ink-blue) 16%, transparent)", color: "var(--ink-blue)" }}><MenuBookOutlinedIcon sx={{ fontSize: 16 }} /></span>
+                <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ background: "color-mix(in srgb, var(--ink-blue) 16%, transparent)", color: "var(--ink-blue)" }}><MenuBookOutlinedIcon sx={{ fontSize: 16 }} /></span>
                 <span style={{ lineHeight: 1.25 }}>
                   <span className="block text-[13px] font-semibold" style={{ color: "var(--tx)" }}>{help.guideLabel}</span>
-                  <span className="block text-[11px]" style={{ color: "var(--tx-5)" }}>{help.guideSubtitle}</span>
+                  <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>{help.guideSubtitle}</span>
                 </span>
               </a>
             </div>

@@ -6,98 +6,87 @@
 /* ============================================================================
    TOKENS DEL TEMA — ÚNICO lugar para colores, fuentes y tamaños.
    Cambiar un token acá se propaga a toda la app.
-   Uso: --color-brand-500  ->  className="bg-brand-500 text-brand-500 border-brand-500"
-        --font-display      ->  className="font-display"
+   Uso: --font-display  ->  className="font-display"
    ============================================================================ */
-/* `static` y no `@theme` normal A PROPÓSITO: Tailwind 4 hace tree-shaking de las variables de
-   @theme y solo emite en :root las que alguna utilidad realmente usa. Estos cuatro colores se
-   consumen de las DOS formas — como clase (`bg-action`) y como `var(--color-action)` en style
-   inline, porque los tokens de tema son CSS vars y no hay utilidad de Tailwind que las lea. Con
-   @theme normal, `--color-danger` salía VACÍO en :root hasta que alguien escribiera `bg-danger`,
-   y el botón destructivo se quedaba sin fondo. Verificado en el navegador, no supuesto. */
-@theme static {
-  /* --- SUPERFICIE DE ACCIÓN -------------------------------------------------
-     LA REGLA, en una línea: `action` es la SUPERFICIE de una acción (fondo de botón
-     primario, chip activo, fill de toggle encendido). `--ink-lime` es la TINTA de acento
-     (texto, ícono, borde). Nunca uno rellena lo que le toca al otro.
-
-     Por qué existe este token y no se usa var(--ink-lime): --ink-lime es theme-aware y en
-     tema CLARO resuelve a #4C7A07 (verde oscuro), porque como TEXTO sobre fondo claro el
-     lima brillante da 1,26:1 y es ilegible. Pero como FONDO el lima tiene que ser el mismo
-     en los dos temas: es la marca. Cuando esa distinción vivía solo en la cabeza de quien
-     escribía el componente, el botón "Confirmar" del drawer terminó pintado con --ink-lime
-     y salía verde oscuro mientras el resto de los primarios de la app iban en lima.
-     Con el token nombrado, elegir mal cuesta más que elegir bien.
-     Uso: className="bg-action text-action-ink" */
-  --color-action: #C4ED2B;
-  --color-action-ink: #0A0C0D;
-
-  /* Superficie DESTRUCTIVA, con la misma lógica: `danger` es el fondo del botón que da de baja;
-     --ink-red / --st-red son la tinta y el color de estado. Circulaban tres rojos para el mismo
-     rol (#E04434 en el diálogo, --ink-red y --st-red en los drawers). */
-  --color-danger: #E04434;
-  --color-danger-ink: #FFFFFF;
-
-  /* --- ESCALA TIPOGRÁFICA ---------------------------------------------------
-     SIETE pasos con rol. Antes había 26 tamaños arbitrarios, nueve de ellos separados por
-     medio píxel (11 vs 11.5, 12 vs 12.5, 13 vs 13.5…). Medio píxel no se percibe como
-     jerarquía, pero desalinea la línea de base entre componentes que deberían ser gemelos.
-     Si un texto nuevo no entra en estos siete pasos, el problema es la jerarquía, no la escala.
-     Uso: className="text-body" */
-  --text-micro: 10px;      /* label de sección en mono, tracking wide */
-  --text-meta: 12px;       /* dato secundario, sublabel, pie de tarjeta */
-  --text-label: 13px;      /* label de campo, botón chico, celda de tabla */
-  --text-body: 14px;       /* cuerpo, botón, valor de formulario */
-  --text-subtitle: 17px;   /* título de sección dentro de una card */
-  --text-overlay: 21px;    /* título de drawer y de modal */
-  --text-screen: 28px;     /* h1 de pantalla (ver `tituloPantalla` en utils/tokens.js) */
-
-  /* --- ESCALA DE RADIO ------------------------------------------------------
-     CUATRO pasos con rol, contra los 13 valores que convivían (3,5,7,8,9,10,11,13,14 +
-     md/lg/xl/full), donde `rounded-lg` y `rounded-[8px]` eran el MISMO valor escrito de dos
-     formas. Uso: className="rounded-control" */
-  --radius-chip: 7px;      /* chip, badge cuadrado, botón-ícono */
-  --radius-control: 10px;  /* botón, input, ítem de navegación */
-  --radius-panel: 14px;    /* card, panel, drawer, modal */
-
-  /* --- MARCA / primario -----------------------------------------------------
-     Dirección "logística limpia con carácter" (ver ART-DIRECTION.md): verde lima
-     vibrante. OJO: el lima es brillante → los fills sólidos (bg-brand-500/600) van
-     con texto OSCURO (text-slate-900), no blanco. Para cambiar el primario de TODA
-     la app, editá esta escala. */
-  --color-brand-50:  #f7fee7;
-  --color-brand-100: #ecfccb;
-  --color-brand-200: #d9f99d;
-  --color-brand-300: #bef264;
-  --color-brand-400: #a3e635;
-  --color-brand-500: #84cc16; /* primario */
-  --color-brand-600: #65a30d; /* hover */
-  --color-brand-700: #4d7c0f;
-  --color-brand-800: #3f6212;
-  --color-brand-900: #365314;
-
+@theme {
   /* --- TIPOGRAFÍA -----------------------------------------------------------
      Fuentes del ART-DIRECTION. El cuerpo pasó de Inter a IBM Plex Sans con el rediseño:
      los shells fijan IBM Plex por style inline, pero los modales se portalean a <body>,
      fuera de ese árbol, y heredaban de acá. Se veían TRES familias a la vez en la misma
      pantalla: título en Space Grotesk, labels e inputs del modal en Inter, y la lista de
      atrás en IBM Plex. Con la variable alineada, todo lo que caiga fuera de un shell
-     hereda la tipografía correcta. */
+     hereda la tipografía correcta.
+
+     Las tres se bundlean como assets (@fontsource, ver src/main.jsx): TireOps se instala
+     en talleres sin internet, y pedirlas al CDN dejaba toda la UI en la fuente del sistema. */
   --font-sans: "IBM Plex Sans", system-ui, Avenir, Helvetica, Arial, sans-serif;
   --font-display: "Space Grotesk", system-ui, sans-serif; /* títulos */
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; /* cifras/datos */
 
-  /* --- COLORES DEL CICLO DE CUBIERTA ----------------------------------------
-     Valores ACTUALES preservados (mismos nombres de clase: bg-nueva, etc.).
-     Se ajustarán a la paleta nueva en el rediseño visual. */
-  --color-nueva: #0000ff;
-  --color-primer-recap: #1db51d;
-  --color-segundo-recap: #ffff00;
-  --color-tercer-recap: #ff8000;
-  --color-recap: #666666;
-  --color-descartada: #ef2222;
-  --color-vehiculo: #b2f2bb;
-  --color-cubierta: #a5d8ff;
+  /* Default de las utilidades `transition*` de Tailwind. Sin esto conviven sus 150ms con los
+     120/180 del sistema en la misma pantalla. Los valores viven en :root (ver más abajo);
+     acá sólo se enganchan, porque @theme corre antes. */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(.2, 0, .2, 1);
+}
+
+/* ============================================================================
+   ESCALAS DEL SISTEMA — radio, espaciado, transición y capas.
+   NO son colores: no cambian con el tema, así que viven fuera de los bloques
+   [data-app-theme] y se declaran una sola vez.
+
+   Existen porque medir el panel devolvía DIECISÉIS radios distintos, veinte
+   combinaciones de padding y ocho duraciones de transición. En el mismo panel de
+   controles convivían un switch r20, un segmento r6, un input r10 y un botón r9:
+   nada rimaba con nada, y cada ajuste posterior era a ojo.
+
+   Uso: style={{ borderRadius: "var(--r-md)" }} o border-radius: var(--r-md).
+   ============================================================================ */
+:root {
+  /* RADIO — cuatro pasos, uno por rol.
+       sm   controles chicos: chips, badges, botones de icono
+       md   controles: inputs, botones, selects
+       lg   superficies: cards, paneles, modales
+       pill circular: pills de estado y avatares */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* ESPACIADO — múltiplos de 4. Todo padding/gap redondea al paso más cercano; sin esto
+     ningún elemento comparte ritmo vertical con el de al lado. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+
+  /* TRANSICIÓN — tres duraciones con UNA curva. Había .15s, .16s, .18s, .2s, .22s, 200ms,
+     300ms y 500ms: .15 y .16 son indistinguibles pero obligan a mantener dos valores, y
+     300ms al lado de 150ms en la misma pantalla sí se nota (unos elementos "pesan" más).
+       fast  micro-feedback: hover, foco, color
+       base  cambios de estado visibles: apertura de un panel, un acordeón
+       slow  entradas y salidas grandes: drawer, modal, toast */
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 300ms;
+  --t-ease: cubic-bezier(.2, 0, .2, 1);
+
+  /* MARCA — el lima del fill de las acciones primarias y el oscuro que va ENCIMA.
+     Va acá y no en los bloques de tema porque es FIJO: el botón primario es el mismo lima
+     en claro y en oscuro, igual que el logo. Es distinto de --ink-lime, que es "el lima que
+     se lee como TEXTO" y sí cambia (en tema claro tiene que oscurecerse para pasar 4.5:1).
+     Antes estaba escrito a mano en 16 archivos: cambiar el primario obligaba a tocarlos todos. */
+  --brand: #C4ED2B;
+  --brand-ink: #0A0C0D;
+
+  /* CAPAS — una por rol, en vez de z-10/20/50/60/70 repartidos a ojo. El orden es el que
+     el usuario espera: un toast tapa un modal, un modal tapa un drawer. */
+  --z-sticky: 10;
+  --z-drawer: 40;
+  --z-modal: 60;
+  --z-toast: 80;
 }
 
 /* Base mínima. (Se quitó el fondo oscuro #242424 que traía el template de Vite
@@ -109,19 +98,13 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* --- ALTURA DE CONTROL ----------------------------------------------------
-     UN alto de botón, no dos. Antes los botones de la app medían 40px con radio 10 y los
-     de los diálogos 44px con radio 9: nunca aparecen juntos en pantalla, pero el usuario
-     los ve en secuencia y el salto se percibe.
-     En touch suben a 44px, que es el mínimo de área táctil (WCAG 2.5.5 / HIG). El operario
-     de pañol trabaja con guantes: 40px es un objetivo que se erra.
-     Uso: style={{height:"var(--h-control)"}} o className="h-[var(--h-control)]" */
+  /* ALTURA DE CONTROL — un alto de botón/campo, no dos. En touch sube a 44px, el mínimo de
+     área táctil (WCAG 2.5.5 / HIG): el operario de pañol trabaja con guantes y 40px se erra.
+     Uso: className="h-[var(--h-control)]" */
   --h-control: 40px;
   --h-field: 46px;
 
-  /* Velo de overlay: UNO. Antes había cuatro opacidades (.45 drawer de cubierta, .55 drawer
-     de vehículo, .62 diálogo, .66 modal) y justamente el overlay MÁS usado de la app tenía
-     el velo MÁS claro, así que el inventario de atrás seguía legible y competía con el panel. */
+  /* Velo de overlay: UNO solo para drawers, diálogos y modales. */
   --veil: rgba(4, 5, 6, .62);
 
   /* Ancho del sidebar por breakpoint. Lo consumen el shell y los overlays anclados
@@ -140,7 +123,7 @@
   :root { --sidebar-w: 64px; }
 }
 
-/* Mobile: no hay sidebar lateral — la navegación baja a una barra inferior. */
+/* Mobile: no hay sidebar lateral, la navegación baja a una barra inferior. */
 @media (max-width: 767px) {
   :root { --sidebar-w: 0px; }
 }
@@ -183,14 +166,6 @@
   border-radius: inherit;
 }
 
-/* El campo con label flotante queda FUERA del anillo global: ya tiene su propio tratamiento
-   de foco (borde lima + label lima). Los dos juntos dibujaban un marco DOBLE — anillo por
-   fuera, borde por dentro, mismo color — que se leía como un error de render. El borde de 2px
-   sobre --input supera el 3:1 que WCAG 2.4.11 pide para el indicador de foco, así que quitar
-   el anillo acá no baja la accesibilidad: la sube, porque el indicador pasa a ser uno solo
-   y legible. Ver .ff-control:focus más abajo. */
-.ff-control:focus-visible { outline: none; }
-
 /* El foco por click o toque no debe pintar el anillo; solo la navegacion por teclado. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) {
   outline: none;
@@ -201,6 +176,33 @@
 
 /* --scroll estaba definido en los dos temas y tenia CERO usos. */
 * { scrollbar-color: var(--scroll) transparent; scrollbar-width: thin; }
+
+/* ─── Cifras tabulares ──────────────────────────────────────────────────────────────────────
+   Toda cifra escrita en la familia mono va TABULAR. Sin esto los dígitos tienen anchos
+   distintos y las columnas de números no alinean por dígito, que es la única razón para usar
+   mono en una tabla: el ojo compara magnitudes por el borde derecho de la cifra.
+
+   El primer selector engancha el style inline, que es como está escrito en los ~90 call sites
+   (fontFamily: "var(--font-mono)"), así que no hay que tocarlos uno por uno. */
+[style*="--font-mono"],
+.font-mono,
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* Celda de número: mono, tabular y alineada a la derecha. Para columnas de tabla. */
+.num { font-family: var(--font-mono); }
+.num-col { text-align: right; }
+
+/* ─── Contenido más ancho que su columna ────────────────────────────────────────────────────
+   Envolver toda tabla, gráfico o fila de controles que no pueda comprimirse más. Sin esto el
+   contenido se RECORTA y no hay forma de llegar a él: medido a 768px, el selector Barras/Línea
+   de Reportes llegaba a 822px y el bloque "N° de serie" del editor a 886px, con la página sin
+   scroll horizontal (scrollWidth === clientWidth). No es texto apretado: es contenido
+   inalcanzable.
+
+   El ancho mínimo va en el HIJO y no acá: si se lo pone a todos los hijos por separado (con
+   `.scroll-x > *`), cada fila de una tabla calcula el suyo y las columnas dejan de alinear
+   entre filas. Uso: <div class="scroll-x"><div style="min-width:640px">…</div></div> */
+.scroll-x { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
 
 /* Rampa de texto en DOS ZONAS. No entran siete pasos perceptiblemente distintos que TODOS
    pasen 4.5:1 sobre un fondo claro: forzarlo colapsa tx-4, tx-5 y tx-6 al mismo color y la
@@ -233,34 +235,26 @@
   --st-magenta:#C41E8A; --st-amber:#96700A;
   --scroll:#D7DBCE;
 }
-/* Animaciones del rediseño (drawer/toast). */
+/* Animaciones del rediseño (drawer/toast) — se usan en hitos posteriores. */
 @keyframes opDrawerIn { from { transform: translateX(24px); opacity:.4 } to { transform: translateX(0); opacity:1 } }
 @keyframes opToastIn  { from { transform: translateY(14px); opacity:0 } to { transform: translateY(0); opacity:1 } }
 /* Drawer de navegación del panel admin en mobile: entra desde la IZQUIERDA (el borde donde vive
-   el sidebar en desktop) y recorre todo su ancho, no 24px como los drawers de detalle. */
+   el sidebar en desktop) y recorre todo su ancho. */
 @keyframes admDrawerIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
 
 /* ============================================================================
    RESPONSIVE — reglas que no se pueden expresar como utilidad de Tailwind porque
-   tienen que ganarle a un `style` inline. Ver src/components/UI/Drawer.jsx.
+   tienen que ganarle a un `style` inline. Ver src/components/common/Drawer.jsx.
    ============================================================================ */
 
-/* Mobile: el drawer toma la pantalla completa. Cada caller pasa su maxWidth por style inline
-   (460 la cubierta, 480 el vehículo, 440 editar), así que solo !important lo suelta. */
+/* Mobile: el drawer toma la pantalla completa. Cada caller pasa su maxWidth por style inline,
+   así que solo !important lo suelta. */
 @media (max-width: 767px) {
   .op-drawer { max-width: none !important; border-left: none !important; }
 }
 
-/* Tira de chips que scrollea en horizontal (los tabs de filtro en mobile). Sin la barra visible:
-   ocupa alto propio sobre una fila de 44px y en un panel operativo se lee como un glitch. El
-   scroll sigue funcionando con el dedo, con la rueda y con `scroll-snap` en el chip.
-
-   El DEGRADADO del borde derecho es lo que hace que el scroll se descubra. Sin él, el último chip
-   quedaba cortado a media palabra ("Disponib") y eso no se lee como "hay más": se lee como un
-   bug de layout. Nadie iba a deslizar para encontrar "En circulación" ni "A recapar".
-   `mask-image` se desvanece de verdad sobre cualquier fondo, así que funciona igual en los dos
-   temas sin hardcodear un color; y solo se aplica MIENTRAS haya algo por scrollear
-   (animation-timeline: scroll), así que en desktop, con todos los chips a la vista, no aparece. */
+/* Tira de chips que scrollea en horizontal (los tabs de filtro en mobile), sin barra visible.
+   En mobile, un degradado en el borde derecho avisa que hay más chips por deslizar. */
 .op-chips {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -272,22 +266,27 @@
 
 @media (max-width: 767px) {
   .op-chips {
-    /* El degradado vive en los últimos 28px. Padding a la derecha para que el chip no termine
-       tapado por su propio desvanecido. */
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
     padding-right: 14px;
   }
 }
 
-/* Respeta a quien pidió menos movimiento en el sistema operativo. Las animaciones de entrada
-   de drawer, diálogo y toast son decorativas: nada de lo que comunican se pierde sin ellas. */
+/* Respeta a quien pidió menos movimiento en el sistema operativo. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Skeletons de carga (components/common/Skeleton.jsx). La animación vive acá y no inline para
+   poder apagarla con prefers-reduced-motion: un latido infinito en media pantalla es
+   exactamente lo que esa preferencia pide evitar. */
+@keyframes skelPulse { 0%,100% { opacity:1 } 50% { opacity:.45 } }
+@media (prefers-reduced-motion: reduce) {
+  [aria-busy="true"] [aria-hidden="true"] { animation: none !important }
 }
 
 /* ============================================================================
@@ -298,26 +297,26 @@
    ============================================================================ */
 .ff { position: relative; }
 .ff-control {
-  width: 100%; height: var(--h-field); padding: 0 13px; border-radius: var(--radius-control);
-  background: var(--input); border: 1.5px solid var(--bd-strong); color: var(--tx);
-  font-size: 15px; font-family: inherit; outline: none; transition: border-color .16s ease;
+  width: 100%; height: var(--h-field); padding: 0 13px; border-radius: var(--r-md);
+  /* t122: era 1.5px. getComputedStyle devuelve 1px con devicePixelRatio 1 y 1.5px en un
+     monitor 2x: el MISMO input se veía con distinto peso de borde según el equipo, y el
+     énfasis que se buscaba con el 1.5 no llegaba a la mayoría de las máquinas de escritorio.
+     Se resuelve en 1px, que es el peso del resto de los bordes del sistema. */
+  background: var(--input); border: 1px solid var(--bd-strong); color: var(--tx);
+  font-size: 14.5px; font-family: inherit; outline: none; transition: border-color var(--t-fast) var(--t-ease);
 }
-/* iOS Safari hace ZOOM automático sobre cualquier input de menos de 16px al enfocarlo, y de
-   ese zoom no vuelve solo: el operario queda con la app ampliada y tiene que pellizcar para
-   salir. Los 16px no son una preferencia de diseño, son la única forma de evitarlo. */
+/* iOS Safari hace ZOOM automático sobre cualquier input de menos de 16px al enfocarlo y no vuelve
+   solo: los 16px en touch son la única forma de evitarlo. */
 @media (pointer: coarse) {
   .ff-control { font-size: 16px; }
 }
 textarea.ff-control { height: auto; min-height: 84px; padding: 11px 13px; line-height: 1.5; resize: vertical; }
-/* Borde de 2px y no 1.5: es el ÚNICO indicador de foco del campo (el anillo global se
-   suprime arriba), así que tiene que sostenerse solo. */
-.ff-control:focus { border-color: var(--ink-lime); border-width: 2px; padding: 0 12.5px; }
-textarea.ff-control:focus { padding: 10.5px 12.5px; }
+.ff-control:focus { border-color: var(--ink-lime); }
 .ff-control:disabled { opacity: .55; cursor: not-allowed; }
 .ff-label {
   position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-  font-size: 15px; color: var(--tx-5); background: transparent; padding: 0 6px; border-radius: 7px;
-  pointer-events: none; transition: all .16s ease;
+  font-size: 14.5px; color: var(--tx-5); background: transparent; padding: 0 6px; border-radius: var(--r-sm);
+  pointer-events: none; transition: all var(--t-fast) var(--t-ease);
   max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 textarea.ff-control ~ .ff-label { top: 12px; transform: none; }

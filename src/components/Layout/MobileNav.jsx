@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTheme } from "@context/ThemeContext"
 import { externalPageProps } from "@utils/isElectron"
+import { showDanger } from "@utils/toast"
 // Variantes Outlined: es el set lineal de un solo grosor de trazo que usa el resto de la app.
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined"
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined"
@@ -31,6 +32,17 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
   const [sheet, setSheet] = useState(false)
 
   const masActivo = sheet
+
+  // t149: mismo diálogo destructivo que el pie del sidebar; en el teléfono el misclick es más
+  // probable todavía, y cerrar sesión pierde lo tipeado.
+  const confirmarLogout = async () => {
+    const ok = await showDanger({
+      title: "¿Cerrar sesión?",
+      text: "Si tenés un formulario a medio llenar, lo que escribiste se pierde.",
+      confirmButtonText: "Sí, cerrar sesión",
+    })
+    if (ok) onLogout()
+  }
   return (
     <>
       {/* Hoja inferior "Más": lo que en desktop vive al pie del sidebar (perfil, tema, ayuda,
@@ -42,19 +54,19 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
             aria-modal="true"
             aria-label="Más opciones"
             onClick={(e) => e.stopPropagation()}
-            className="flex flex-col gap-1 rounded-t-panel p-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
+            className="flex flex-col gap-1 rounded-t-[var(--r-lg)] p-3 pb-[calc(12px+env(safe-area-inset-bottom))]"
             style={{ background: "var(--card)", borderTop: "1px solid var(--bd-strong)", animation: "dlgSlideIn .22s cubic-bezier(.22,1,.36,1)" }}
           >
             {/* Agarradera: la señal de que la hoja se cierra tirando hacia abajo. */}
             <span className="mx-auto mb-2 h-1 w-10 flex-none rounded-full" style={{ background: "var(--bd-hover)" }} />
 
             <div className="flex items-center gap-3 px-2 pb-3" style={{ borderBottom: "1px solid var(--bd-soft)" }}>
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full text-label font-bold" style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "'Space Grotesk'" }}>
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full text-[13px] font-bold" style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "var(--font-display)" }}>
                 {user.initials}
               </span>
               <span className="min-w-0 flex-1" style={{ lineHeight: 1.3 }}>
-                <span className="block truncate text-body font-semibold" style={{ color: "var(--tx)" }}>{user.name}</span>
-                <span className="block text-meta" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
+                <span className="block truncate text-[14px] font-semibold" style={{ color: "var(--tx)" }}>{user.name}</span>
+                <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
               </span>
             </div>
 
@@ -65,12 +77,12 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
               <SheetItem onClick={() => { setSheet(false); help.onStartTour() }} icon={<PlayArrowOutlinedIcon sx={{ fontSize: 19 }} />} label="Ver guía interactiva" tone="var(--ink-lime)" />
             )}
             {help?.guideHref && (
-              <a {...externalPageProps(help.guideHref)} onClick={() => setSheet(false)} className="flex items-center gap-3 rounded-control px-3 py-3" style={{ textDecoration: "none", minHeight: 48 }}>
+              <a {...externalPageProps(help.guideHref)} onClick={() => setSheet(false)} className="flex items-center gap-3 rounded-[var(--r-md)] px-3 py-3" style={{ textDecoration: "none", minHeight: 48 }}>
                 <span className="inline-flex h-6 w-6 flex-none items-center justify-center" style={{ color: "var(--ink-blue)" }}><MenuBookOutlinedIcon sx={{ fontSize: 19 }} /></span>
-                <span className="text-body font-medium" style={{ color: "var(--tx)" }}>{help.guideLabel || "Guía completa"}</span>
+                <span className="text-[14px] font-medium" style={{ color: "var(--tx)" }}>{help.guideLabel || "Guía completa"}</span>
               </a>
             )}
-            <SheetItem onClick={onLogout} icon={<LogoutOutlinedIcon sx={{ fontSize: 19 }} />} label="Cerrar sesión" tone="var(--ink-red)" />
+            <SheetItem onClick={confirmarLogout} icon={<LogoutOutlinedIcon sx={{ fontSize: 19 }} />} label="Cerrar sesión" tone="var(--ink-red)" />
           </div>
         </div>
       )}
@@ -94,7 +106,7 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
             style={{ color: item.active ? "var(--ink-lime)" : "var(--tx-5)" }}
           >
             <span className="inline-flex h-6 w-6 items-center justify-center">{item.icon}</span>
-            <span className="text-[10.5px]" style={{ fontWeight: item.active ? 600 : 500 }}>{item.label}</span>
+            <span className="text-[12px]" style={{ fontWeight: item.active ? 600 : 500 }}>{item.label}</span>
           </button>
         ))}
         <button
@@ -106,7 +118,7 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
           style={{ color: masActivo ? "var(--ink-lime)" : "var(--tx-5)" }}
         >
           <span className="inline-flex h-6 w-6 items-center justify-center"><MoreHorizOutlinedIcon sx={{ fontSize: 22 }} /></span>
-          <span className="text-[10.5px]" style={{ fontWeight: masActivo ? 600 : 500 }}>Más</span>
+          <span className="text-[12px]" style={{ fontWeight: masActivo ? 600 : 500 }}>Más</span>
         </button>
       </nav>
     </>
@@ -114,9 +126,9 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
 }
 
 const SheetItem = ({ onClick, icon, label, tone }) => (
-  <button type="button" onClick={onClick} className="flex items-center gap-3 rounded-control px-3 py-3 text-left" style={{ minHeight: 48 }}>
+  <button type="button" onClick={onClick} className="flex items-center gap-3 rounded-[var(--r-md)] px-3 py-3 text-left" style={{ minHeight: 48 }}>
     <span className="inline-flex h-6 w-6 flex-none items-center justify-center" style={{ color: tone || "var(--tx-4)" }}>{icon}</span>
-    <span className="text-body font-medium" style={{ color: "var(--tx)" }}>{label}</span>
+    <span className="text-[14px] font-medium" style={{ color: "var(--tx)" }}>{label}</span>
   </button>
 )
 
@@ -125,7 +137,7 @@ export const MobileAdminLink = ({ onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="flex w-full items-center gap-3 rounded-control px-3 py-3 text-left text-body font-semibold"
+    className="flex w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-3 text-left text-[14px] font-semibold"
     style={{ minHeight: 48, border: "1px solid color-mix(in srgb, var(--ink-lime) 45%, transparent)", background: "color-mix(in srgb, var(--ink-lime) 8%, transparent)", color: "var(--ink-lime)" }}
   >
     <span className="inline-flex h-6 w-6 flex-none items-center justify-center"><AdminPanelSettingsOutlinedIcon sx={{ fontSize: 20 }} /></span>

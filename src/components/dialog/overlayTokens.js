@@ -16,7 +16,7 @@ export const OVERLAY = {
   shadow: "var(--elev-3)",
   radius: 14,
   padding: 22, // padding horizontal del header, del cuerpo y del pie
-  fontFamily: "'IBM Plex Sans',system-ui,sans-serif",
+  fontFamily: "var(--font-sans)",
   titleFont: "'Space Grotesk'",
   titleSize: 17,
   maxWidth: 440, // ancho por defecto de la card
@@ -33,11 +33,8 @@ export const dialogCard = {
 }
 
 const btnBase = {
-  // Sale de --h-control (index.css), el MISMO token que usan los botones de la app: 40px en
-  // puntero fino, 44 en tactil. Estaba fijo en 44 con radio 9, asi que un diálogo y un
-  // formulario mostraban botones de distinta altura y curvatura en secuencia.
-  height: "var(--h-control)",
-  borderRadius: "var(--radius-control)",
+  height: "var(--h-control)", // 40px con puntero fino, 44 en tactil (index.css)
+  borderRadius: "var(--r-md)",
   fontSize: 14,
   fontFamily: OVERLAY.fontFamily,
   cursor: "pointer",
@@ -56,9 +53,7 @@ export const primaryBtn = {
   ...btnBase,
   padding: "0 20px",
   border: "none",
-  // Tokens `action` (index.css): la SUPERFICIE de acción, no la tinta de acento. Ver el
-  // comentario del token: usar var(--ink-lime) acá lo pintaría verde oscuro en tema claro.
-  background: "var(--color-action)",
-  color: "var(--color-action-ink)",
+  background: "var(--brand)", // lima brillante fijo, igual que el resto de las acciones primarias
+  color: "var(--brand-ink)",
   fontWeight: 700,
 }

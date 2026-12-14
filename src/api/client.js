@@ -1,6 +1,7 @@
 import axios from "axios"
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from "./tokenStore"
 import isElectron from "@utils/isElectron"
+import * as Sentry from '@sentry/react'
 
 const BASE_URL = import.meta.env.VITE_API_URL
 
@@ -37,6 +38,22 @@ const forceLogout = (message) => {
   if (window.location.pathname !== "/login") window.location.assign("/login")
 }
 
+// Clave temporal sin cambiar: el backend responde 403 PASSWORD_CHANGE_REQUIRED en toda la API
+// salvo el cambio de contraseña. NO es un cierre de sesión: el token de la temporal es justo
+// el que autoriza el cambio, así que los tokens quedan. Mismo criterio de destino que
+// forceLogout (hash en Electron, path en la web) y mismo reload, que además hace que el
+// AuthContext se reconstruya. Si ya está en la pantalla del cambio no navega: los fetch de
+// fondo de esa pantalla también reciben el 403, y sin el guard sería un bucle de recargas.
+const goToChangePassword = () => {
+  if (isElectron()) {
+    if (window.location.hash === "#/cambiar-password") return
+    window.location.hash = "#/cambiar-password"
+    window.location.reload()
+    return
+  }
+  if (window.location.pathname !== "/cambiar-password") window.location.assign("/cambiar-password")
+}
+
 export const createAPI = (path) => {
   const client = axios.create({
     baseURL: `${BASE_URL}/api/${path}`,
@@ -66,6 +83,15 @@ export const createAPI = (path) => {
         return Promise.reject(new Error(msg))
       }
 
+      if (error.response?.data?.code === "PASSWORD_CHANGE_REQUIRED") {
+        const msg = error.response.data.message || "Tenés que cambiar tu contraseña antes de seguir."
+        goToChangePassword()
+        const err = new Error(msg)
+        err.status = status
+        err.code = "PASSWORD_CHANGE_REQUIRED"
+        return Promise.reject(err)
+      }
+
       // Access expirado → refresh transparente (una sola vez por request). No se intenta
       // para /login ni /refresh (esos 401 son credenciales o refresh inválido, no expiración).
       if (status === 401 && original && !original._retry && !/\/(login|refresh)$/.test(url)) {
@@ -89,9 +115,25 @@ export const createAPI = (path) => {
       const message = data?.message || error.message || "Error desconocido"
       // Re-lanzamos un Error plano (la UI consume .message), pero preservamos datos útiles:
       // `field` (qué campo marcar en rojo) y `status` (código HTTP) para el manejo en el componente.
+      //
+      // El `.message` que viaja acá es el CRUDO. La UI no lo muestra tal cual: pasa por
+      // mensajeDeError (@utils/apiError), que sólo deja pasar los 4xx (mensajes de negocio) y
+      // reemplaza el resto por un texto por status. Sin eso, un 5xx le mostraba al operario el
+      // texto de axios ("Request failed with status code 500") o estructura interna de Mongo.
       const err = new Error(message)
       if (data?.field) err.field = data.field
       if (status) err.status = status
+
+      // Los 5xx y los errores de red son fallas reales: van a Sentry con el detalle técnico
+      // completo, que es justamente lo que NO se le muestra al operario. Los 4xx no: son
+      // errores de negocio esperados y ensuciarían el proyecto.
+      if (!status || status >= 500) {
+        Sentry.captureException(error, {
+          tags: { api: path, http_status: status || 'network' },
+          extra: { url, method: original?.method, backendMessage: data?.message },
+        })
+      }
+
       return Promise.reject(err)
     },
   )

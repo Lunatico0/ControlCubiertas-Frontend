@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react"
+import { etiquetaDeRol } from "@utils/roles"
+import Pill from "@components/common/Pill"
 import { useNavigate, useLocation, Outlet } from "react-router-dom"
 import { useAuth } from "@context/AuthContext"
 import { useTheme } from "@context/ThemeContext"
@@ -69,7 +71,8 @@ const AdminLayout = () => {
 
   const displayName = user?.name || user?.email?.split("@")[0] || "admin"
   const initials = displayName.slice(0, 2).toUpperCase()
-  const { isMobile, isTablet } = useBreakpoint()
+
+  const { isMobile } = useBreakpoint()
   const [menuAbierto, setMenuAbierto] = useState(false) // drawer de navegación en mobile
 
   // Cerrar el drawer al cambiar de ruta: si no, queda abierto sobre la pantalla nueva.
@@ -85,27 +88,26 @@ const AdminLayout = () => {
     onClick: () => navigate(to),
     dataTour: tour,
   }))
-  const perfil = { name: displayName, roleLabel: "Tenant Admin", initials, avatarBg: "var(--ink-lime)", avatarColor: "var(--bg)" }
+  const perfil = { name: displayName, roleLabel: etiquetaDeRol(user?.role), initials, avatarBg: "var(--ink-lime)", avatarColor: "var(--bg)" }
   const ayuda = { dataTour: "a-help", onStartTour: () => { navigate("/admin"); setTourOpen(true) }, guideHref: "/admin/guia", guideLabel: "Guía del administrador", guideSubtitle: "Manual detallado · pestaña nueva" }
   const belowNav = (
     <>
       <div className="my-3.5 h-px" style={{ background: "var(--bd-faint)" }} />
-      <div className="flex items-center gap-[13px] rounded-control px-[13px] py-[11px] text-body" style={{ color: "var(--tx-6)", cursor: "default" }}>
+      <div className="flex items-center gap-[13px] rounded-[var(--r-md)] px-[13px] py-[11px] text-[14px]" style={{ color: "var(--tx-6)", cursor: "default" }}>
         <span className="inline-flex flex-none items-center justify-center" style={{ width: 20, height: 20 }}><CreditCardOutlinedIcon sx={{ fontSize: 18 }} /></span>
         <span>Cuenta</span>
-        <span className="ml-auto rounded-full px-2 py-0.5 text-[9px] font-semibold tracking-wider" style={{ fontFamily: "'IBM Plex Mono'", color: "var(--ink-purple)", background: "color-mix(in srgb, var(--ink-purple) 16%, transparent)" }}>PRÓXIMAMENTE</span>
+        <Pill size="tag" className="ml-auto px-2 py-[2px] text-[10px] font-semibold tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-2)", background: "var(--bd-strong)" }}>PRÓXIMAMENTE</Pill>
       </div>
     </>
   )
 
   return (
-    <div data-app-theme={isDarkMode ? "dark" : "light"} className="flex h-full overflow-hidden text-left" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "'IBM Plex Sans',system-ui,sans-serif" }}>
+    <div data-app-theme={isDarkMode ? "dark" : "light"} className="flex h-full overflow-hidden text-left" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-sans)" }}>
       {/* Sidebar */}
       <AppSidebar
         nav={itemsNav}
         belowNav={belowNav}
         upd={upd}
-        compact={isTablet}
         user={perfil}
         help={ayuda}
         onLogout={logout}
@@ -132,49 +134,45 @@ const AdminLayout = () => {
 
       {/* Columna principal */}
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Deco de marca: solo el ÍCONO TireOps (sin wordmark), muy tenue arriba a la derecha, solo
-            en el Resumen. En mobile no se monta: compite con el contenido en 390px. */}
+        {/* Deco de marca: solo el ÍCONO TireOps (sin wordmark), muy tenue arriba a la derecha, solo en el
+            Resumen. En mobile no se monta: compite con el contenido en 390px. */}
         {location.pathname === "/admin" && !isMobile && <BrandDeco variant="icon" />}
-
-        {/* Top bar. Los tres bloques (empresa · ir a la operación · perfil) suman ~520px y a 390
-            se salían de la pantalla. En mobile queda: hamburguesa + nombre de empresa truncado +
-            botón de operación como ícono. El perfil ya vive dentro del drawer. */}
+        {/* Top bar. Los controles (empresa y salto a la operación) a 390 se salían de la pantalla.
+            En mobile queda: hamburguesa + nombre de empresa truncado + botón de operación como
+            ícono. La identidad (t115) vive en el pie del sidebar, o sea dentro del drawer. */}
         <div className="z-2 flex h-16 flex-none items-center gap-2 px-4 md:h-[74px] md:gap-3.5 md:px-6" style={{ background: "var(--bg)", borderBottom: "1px solid var(--bd-faint)" }}>
+          {/* ALTURA FIJA en los tres controles de la fila. Antes el pill y el avatar medían 44px
+              y el botón 42.25, porque cada uno la componía distinto (padding + border +
+              line-height contra caja fija): los centros coincidían pero los bordes quedaban
+              0.88px adentro, y tres alturas distintas en la misma fila rompen la línea
+              horizontal que el ojo espera. */}
           {isMobile && (
             <button
               onClick={() => setMenuAbierto(true)}
               aria-label="Abrir menú de administración"
               aria-expanded={menuAbierto}
-              className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-control"
+              className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)]"
               style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-2)" }}
             >
               <MenuOutlinedIcon sx={{ fontSize: 21 }} />
             </button>
           )}
           <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-3">
-            <div className="inline-flex min-w-0 items-center gap-2.5 rounded-control px-3 py-2.5 md:px-3.5" style={{ background: "var(--elev)", border: "1px solid var(--bd)" }}>
+            <div className="inline-flex h-11 min-w-0 items-center gap-2.5 rounded-[var(--r-md)] px-3 md:px-3.5" style={{ background: "var(--elev)", border: "1px solid var(--bd)" }}>
               <ApartmentOutlinedIcon sx={{ fontSize: 17 }} style={{ color: "var(--tx-5)", flex: "none" }} />
-              <span className="truncate text-label font-semibold md:text-[13.5px]" style={{ color: "var(--tx)" }}>{companyName || "Tu empresa"}</span>
+              <span className="truncate text-[13.5px] font-semibold" style={{ color: "var(--tx)" }}>{companyName || "Tu empresa"}</span>
             </div>
-            <button
-              onClick={() => navigate("/")}
-              aria-label="Ir a la operación"
-              title="Ir a la operación"
-              className="inline-flex h-[var(--h-control)] min-w-[var(--h-control)] flex-none items-center justify-center gap-2 rounded-control px-3 text-label font-semibold md:h-auto md:px-4 md:py-2.5 md:text-[13.5px]"
-              style={{ background: "color-mix(in srgb, var(--ink-lime) 6%, transparent)", border: "1px solid color-mix(in srgb, var(--ink-lime) 45%, transparent)", color: "var(--ink-lime)" }}
-            >
+            <button onClick={() => navigate("/")} aria-label="Ir a la operación" title="Ir a la operación" className="inline-flex h-11 min-w-[var(--h-control)] flex-none items-center justify-center gap-2 rounded-[var(--r-md)] px-3 text-[13.5px] font-semibold md:px-4" style={{ background: "color-mix(in srgb, var(--ink-lime) 6%, transparent)", border: "1px solid color-mix(in srgb, var(--ink-lime) 45%, transparent)", color: "var(--ink-lime)" }}>
               <OpenInNewRoundedIcon sx={{ fontSize: 16 }} />
               <span className="hidden md:inline">Ir a la operación</span>
             </button>
-            {!isMobile && (
-              <div className="flex items-center gap-2.5 rounded-control py-1.5 pl-2 pr-3" style={{ background: "var(--elev)", border: "1px solid var(--bd)" }}>
-                <span className="flex flex-none items-center justify-center rounded-full text-[11.5px] font-bold" style={{ width: 30, height: 30, background: "var(--ink-lime)", color: "var(--bg)", fontFamily: "'Space Grotesk'" }}>{initials}</span>
-                <span className="hidden lg:block" style={{ lineHeight: 1.25 }}>
-                  <span className="block text-label font-semibold" style={{ color: "var(--tx)" }}>{displayName}</span>
-                  <span className="block text-[11px]" style={{ color: "var(--tx-5)" }}>Tenant Admin</span>
-                </span>
-              </div>
-            )}
+            {/* t115: acá vivía una SEGUNDA copia del bloque de identidad (avatar de 30px con
+                fuente de 11.5, contra los 36px y 12px del pie del sidebar). El mismo nombre y
+                el mismo rol dos veces en pantalla, con avatares de distinto tamaño a 20 cm uno
+                del otro. Se queda la del pie del sidebar, que es donde además viven Ayuda y
+                Cerrar sesión: ahí el bloque de identidad es el hogar de la cuenta, no un
+                adorno. La barra superior queda con lo que sí es de la barra: la empresa y el
+                salto a la operación. */}
           </div>
         </div>
 
