@@ -139,7 +139,7 @@ const EditorComprobante = () => {
     // bar (74px), tal como el diseño.
     // Los márgenes y la altura dependen del padding/top bar del AdminLayout, que cambian por
     // breakpoint (padding 16 / top bar 64 en mobile, 28-30 / 74 desde tablet): van igual.
-    <div className="-mx-4 -my-4 flex flex-col md:-mx-[30px] md:-my-[28px] md:h-[calc(100dvh-74px)] md:overflow-hidden" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-sans)" }}>
+    <div className={`-mx-4 -my-4 flex flex-col md:-mx-[30px] md:-my-[28px] ${isCompact ? "" : "md:h-[calc(100dvh-74px)] md:overflow-hidden"}`} style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-sans)" }}>
       {/* TOP BAR del editor */}
       <div className="sticky top-0 z-10 flex flex-none flex-col gap-2 px-4 py-3 md:static md:h-[62px] md:flex-row md:items-center md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
         <div style={{ lineHeight: 1.2 }}>
@@ -178,9 +178,9 @@ const EditorComprobante = () => {
       )}
 
       {/* Controles y vista previa: lado a lado desde tablet; una pestaña a la vez en mobile. */}
-      <div className="flex flex-col md:min-h-0 md:flex-1 md:flex-row">
+      <div className={`flex flex-col ${isCompact ? "" : "md:min-h-0 md:flex-1 md:flex-row"}`}>
         {/* CONTROLS */}
-        <aside className={`w-full flex-none md:w-[384px] md:overflow-y-auto ${isCompact && pestania !== "diseno" ? "hidden" : ""}`} style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
+        <aside className={`w-full flex-none ${isCompact ? "" : "md:w-[384px] md:overflow-y-auto"} ${isCompact && pestania !== "diseno" ? "hidden" : ""}`} style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
           <input type="file" accept={LOGO_TIPOS.join(",")} ref={fileRef} onChange={onLogoFile} style={{ display: "none" }} />
 
           {/* ENCABEZADO */}
@@ -203,10 +203,10 @@ const EditorComprobante = () => {
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
             <div className="mb-[15px] text-[10px] tracking-[.12em]" style={sectionLabelStyle}>LOGO</div>
             <div className="mb-3.5 flex gap-2.5">
-              <button onClick={pickLogo} className="inline-flex h-[42px] flex-1 items-center justify-center gap-2 rounded-[var(--r-md)] text-[13px] font-semibold" style={{ border: "1px dashed var(--bd-hover)", background: "var(--input)", color: "var(--ink-lime)" }}>
+              <button onClick={pickLogo} className="inline-flex h-[var(--h-control)] flex-1 items-center justify-center gap-2 rounded-[var(--r-md)] text-[13px] font-semibold" style={{ border: "1px dashed var(--bd-hover)", background: "var(--input)", color: "var(--ink-lime)" }}>
                 <FileUploadRoundedIcon sx={{ fontSize: 16 }} /> {d.logo ? "Cambiar logo" : "Subir logo"}
               </button>
-              {d.logo && <button onClick={() => setDesign({ logo: null })} title="Quitar logo" className="inline-flex h-[42px] w-[42px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--input)", color: "var(--ink-red)" }}><DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} /></button>}
+              {d.logo && <button onClick={() => setDesign({ logo: null })} title="Quitar logo" className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--input)", color: "var(--ink-red)" }}><DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} /></button>}
             </div>
             <span className={fieldLabelCls} style={{ color: "var(--tx-4)" }}>Posición</span>
             <div className="mb-3"><Segmented value={d.logoPos} onChange={(v) => setDesign({ logoPos: v })} options={[{ value: "left", label: "Izq." }, { value: "center", label: "Centro" }, { value: "right", label: "Der." }]} /></div>
@@ -222,8 +222,8 @@ const EditorComprobante = () => {
               {d.sections.map((s, i) => (
                 <div key={s.key} className="flex items-center gap-2.5 rounded-[var(--r-md)] px-3 py-2.5" style={{ border: "1px solid var(--bd)", background: "var(--input)" }}>
                   <div className="flex flex-col">
-                    <button onClick={() => moveSection(i, -1)} className="inline-flex h-4 w-[22px] items-center justify-center p-0" style={{ border: "none", background: "transparent", color: i === 0 ? "var(--bd-hover)" : "var(--tx-3)", cursor: i === 0 ? "default" : "pointer" }}><KeyboardArrowUpRoundedIcon sx={{ fontSize: 16 }} /></button>
-                    <button onClick={() => moveSection(i, 1)} className="inline-flex h-4 w-[22px] items-center justify-center p-0" style={{ border: "none", background: "transparent", color: i === d.sections.length - 1 ? "var(--bd-hover)" : "var(--tx-3)", cursor: i === d.sections.length - 1 ? "default" : "pointer" }}><KeyboardArrowDownRoundedIcon sx={{ fontSize: 16 }} /></button>
+                    <button onClick={() => moveSection(i, -1)} className="inline-flex h-4 w-[22px] pointer-coarse:h-6 pointer-coarse:w-11 items-center justify-center p-0" style={{ border: "none", background: "transparent", color: i === 0 ? "var(--bd-hover)" : "var(--tx-3)", cursor: i === 0 ? "default" : "pointer" }}><KeyboardArrowUpRoundedIcon sx={{ fontSize: 16 }} /></button>
+                    <button onClick={() => moveSection(i, 1)} className="inline-flex h-4 w-[22px] pointer-coarse:h-6 pointer-coarse:w-11 items-center justify-center p-0" style={{ border: "none", background: "transparent", color: i === d.sections.length - 1 ? "var(--bd-hover)" : "var(--tx-3)", cursor: i === d.sections.length - 1 ? "default" : "pointer" }}><KeyboardArrowDownRoundedIcon sx={{ fontSize: 16 }} /></button>
                   </div>
                   <span className="flex-1 text-[13px] font-medium" style={{ color: s.on ? "var(--tx)" : "var(--tx-6)" }}>{s.label}</span>
                   <Toggle on={s.on} onChange={() => toggleSection(s.key)} label={`Mostrar ${s.label}`} />
@@ -239,7 +239,7 @@ const EditorComprobante = () => {
             <div className="mb-3.5 grid grid-cols-2 gap-1.5">
               {FONTS.map(([label, ff]) => {
                 const on = d.font === ff
-                return <button key={label} onClick={() => setDesign({ font: ff })} className="h-[38px] rounded-[var(--r-md)] text-[12.5px] font-semibold" style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd-strong)"}`, background: on ? tint("var(--ink-lime)", 10) : "var(--input)", color: on ? "var(--ink-lime)" : "var(--tx-2)", fontFamily: ff }}>{label}</button>
+                return <button key={label} onClick={() => setDesign({ font: ff })} className="h-[var(--h-control)] rounded-[var(--r-md)] text-[12.5px] font-semibold" style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd-strong)"}`, background: on ? tint("var(--ink-lime)", 10) : "var(--input)", color: on ? "var(--ink-lime)" : "var(--tx-2)", fontFamily: ff }}>{label}</button>
               })}
             </div>
             <span className={fieldLabelCls} style={{ color: "var(--tx-4)" }}>Tamaño de texto</span>
@@ -254,7 +254,7 @@ const EditorComprobante = () => {
             <div className="flex gap-[11px]">
               {ACCENTS.map((c) => {
                 const on = d.accent === c
-                return <button key={c} onClick={() => setDesign({ accent: c })} title={c} className="h-[34px] w-[34px] rounded-full" style={{ background: c, border: `2px solid ${on ? "var(--ink-lime)" : "color-mix(in srgb, var(--tx) 12%, transparent)"}`, outline: `2px solid ${on ? c : "transparent"}`, outlineOffset: -5, cursor: "pointer" }} />
+                return <button key={c} onClick={() => setDesign({ accent: c })} title={c} className="h-[34px] w-[34px] pointer-coarse:h-11 pointer-coarse:w-11 rounded-full" style={{ background: c, border: `2px solid ${on ? "var(--ink-lime)" : "color-mix(in srgb, var(--tx) 12%, transparent)"}`, outline: `2px solid ${on ? c : "transparent"}`, outlineOffset: -5, cursor: "pointer" }} />
               })}
             </div>
           </div>
@@ -279,7 +279,7 @@ const EditorComprobante = () => {
         </aside>
 
         {/* PREVIEW */}
-        <div className={`flex-1 px-4 py-6 md:overflow-y-auto md:px-6 md:py-[34px] ${isCompact && pestania !== "preview" ? "hidden" : ""}`} style={{ background: "var(--hover)" }}>
+        <div className={`flex-1 px-4 py-6 ${isCompact ? "" : "md:overflow-y-auto"} md:px-6 md:py-[34px] ${isCompact && pestania !== "preview" ? "hidden" : ""}`} style={{ background: "var(--hover)" }}>
           <div className="mx-auto" style={{ maxWidth: 520 }}>
             <div className="mb-3.5 flex items-center gap-2 text-[11px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
               <span className="h-[7px] w-[7px] rounded-full" style={{ background: "var(--ink-lime)" }} />VISTA PREVIA · HOJA A4 · {d.duplicado ? "Original + Duplicado" : "Solo original"}
