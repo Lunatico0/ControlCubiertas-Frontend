@@ -212,8 +212,12 @@
      --tx-5           →  texto grande o elementos de UI (>= 3:1)
      --tx-6           →  elementos de UI: iconos, bordes de control (>= 3:1)
      --tx-7           →  DECORATIVO: separadores, lineas. NUNCA texto.
-   Si un texto necesita un gris mas claro que --tx-4, el problema es el diseno, no el token. */
-  --tx:#FFFFFF; --tx-2:#D6D9D5; --tx-3:#9AA0A4; --tx-4:#8B9197; --tx-5:#7B8186; --tx-6:#747A80; --tx-7:#5E646A;
+   Si un texto necesita un gris mas claro que --tx-4, el problema es el diseno, no el token.
+   AJUSTE (auditoria de contraste): en la practica --tx-5 y --tx-6 se usan como texto chico en
+   toda la app (etiquetas, metadatos, encabezados de tabla), asi que pasaron a ser AA (>= 4.5:1
+   sobre el peor fondo) en los dos temas. Pierden diferencia entre si: la jerarquia se apoya en
+   tamano y peso. --tx-7 sigue siendo solo decorativo. */
+  --tx:#FFFFFF; --tx-2:#D6D9D5; --tx-3:#9AA0A4; --tx-4:#8B9197; --tx-5:#868C91; --tx-6:#868C91; --tx-7:#5E646A;
   --ink-lime:#C4ED2B; --ink-teal:#3FD9BE; --ink-orange:#F0A85A; --ink-blue:#6E97F5; --ink-purple:#9D90F5; --ink-red:#F0716A;
   --st-lime:#C4ED2B; --st-teal:#1FD0B4; --st-blue:#6E97F5; --st-purple:#B39CF7; --st-orange:#F0851F; --st-red:#F0564A;
   --st-magenta:#F06AC0; --st-amber:#D9B23A;
@@ -225,13 +229,13 @@
   --elev-1:0 8px 24px rgba(21,23,15,.09);
   --elev-2:0 16px 40px rgba(21,23,15,.12);
   --elev-3:0 24px 64px rgba(21,23,15,.16);
-  --tx:#15170F; --tx-2:#3C4234; --tx-3:#5C6353; --tx-4:#676D5E; --tx-5:#767C6A; --tx-6:#848A76; --tx-7:#A7AE9A;
-  --ink-lime:#4C7A07; --ink-teal:#0A8A6F; --ink-orange:#C25A0E; --ink-blue:#2350D8; --ink-purple:#7B3FD6; --ink-red:#CF2417;
+  --tx:#15170F; --tx-2:#3C4234; --tx-3:#5C6353; --tx-4:#676D5E; --tx-5:#656B5C; --tx-6:#656B5C; --tx-7:#A7AE9A;
+  --ink-lime:#477307; --ink-teal:#09755E; --ink-orange:#A74D0C; --ink-blue:#2350D8; --ink-purple:#7B3FD6; --ink-red:#C92316;
   /* Paleta de estado en tema CLARO. lime/teal/orange se alinearon con sus --ink-* equivalentes
      porque los valores anteriores (#6FAF0A, #06AE8C, #E86A0C) no llegaban al 3:1 que WCAG pide
      para componentes de UI: medidos sobre el fondo real del panel daban 2,49 / 2,61 / 2,99.
      blue, purple y red ya cumplían y se dejaron como estaban. */
-  --st-lime:#4C7A07; --st-teal:#0A8A6F; --st-blue:#2E63E6; --st-purple:#8A47E0; --st-orange:#C25A0E; --st-red:#E12414;
+  --st-lime:#477307; --st-teal:#09755E; --st-blue:#2E63E6; --st-purple:#8A47E0; --st-orange:#A74D0C; --st-red:#E12414;
   --st-magenta:#C41E8A; --st-amber:#96700A;
   --scroll:#D7DBCE;
 }

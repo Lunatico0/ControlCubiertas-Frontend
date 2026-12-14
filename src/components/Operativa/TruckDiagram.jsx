@@ -12,7 +12,7 @@ import MonoLabel from "@components/common/MonoLabel"
 const Wheel = ({ label }) => (
   <div className="relative" style={{ width: 17, height: 34 }}>
     <div className="h-[34px] w-[17px] rounded-[var(--r-sm)]" style={{ border: "2px solid var(--bd-hover)", background: "var(--elev)" }} />
-    {label && <span className="absolute left-1/2 -translate-x-1/2 text-[8px]" style={{ top: 38, fontFamily: "var(--font-mono)", color: "var(--tx-7)" }}>{label}</span>}
+    {label && <span className="absolute left-1/2 -translate-x-1/2 text-[8px]" style={{ top: 38, fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{label}</span>}
   </div>
 )
 
