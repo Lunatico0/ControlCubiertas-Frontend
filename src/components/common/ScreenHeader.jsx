@@ -34,10 +34,12 @@ const inputStyle = { background: "var(--card)", border: "1.5px solid var(--bd)",
 const SEARCH_MAX = 460
 const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, viewToggle, children }) => {
   const { value, onChange, placeholder, showShortcut = false, inputRef, onClear } = search || {}
-  const { isMobile, isCompact } = useBreakpoint()
+  const { isMobile, isTablet, isCompact } = useBreakpoint()
+  // En tablet vertical (768-1023) la fila no alcanza para título, buscador y acciones: el buscador baja.
+  const buscadorAbajo = isMobile || isTablet
 
   const buscador = search && (
-    <div className={`relative ${isMobile ? "w-full" : "ml-2 flex-1"}`} style={isMobile ? undefined : { maxWidth: SEARCH_MAX }}>
+    <div className={`relative ${buscadorAbajo ? "w-full" : "ml-2 flex-1"}`} style={buscadorAbajo ? undefined : { maxWidth: SEARCH_MAX }}>
       <span className="absolute left-[15px] top-1/2 -translate-y-1/2" style={{ color: "var(--tx-7)" }}>
         <SearchRoundedIcon sx={{ fontSize: 18 }} />
       </span>
@@ -87,7 +89,7 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
             {count} resultado{count === 1 ? "" : "s"}
           </span>
         )}
-        {!isMobile && buscador}
+        {!buscadorAbajo && buscador}
         {/* En mobile el secundario NO va en esta fila: baja a una propia. Con título + secundario +
             primario, un texto largo empujaba al botón primario CONTRA EL BORDE de la pantalla. */}
         <div className="ml-auto flex min-w-0 flex-none items-center gap-2 md:gap-4">
@@ -115,7 +117,7 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
           )}
         </div>
       </div>
-      {isMobile && buscador && <div className="mt-3">{buscador}</div>}
+      {buscadorAbajo && buscador && <div className="mt-3">{buscador}</div>}
       {/* Conteo en mobile: bajo el buscador, para que no compita con título y acción en la fila 1. */}
       {isMobile && count != null && (
         <div className="mt-2 text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>

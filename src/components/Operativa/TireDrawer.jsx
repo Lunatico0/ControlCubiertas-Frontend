@@ -435,7 +435,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
             <div className="flex items-start justify-between gap-3 p-5" style={{ borderBottom: "1px solid var(--bd-soft)" }}>
               <div className="flex items-center gap-3">
                 {action && (
-                  <button onClick={closeAction} className="rounded-[var(--r-sm)] p-1" style={{ color: "var(--tx-4)" }} title="Volver">
+                  <button onClick={closeAction} className="rounded-[var(--r-sm)] p-1 pointer-coarse:p-3" style={{ color: "var(--tx-4)" }} title="Volver">
                     <ArrowBackRoundedIcon sx={{ fontSize: 20 }} />
                   </button>
                 )}

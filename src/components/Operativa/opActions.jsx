@@ -43,7 +43,7 @@ export const OpActionBtn = ({ type, onClick, disabled, full, square, size = null
   const a = ACTIONS[type]
   const T = TONES[a.tone]
   const label = square ? null : (full && a.short ? a.short : a.label)
-  const alto = size ?? "var(--h-control)"
+  const alto = size == null ? "var(--h-control)" : `max(${size}px, var(--h-control))`
   // En botones `full` (barra de la tarjeta) el padding y el gap son ADAPTATIVOS: se
   // encogen con el ancho de la card (unidad cqi, requiere container en el contenedor)
   // entre un mínimo y un máximo, para que nunca desborden. minWidth:0 + ellipsis es la

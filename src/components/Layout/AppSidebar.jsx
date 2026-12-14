@@ -80,7 +80,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, drawer = false }
           cursor pointer era su única señal de que se podían tocar.
           El hover cambia fondo y color: la transición ya estaba declarada, pero no había ningún
           estado que animar, así que pasar el mouse por encima no producía absolutamente nada. */}
-      <nav className="flex flex-col gap-1 px-3 pt-2">
+      <nav className="flex flex-col gap-1 px-2 pt-2 lg:px-3">
         {nav.map((item) => (
           <button
             key={item.key}
@@ -123,7 +123,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, drawer = false }
       {belowNav && <div className={drawer ? "px-3" : "hidden px-3 lg:block"}>{belowNav}</div>}
 
       {/* Updater (solo desktop) + toggle de tema, pegados al fondo */}
-      <div className="mt-auto flex flex-col gap-2 px-3 pt-2 pb-3">
+      <div className="mt-auto flex flex-col gap-2 px-2 pt-2 pb-3 lg:px-3">
         {upd.isDesktop && <UpdaterButton current={upd.current} bip={upd.bip} onClick={upd.openModal} />}
         <button
           onClick={toggleTheme}

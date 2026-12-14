@@ -215,7 +215,7 @@ const CompanySettings = () => {
               const sel = plateSep === p.v
               return (
                 <button key={p.label} type="button" onClick={() => setPlateSep(p.v)} aria-pressed={sel}
-                  className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition"
+                  className="rounded-full border px-3.5 py-1.5 pointer-coarse:min-h-11 text-[12.5px] font-semibold transition"
                   style={{
                     borderColor: sel ? "var(--ink-lime)" : "var(--bd)",
                     background: sel ? "color-mix(in srgb, var(--ink-lime) 14%, transparent)" : "var(--elev)",
@@ -232,7 +232,7 @@ const CompanySettings = () => {
                 onChange={(e) => setPlateSep(e.target.value.slice(-1))}
                 maxLength={1}
                 placeholder="·"
-                className="h-9 w-12 rounded-[var(--r-md)] border border-(--bd) bg-(--input) text-center text-[15px] font-semibold text-(--tx) outline-none focus:border-(--ink-lime)"
+                className="h-9 w-12 pointer-coarse:h-11 rounded-[var(--r-md)] border border-(--bd) bg-(--input) text-center text-[15px] font-semibold text-(--tx) outline-none focus:border-(--ink-lime)"
               />
             </label>
           </div>
