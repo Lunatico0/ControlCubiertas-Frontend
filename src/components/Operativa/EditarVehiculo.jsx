@@ -66,7 +66,7 @@ const EditarVehiculo = ({ vehicle, onClose, onSaved }) => {
             <h2 className="text-[20px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Editar vehículo</h2>
             <div className="mt-0.5 text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>Datos · los ejes se editan aparte</div>
           </div>
-          <button onClick={onClose} className="rounded-[var(--r-sm)] p-2" style={{ color: "var(--tx-5)" }} title="Cerrar">
+          <button onClick={onClose} className="rounded-[var(--r-sm)] p-2 pointer-coarse:p-3" style={{ color: "var(--tx-5)" }} title="Cerrar">
             <CloseRoundedIcon sx={{ fontSize: 20 }} />
           </button>
         </div>

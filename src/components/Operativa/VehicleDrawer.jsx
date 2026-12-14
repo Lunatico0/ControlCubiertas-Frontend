@@ -99,13 +99,13 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
               pista desde arriba de que existían — y corregir un esquema mal cargado es justo
               lo que se hace apenas se da de alta el vehículo. */}
           <div className="flex flex-none items-center gap-1.5">
-            <button onClick={() => setShowReconfig(true)} title="Reconfigurar ejes" aria-label="Reconfigurar ejes" className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
+            <button onClick={() => setShowReconfig(true)} title="Reconfigurar ejes" aria-label="Reconfigurar ejes" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
               <SettingsInputComponentOutlinedIcon sx={{ fontSize: 17 }} />
             </button>
-            <button onClick={() => setShowEdit(true)} title="Editar datos del vehículo" aria-label="Editar datos del vehículo" className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
+            <button onClick={() => setShowEdit(true)} title="Editar datos del vehículo" aria-label="Editar datos del vehículo" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
               <EditOutlinedIcon sx={{ fontSize: 17 }} />
             </button>
-            <button onClick={onClose} title="Cerrar" className="rounded-[var(--r-md)] p-1.5" style={{ color: "var(--tx-5)" }}><CloseRoundedIcon sx={{ fontSize: 20 }} /></button>
+            <button onClick={onClose} title="Cerrar" className="rounded-[var(--r-md)] p-1.5 pointer-coarse:p-3" style={{ color: "var(--tx-5)" }}><CloseRoundedIcon sx={{ fontSize: 20 }} /></button>
           </div>
         </div>
 
@@ -146,11 +146,11 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
                       )}
                     </div>
                     {p.empty ? (
-                      <button onClick={() => montar(p)} className="inline-flex h-[34px] flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--ink-lime)" }}>
+                      <button onClick={() => montar(p)} className="inline-flex h-[34px] pointer-coarse:h-11 flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--ink-lime)" }}>
                         <AddRoundedIcon sx={{ fontSize: 15 }} /> Montar
                       </button>
                     ) : (
-                      <button onClick={() => verCubierta(p)} className="inline-flex h-[34px] flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
+                      <button onClick={() => verCubierta(p)} className="inline-flex h-[34px] pointer-coarse:h-11 flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
                         Ver <ChevronRightRoundedIcon sx={{ fontSize: 15 }} />
                       </button>
                     )}

@@ -112,11 +112,11 @@ const AxleEditor = ({
                 <span className="inline-flex h-[30px] items-center rounded-[var(--r-sm)] px-[13px] text-[12px] font-semibold" style={{ background: tint("var(--ink-lime)", 10), color: "var(--ink-lime)" }}>Rueda única</span>
               ) : (
                 <div className="flex gap-1 rounded-[var(--r-md)] p-[3px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--bg)", opacity: locked ? 0.5 : 1 }}>
-                  <button onClick={() => setAxleType(i, "simple")} disabled={locked} className="h-[30px] rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(!dual)}>Simple</button>
-                  <button onClick={() => setAxleType(i, "dual")} disabled={locked} className="h-[30px] rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(dual)}>Dual</button>
+                  <button onClick={() => setAxleType(i, "simple")} disabled={locked} className="h-[30px] pointer-coarse:h-10 pointer-coarse:px-4 rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(!dual)}>Simple</button>
+                  <button onClick={() => setAxleType(i, "dual")} disabled={locked} className="h-[30px] pointer-coarse:h-10 pointer-coarse:px-4 rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(dual)}>Dual</button>
                 </div>
               )}
-              <button onClick={() => removeAxle(i)} disabled={!canRemove} title={locked ? "Eje con cubierta — desasigná primero" : "Quitar eje"} className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: canRemove ? "var(--ink-red)" : "var(--bd-hover)", cursor: canRemove ? "pointer" : "not-allowed" }}>
+              <button onClick={() => removeAxle(i)} disabled={!canRemove} title={locked ? "Eje con cubierta — desasigná primero" : "Quitar eje"} className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: canRemove ? "var(--ink-red)" : "var(--bd-hover)", cursor: canRemove ? "pointer" : "not-allowed" }}>
                 <RemoveRoundedIcon sx={{ fontSize: 15 }} />
               </button>
             </div>

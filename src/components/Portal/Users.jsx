@@ -161,17 +161,17 @@ const Users = () => {
             const acciones = (
               <>
                 <button onClick={() => setEditTarget(u)} title="Editar usuario" aria-label={`Editar ${u.name || u.email}`}
-                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)] md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
                   <EditOutlinedIcon sx={{ fontSize: 16 }} />
                 </button>
                 <button onClick={() => (isYou ? navigate("/cambiar-password") : doReset(u))} disabled={!isYou && resetting}
                   title={isYou ? "Cambiar mi contraseña" : "Restablecer contraseña"}
                   aria-label={isYou ? "Cambiar mi contraseña" : `Restablecer contraseña de ${u.name || u.email}`}
-                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)] md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)", cursor: "pointer" }}>
                   <LockResetOutlinedIcon sx={{ fontSize: 16 }} />
                 </button>
                 <button onClick={() => toggleStatus(u)} disabled={isYou} title={isYou ? "No podés cambiar tu propio estado" : ""}
-                  className="inline-flex h-[var(--h-control)] items-center rounded-[var(--r-md)] px-3 text-[12px] font-semibold md:h-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: active ? "var(--ink-red)" : "var(--ink-teal)", opacity: isYou ? 0.4 : 1, cursor: isYou ? "not-allowed" : "pointer" }}>
+                  className="inline-flex h-[var(--h-control)] items-center rounded-[var(--r-md)] px-3 text-[12px] font-semibold pointer-fine:h-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: active ? "var(--ink-red)" : "var(--ink-teal)", opacity: isYou ? 0.4 : 1, cursor: isYou ? "not-allowed" : "pointer" }}>
                   {active ? "Desactivar" : "Activar"}
                 </button>
               </>

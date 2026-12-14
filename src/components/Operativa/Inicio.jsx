@@ -192,7 +192,7 @@ const Inicio = () => {
         />
         {/* El atajo solo se anuncia donde hay teclado que lo dispare: en un teléfono ocuparía el lugar del texto que se tipea. */}
         {!isCompact && (
-          <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 rounded-[var(--r-sm)] px-2 py-1 text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
+          <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 pointer-coarse:hidden! rounded-[var(--r-sm)] px-2 py-1 text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
         )}
 
         {desplegado && (

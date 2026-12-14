@@ -447,7 +447,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                   </div>
                 </div>
               </div>
-              <button onClick={handleClose} className="rounded-[var(--r-sm)] p-2" style={{ color: "var(--tx-5)" }} title="Cerrar">
+              <button onClick={handleClose} className="rounded-[var(--r-sm)] p-2 pointer-coarse:p-3" style={{ color: "var(--tx-5)" }} title="Cerrar">
                 <CloseRoundedIcon sx={{ fontSize: 20 }} />
               </button>
             </div>

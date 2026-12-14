@@ -71,7 +71,7 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
       {showShortcut && (
         // El badge del atajo se esconde por debajo de lg: ahí la barra ya está apretada y no hay
         // teclado físico en touch. El atajo sigue funcionando, sólo deja de anunciarse.
-        <span className="absolute right-[13px] top-1/2 hidden -translate-y-1/2 rounded-[var(--r-sm)] px-[7px] py-[3px] text-[12px] lg:inline-block" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>
+        <span className="absolute right-[13px] top-1/2 hidden -translate-y-1/2 rounded-[var(--r-sm)] px-[7px] py-[3px] text-[12px] lg:inline-block pointer-coarse:hidden!" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>
           {SHORTCUT_LABEL}
         </span>
       )}

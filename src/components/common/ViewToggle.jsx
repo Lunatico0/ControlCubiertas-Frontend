@@ -18,7 +18,7 @@ const ViewToggle = ({ value, onChange, options = DEFAULT_OPTIONS, className = ""
           key={o.value}
           onClick={() => onChange(o.value)}
           title={o.title}
-          className="inline-flex h-8 w-[38px] items-center justify-center rounded-[var(--r-sm)]"
+          className="inline-flex h-8 w-[38px] pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-sm)]"
           style={{ background: on ? "var(--ink-lime)" : "transparent", color: on ? "var(--bg)" : "var(--tx-5)" }}
         >
           {o.icon}

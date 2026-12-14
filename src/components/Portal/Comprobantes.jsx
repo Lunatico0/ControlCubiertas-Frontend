@@ -170,11 +170,11 @@ const Comprobantes = () => {
             const acciones = (
               <>
                 <button onClick={() => reprint.execute({ entry: toEntry(c), tire: toTire(c) })} disabled={reprint.isPrinting} title="Reimprimir" aria-label={`Reimprimir comprobante ${c.numero}`}
-                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                   <PrintOutlinedIcon sx={{ fontSize: 15 }} />
                 </button>
                 <button onClick={() => openView(c)} title="Ver" aria-label={`Ver comprobante ${c.numero}`}
-                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] md:h-[34px] md:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                   <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
                 </button>
               </>
