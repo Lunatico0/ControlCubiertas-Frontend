@@ -163,7 +163,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
           )
           const layout = drawer ? "flex-1" : "flex-col lg:flex-1 lg:flex-row"
           return onAccount ? (
-            <button type="button" onClick={onAccount} aria-label="Mi cuenta" title="Mi cuenta" className={`flex min-h-[44px] min-w-0 cursor-pointer items-center gap-[11px] rounded-[var(--r-sm)] text-left ${layout}`}>
+            <button type="button" onClick={onAccount} aria-label="Mi cuenta" title="Mi cuenta" className={`flex min-h-[44px] min-w-[44px] cursor-pointer items-center gap-[11px] rounded-[var(--r-sm)] text-left ${layout}`}>
               {contenido}
             </button>
           ) : (

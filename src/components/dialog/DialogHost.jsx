@@ -230,7 +230,7 @@ const DialogHost = () => {
                 type="button"
                 aria-label="Cerrar aviso"
                 onClick={cerrarToast}
-                style={{ flex: "none", width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", color: "var(--tx-5)", borderRadius: "var(--r-sm)", cursor: "pointer" }}
+                style={{ flex: "none", width: 44, height: 44, margin: "-9px -10px -9px 0", display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", color: "var(--tx-5)", borderRadius: "var(--r-sm)", cursor: "pointer" }}
               ><DlgIcon kind="x" size={14} /></button>
             </div>
           </div>
