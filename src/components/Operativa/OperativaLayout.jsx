@@ -10,7 +10,10 @@ import TripOriginOutlinedIcon from "@mui/icons-material/TripOriginOutlined"
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
 import { useCacheTenantLogo } from "@hooks/useCacheTenantLogo"
 import { useUpdater } from "@hooks/useUpdater"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 import AppSidebar from "@components/Layout/AppSidebar"
+import MobileNav, { MobileAdminLink } from "@components/Layout/MobileNav"
+import BrandLogo from "@components/BrandLogo"
 import BrandDeco from "@components/common/BrandDeco"
 import OpTour from "./OpTour"
 
@@ -59,6 +62,18 @@ const OperativaLayout = () => {
 
   const displayName = user?.name || user?.email?.split("@")[0] || "Operario"
   const initials = displayName.slice(0, 2).toUpperCase()
+  const { isMobile } = useBreakpoint()
+
+  // Perfil y ayuda se comparten entre el sidebar (desktop/tablet) y la barra inferior (mobile):
+  // un solo objeto para que las dos navegaciones no se despeguen.
+  const perfil = { name: displayName, roleLabel: etiquetaDeRol(user?.role), initials, avatarBg: "#18B89E", avatarColor: "#04201B" }
+  const ayuda = {
+    dataTour: "help-btn",
+    onStartTour: () => { navigate("inicio"); setTourOpen(true) },
+    guideHref: "/guia",
+    guideLabel: "Guía de uso completa",
+    guideSubtitle: "Manual detallado · pestaña nueva",
+  }
 
   return (
     <div
@@ -96,26 +111,61 @@ const OperativaLayout = () => {
           ) : null
         }
         upd={upd}
-        user={{ name: displayName, roleLabel: etiquetaDeRol(user?.role), initials, avatarBg: "#18B89E", avatarColor: "#04201B" }}
-        help={{ dataTour: "help-btn", onStartTour: () => { navigate("inicio"); setTourOpen(true) }, guideHref: "/guia", guideLabel: "Guía de uso completa", guideSubtitle: "Manual detallado · pestaña nueva" }}
+        user={perfil}
+        help={ayuda}
         onLogout={logout}
       />
 
       {/* ============ MAIN ============ */}
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Deco de marca: dos logos TireOps muy tenues, solo en Inicio (detrás del contenido). */}
-        {active === "inicio" && (
+        {/* Deco de marca: dos logos TireOps muy tenues, solo en Inicio (detrás del contenido).
+            En mobile no se monta: sobre 390px de ancho el logo de agua deja de leerse como marca
+            y compite con el contenido, que es lo único que entra en esa pantalla. */}
+        {active === "inicio" && !isMobile && (
           <>
             <BrandDeco variant="icon" />
             <BrandDeco variant="full" />
           </>
         )}
-        <div className="relative z-[1] flex-1 overflow-auto">
+
+        {/* Barra superior de mobile: en el teléfono no hay sidebar, así que la marca y el acceso
+            al panel viven acá. Es la única pieza de chrome fija arriba; el resto baja a MobileNav. */}
+        {isMobile && (
+          <div className="z-2 flex h-14 flex-none items-center gap-3 px-4" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+            <BrandLogo height={26} />
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => goToRoute("/admin")}
+                aria-label="Ir al panel administrativo"
+                className="ml-auto inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-md)]"
+                style={{ border: "1px solid color-mix(in srgb, var(--ink-lime) 45%, transparent)", background: "color-mix(in srgb, var(--ink-lime) 8%, transparent)", color: "var(--ink-lime)" }}
+              >
+                <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 20 }} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* pb-20 en mobile: la barra inferior es `fixed` y taparía la última fila del inventario
+            o el botón de una tarjeta. El padding le devuelve ese alto al scroll. */}
+        <div className={`relative z-[1] flex-1 overflow-auto ${isMobile ? "pb-20" : ""}`}>
           {/* Cada sección es una ruta anidada (ver App.jsx). `onNavigate` sigue existiendo
               porque las pantallas se navegan entre sí (montar una cubierta vuelve al vehículo). */}
           <Outlet context={{ onNavigate: navigate }} />
         </div>
       </main>
+
+      {/* Navegación inferior: solo en mobile, donde el sidebar no se renderiza. */}
+      {isMobile && (
+        <MobileNav
+          items={NAV.map((item) => ({ key: item.key, label: item.label, icon: item.icon, active: active === item.key, onClick: () => navigate(item.key) }))}
+          user={perfil}
+          extra={isAdmin ? <MobileAdminLink onClick={() => goToRoute("/admin")} /> : null}
+          help={ayuda}
+          onLogout={logout}
+        />
+      )}
 
       {tourOpen && <OpTour steps={OP_STEPS} active={active} onNavigate={(s) => navigate(s)} onClose={() => setTourOpen(false)} />}
     </div>

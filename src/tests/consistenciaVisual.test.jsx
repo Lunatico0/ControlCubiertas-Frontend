@@ -58,18 +58,19 @@ describe('t115 · la identidad del usuario aparece una sola vez', () => {
   it('la barra superior del panel ya no repite el bloque de perfil', () => {
     const admin = leer('src/components/Portal/AdminLayout.jsx')
     // El sidebar sigue recibiendo la identidad por props; lo que se fue es la copia de arriba.
-    expect(admin).toMatch(/user=\{\{ name: displayName/)
+    expect(admin).toMatch(/perfil = \{ name: displayName/)
+    expect(admin).toMatch(/user=\{perfil\}/)
     expect(admin).not.toMatch(/width: 30, height: 30, background: "var\(--ink-lime\)"/)
   })
 })
 
 describe('t116 · un solo componente para los badges', () => {
-  it('Pill tiene dos tamaños con un rol cada uno', () => {
+  it('Pill tiene dos variantes (normal y tag mono), ambas de 12px', () => {
     const { container } = render(<><Pill>Administrador</Pill><Pill size="tag">VOS</Pill></>)
     const [normal, tag] = [...container.querySelectorAll('span')]
 
-    expect(normal.className).toMatch(/text-\[11px\]/)
-    expect(tag.className).toMatch(/text-\[10px\]/)
+    expect(normal.className).toMatch(/text-\[12px\]/)
+    expect(tag.className).toMatch(/text-\[12px\]/)
     expect(tag).toHaveStyle({ fontFamily: 'var(--font-mono)' })
   })
 

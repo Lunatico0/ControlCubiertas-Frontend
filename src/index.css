@@ -17,10 +17,10 @@
      atrás en IBM Plex. Con la variable alineada, todo lo que caiga fuera de un shell
      hereda la tipografía correcta.
 
-     Las tres se bundlean como assets (@fontsource, ver src/main.jsx): TireOps se instala
+     Las dos se bundlean como assets (@fontsource, ver src/main.jsx): TireOps se instala
      en talleres sin internet, y pedirlas al CDN dejaba toda la UI en la fuente del sistema. */
   --font-sans: "IBM Plex Sans", system-ui, Avenir, Helvetica, Arial, sans-serif;
-  --font-display: "Space Grotesk", system-ui, sans-serif; /* títulos */
+  --font-display: var(--font-sans); /* títulos: misma familia que el cuerpo (se quitó Space Grotesk, quedan 2 familias) */
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; /* cifras/datos */
 
   /* Default de las utilidades `transition*` de Tailwind. Sin esto conviven sus 150ms con los
@@ -97,6 +97,35 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* ALTURA DE CONTROL — un alto de botón/campo, no dos. En touch sube a 44px, el mínimo de
+     área táctil (WCAG 2.5.5 / HIG): el operario de pañol trabaja con guantes y 40px se erra.
+     Uso: className="h-[var(--h-control)]" */
+  --h-control: 40px;
+  --h-field: 46px;
+
+  /* Velo de overlay: UNO solo para drawers, diálogos y modales. */
+  --veil: rgba(4, 5, 6, .62);
+
+  /* Ancho del sidebar por breakpoint. Lo consumen el shell y los overlays anclados
+     (ConfigurarEjes / NuevoVehiculo usan `left:var(--sidebar-w)`). */
+  --sidebar-w: 256px;
+}
+
+/* Touch: el puntero grueso manda sobre el ancho de pantalla. Un desktop angosto sigue con
+   controles de 40px; una tablet de 1024px con dedo los quiere de 44. */
+@media (pointer: coarse) {
+  :root { --h-control: 44px; --h-field: 48px; }
+}
+
+/* Tablet: el sidebar colapsa a íconos y devuelve 192px al contenido. */
+@media (max-width: 1023px) {
+  :root { --sidebar-w: 64px; }
+}
+
+/* Mobile: no hay sidebar lateral, la navegación baja a una barra inferior. */
+@media (max-width: 767px) {
+  :root { --sidebar-w: 0px; }
 }
 
 /* ============================================================================
@@ -107,7 +136,7 @@
 :root,
 [data-app-theme="dark"] {
   --bg:#0A0C0D; --sidebar:#070809; --card:#121517; --elev:#0E1112; --input:#0C0E0F; --hover:#15191B; --toast:#1A1E20;
-  --bd:#21262A; --bd-soft:#1C2124; --bd-faint:#181C1E; --bd-strong:#2A3033; --bd-2:#23282B; --bd-hover:#3A4145;
+  --bd:#21262A; --bd-soft:#1C2124; --bd-faint:#181C1E; --bd-strong:#2A3033; --bd-2:#23282B; --bd-hover:#3A4145; --bd-input:#5E656A;
 
   /* ELEVACION — tres niveles, uno por tipo de superficie flotante. Antes habia NUEVE sombras
      distintas escritas a mano, todas con negro literal y ninguna theme-aware: dos overlays
@@ -183,8 +212,12 @@
      --tx-5           →  texto grande o elementos de UI (>= 3:1)
      --tx-6           →  elementos de UI: iconos, bordes de control (>= 3:1)
      --tx-7           →  DECORATIVO: separadores, lineas. NUNCA texto.
-   Si un texto necesita un gris mas claro que --tx-4, el problema es el diseno, no el token. */
-  --tx:#FFFFFF; --tx-2:#D6D9D5; --tx-3:#9AA0A4; --tx-4:#8B9197; --tx-5:#7B8186; --tx-6:#747A80; --tx-7:#5E646A;
+   Si un texto necesita un gris mas claro que --tx-4, el problema es el diseno, no el token.
+   AJUSTE (auditoria de contraste): en la practica --tx-5 y --tx-6 se usan como texto chico en
+   toda la app (etiquetas, metadatos, encabezados de tabla), asi que pasaron a ser AA (>= 4.5:1
+   sobre el peor fondo) en los dos temas. Pierden diferencia entre si: la jerarquia se apoya en
+   tamano y peso. --tx-7 sigue siendo solo decorativo. */
+  --tx:#FFFFFF; --tx-2:#D6D9D5; --tx-3:#9AA0A4; --tx-4:#8B9197; --tx-5:#868C91; --tx-6:#868C91; --tx-7:#5E646A;
   --ink-lime:#C4ED2B; --ink-teal:#3FD9BE; --ink-orange:#F0A85A; --ink-blue:#6E97F5; --ink-purple:#9D90F5; --ink-red:#F0716A;
   --st-lime:#C4ED2B; --st-teal:#1FD0B4; --st-blue:#6E97F5; --st-purple:#B39CF7; --st-orange:#F0851F; --st-red:#F0564A;
   --st-magenta:#F06AC0; --st-amber:#D9B23A;
@@ -192,23 +225,65 @@
 }
 [data-app-theme="light"] {
   --bg:#ECEFE8; --sidebar:#FFFFFF; --card:#FFFFFF; --elev:#F5F7F1; --input:#F0F2EB; --hover:#ECEFE5; --toast:#FFFFFF;
-  --bd:#E3E7DC; --bd-soft:#ECEFE6; --bd-faint:#EAEDE4; --bd-strong:#D7DBCE; --bd-2:#E3E7DC; --bd-hover:#C2C8B6;
+  --bd:#E3E7DC; --bd-soft:#ECEFE6; --bd-faint:#EAEDE4; --bd-strong:#D7DBCE; --bd-2:#E3E7DC; --bd-hover:#C2C8B6; --bd-input:#868D7B;
   --elev-1:0 8px 24px rgba(21,23,15,.09);
   --elev-2:0 16px 40px rgba(21,23,15,.12);
   --elev-3:0 24px 64px rgba(21,23,15,.16);
-  --tx:#15170F; --tx-2:#3C4234; --tx-3:#5C6353; --tx-4:#676D5E; --tx-5:#767C6A; --tx-6:#848A76; --tx-7:#A7AE9A;
-  --ink-lime:#4C7A07; --ink-teal:#0A8A6F; --ink-orange:#C25A0E; --ink-blue:#2350D8; --ink-purple:#7B3FD6; --ink-red:#CF2417;
+  --tx:#15170F; --tx-2:#3C4234; --tx-3:#5C6353; --tx-4:#676D5E; --tx-5:#656B5C; --tx-6:#656B5C; --tx-7:#A7AE9A;
+  --ink-lime:#477307; --ink-teal:#09755E; --ink-orange:#A74D0C; --ink-blue:#2350D8; --ink-purple:#7B3FD6; --ink-red:#C92316;
   /* Paleta de estado en tema CLARO. lime/teal/orange se alinearon con sus --ink-* equivalentes
      porque los valores anteriores (#6FAF0A, #06AE8C, #E86A0C) no llegaban al 3:1 que WCAG pide
      para componentes de UI: medidos sobre el fondo real del panel daban 2,49 / 2,61 / 2,99.
      blue, purple y red ya cumplían y se dejaron como estaban. */
-  --st-lime:#4C7A07; --st-teal:#0A8A6F; --st-blue:#2E63E6; --st-purple:#8A47E0; --st-orange:#C25A0E; --st-red:#E12414;
+  --st-lime:#477307; --st-teal:#09755E; --st-blue:#2E63E6; --st-purple:#8A47E0; --st-orange:#A74D0C; --st-red:#E12414;
   --st-magenta:#C41E8A; --st-amber:#96700A;
   --scroll:#D7DBCE;
 }
 /* Animaciones del rediseño (drawer/toast) — se usan en hitos posteriores. */
 @keyframes opDrawerIn { from { transform: translateX(24px); opacity:.4 } to { transform: translateX(0); opacity:1 } }
 @keyframes opToastIn  { from { transform: translateY(14px); opacity:0 } to { transform: translateY(0); opacity:1 } }
+/* Drawer de navegación del panel admin en mobile: entra desde la IZQUIERDA (el borde donde vive
+   el sidebar en desktop) y recorre todo su ancho. */
+@keyframes admDrawerIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+
+/* ============================================================================
+   RESPONSIVE — reglas que no se pueden expresar como utilidad de Tailwind porque
+   tienen que ganarle a un `style` inline. Ver src/components/common/Drawer.jsx.
+   ============================================================================ */
+
+/* Mobile: el drawer toma la pantalla completa. Cada caller pasa su maxWidth por style inline,
+   así que solo !important lo suelta. */
+@media (max-width: 767px) {
+  .op-drawer { max-width: none !important; border-left: none !important; }
+}
+
+/* Tira de chips que scrollea en horizontal (los tabs de filtro en mobile), sin barra visible.
+   En mobile, un degradado en el borde derecho avisa que hay más chips por deslizar. */
+.op-chips {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.op-chips::-webkit-scrollbar { display: none; }
+.op-chips > * { scroll-snap-align: start; }
+
+@media (max-width: 767px) {
+  .op-chips {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    padding-right: 14px;
+  }
+}
+
+/* Respeta a quien pidió menos movimiento en el sistema operativo. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
 
 /* Skeletons de carga (components/common/Skeleton.jsx). La animación vive acá y no inline para
    poder apagarla con prefers-reduced-motion: un latido infinito en media pantalla es
@@ -226,13 +301,18 @@
    ============================================================================ */
 .ff { position: relative; }
 .ff-control {
-  width: 100%; height: 46px; padding: 0 13px; border-radius: var(--r-md);
+  width: 100%; height: var(--h-field); padding: 0 13px; border-radius: var(--r-md);
   /* t122: era 1.5px. getComputedStyle devuelve 1px con devicePixelRatio 1 y 1.5px en un
      monitor 2x: el MISMO input se veía con distinto peso de borde según el equipo, y el
      énfasis que se buscaba con el 1.5 no llegaba a la mayoría de las máquinas de escritorio.
      Se resuelve en 1px, que es el peso del resto de los bordes del sistema. */
-  background: var(--input); border: 1px solid var(--bd-strong); color: var(--tx);
+  background: var(--input); border: 1px solid var(--bd-input); color: var(--tx);
   font-size: 14.5px; font-family: inherit; outline: none; transition: border-color var(--t-fast) var(--t-ease);
+}
+/* iOS Safari hace ZOOM automático sobre cualquier input de menos de 16px al enfocarlo y no vuelve
+   solo: los 16px en touch son la única forma de evitarlo. */
+@media (pointer: coarse) {
+  .ff-control { font-size: 16px; }
 }
 textarea.ff-control { height: auto; min-height: 84px; padding: 11px 13px; line-height: 1.5; resize: vertical; }
 .ff-control:focus { border-color: var(--ink-lime); }
@@ -248,7 +328,7 @@ textarea.ff-control ~ .ff-label { top: 12px; transform: none; }
 .ff-control:focus ~ .ff-label,
 .ff-control:not(:placeholder-shown) ~ .ff-label,
 .ff[data-float-up="true"] .ff-label {
-  top: 0; transform: translateY(-50%); font-size: 11px; font-weight: 600;
+  top: 0; transform: translateY(-50%); font-size: 12px; font-weight: 600;
   color: var(--tx-3); background: var(--input);
 }
 .ff-control:focus ~ .ff-label { color: var(--ink-lime); }
@@ -257,7 +337,7 @@ textarea.ff-control ~ .ff-label { top: 12px; transform: none; }
 .ff[data-error="true"] .ff-label,
 .ff[data-error="true"] .ff-control:focus ~ .ff-label { color: var(--ink-red); }
 .ff-req { color: var(--ink-red); margin-left: 2px; font-weight: 700; }
-.ff-error-msg { margin-top: 5px; font-size: 11.5px; color: var(--ink-red); }
+.ff-error-msg { margin-top: 5px; font-size: 12px; color: var(--ink-red); }
 
 /* Sin spinners en los inputs numéricos: las flechitas de subir/bajar (webkit en hover,
    Firefox siempre visibles) ensucian el diseño. Se sube/baja tipeando. Global a toda la app. */

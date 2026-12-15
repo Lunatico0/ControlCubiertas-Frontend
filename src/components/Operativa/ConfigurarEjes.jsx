@@ -1,4 +1,5 @@
 import { useState, useContext, useMemo } from "react"
+import { createPortal } from "react-dom"
 import ApiContext from "@context/apiContext"
 import { useTheme } from "@context/ThemeContext"
 import { showToast } from "@utils/toast"
@@ -124,14 +125,14 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
     }
   }
 
-  return (
-    <div data-app-theme={isDarkMode ? "dark" : "light"} className="fixed bottom-0 right-0 left-64 z-60 flex flex-col" style={{ top: isElectron() ? 38 : 0, background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-sans)", borderLeft: "1px solid var(--bd-faint)" }}>
+  return createPortal(
+    <div data-app-theme={isDarkMode ? "dark" : "light"} className="fixed bottom-0 right-0 z-60 flex flex-col" style={{ left: "var(--sidebar-w)", top: isElectron() ? 38 : 0, background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-sans)", borderLeft: "1px solid var(--bd-faint)" }}>
       {view === "list" ? (
         /* ===================== LISTA DE PENDIENTES ===================== */
         <>
-          <div className="flex-none px-[30px] py-5" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
-            <div className="flex items-center gap-3.5">
-              <button onClick={onClose} title="Volver" className="inline-flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}>
+          <div className="flex-none px-4 py-5 md:px-[30px]" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+            <div className="flex flex-wrap items-center gap-3.5">
+              <button onClick={onClose} title="Volver" className="inline-flex h-[var(--h-control)] w-[var(--h-control)] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}>
                 <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
               </button>
               <div>
@@ -146,7 +147,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-[30px] py-6">
+          <div className="flex-1 overflow-y-auto px-4 py-6 md:px-[30px]">
             {pending.length === 0 ? (
               <div className="mx-auto my-10 max-w-[460px] text-center">
                 <div className="mx-auto mb-4 flex h-[58px] w-[58px] items-center justify-center rounded-[var(--r-lg)]" style={{ background: tint("var(--ink-teal)", 14), color: "var(--ink-teal)" }}>
@@ -156,7 +157,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
                 <div className="mt-1.5 text-[13px]" style={{ color: "var(--tx-4)" }}>No quedan vehículos pendientes de configuración de ejes.</div>
               </div>
             ) : (
-              <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(420px,1fr))" }}>
+              <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,420px),1fr))" }}>
                 {pending.map((v) => (
                   <div key={v._id} className="flex flex-col gap-3.5 rounded-[var(--r-lg)] p-[18px]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
                     <div className="flex items-start gap-3">
@@ -167,14 +168,14 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
                       </div>
                     </div>
                     <Callout Icon={ReportProblemOutlinedIcon} tone="var(--ink-orange)" dashed className="">
-                      Ejes sin configurar — definí el esquema del vehículo.
+                      Ejes sin configurar: definí el esquema del vehículo.
                     </Callout>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <span className="inline-flex items-center gap-[7px] text-[12.5px] font-semibold" style={{ color: v.cubiertas === 0 ? "var(--ink-orange)" : "var(--ink-teal)" }}>
                         <TripOriginOutlinedIcon sx={{ fontSize: 15 }} />{v.cubiertas} {v.cubiertas === 1 ? "cubierta" : "cubiertas"}
                       </span>
                       <span className="text-[12.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{fmtKm(v.kilometers)}</span>
-                      <Button variant="lime" onClick={() => openEditor(v)} className="ml-auto h-10 text-[13.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)" }}>
+                      <Button variant="lime" onClick={() => openEditor(v)} className="ml-auto text-[13.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)" }}>
                         Configurar ejes <ArrowForwardRoundedIcon sx={{ fontSize: 15 }} />
                       </Button>
                     </div>
@@ -187,23 +188,23 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
       ) : (
         /* ===================== EDITOR ===================== */
         <>
-          <div className="flex h-16 flex-none items-center gap-3.5 px-6" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
-            <button onClick={backToList} title="Volver" className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}>
+          <div className="flex flex-none flex-wrap items-center gap-2.5 px-4 py-3 md:h-16 md:flex-nowrap md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
+            <button onClick={backToList} title="Volver" className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}>
               <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
             </button>
             <div style={{ lineHeight: 1.2 }}>
               <div className="text-[17px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Configurar ejes · {sel?.mobile}</div>
-              <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{sel?.licensePlate} · {sel?.brand}</div>
+              <div className="text-[12px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{sel?.licensePlate} · {sel?.brand}</div>
             </div>
             <div className="ml-auto flex items-center gap-2.5">
-              <button onClick={backToList} className="h-10 rounded-[var(--r-md)] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
-              <Button variant="lime" onClick={save} disabled={saving || hasPositionless} className="h-10 text-[13.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)", opacity: saving || hasPositionless ? 0.5 : 1, cursor: hasPositionless ? "not-allowed" : "pointer" }}>{saving ? "Guardando…" : "Guardar esquema"}</Button>
+              <button onClick={backToList} className="h-[var(--h-control)] rounded-[var(--r-md)] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
+              <Button variant="lime" onClick={save} disabled={saving || hasPositionless} className="text-[13.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)", opacity: saving || hasPositionless ? 0.5 : 1, cursor: hasPositionless ? "not-allowed" : "pointer" }}>{saving ? "Guardando…" : "Guardar esquema"}</Button>
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-1">
+          <div className="flex flex-1 flex-col overflow-y-auto md:min-h-0 md:flex-row md:overflow-visible">
             {/* controles */}
-            <div className="w-[430px] flex-none overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
+            <div className="w-full flex-none md:w-[430px] md:overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
               {/* Aviso de cubiertas montadas (guard) */}
               {mountedCount > 0 && (
                 <Callout Icon={ReportProblemOutlinedIcon} tone="var(--ink-orange)" className="mx-6 mt-5">
@@ -249,6 +250,8 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
         </>
       )}
     </div>
+    ,
+    document.body,
   )
 }
 

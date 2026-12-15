@@ -1,5 +1,7 @@
+import { createPortal } from "react-dom"
 import { useModalEscape } from "@hooks/useModalStack.js"
 import { useFocusTrap } from "@hooks/useFocusTrap"
+import { useTheme } from "@context/ThemeContext"
 
 // Shell común de los drawers laterales de la operativa (overlay + panel deslizante desde la
 // derecha). Unifica el markup repetido de AltaDrawer / EditarVehiculo / TireDrawer /
@@ -23,7 +25,7 @@ const Drawer = ({
   onClose,
   onSubmit,
   background = "var(--card)",
-  backdrop = "rgba(0,0,0,.45)",
+  backdrop = "var(--veil)",
   maxWidth = "460px",
   z = 50,
   animation = "opDrawerIn var(--t-fast) var(--t-ease)",
@@ -33,6 +35,10 @@ const Drawer = ({
   // Atrapa el foco en el panel: autofocus al primer campo, Tab circular y devolucion del foco
   // al cerrar. Antes el foco quedaba en el disparador y habia que tabular por todo el fondo.
   const panelRef = useFocusTrap()
+  // Con `?.`: el tema se usa solo para re-declarar data-app-theme al salir del árbol del shell.
+  // Si el componente se monta sin ThemeProvider (un test que prueba el focus trap y nada más),
+  // no tiene por qué reventar por un detalle cosmético — omite el atributo y hereda.
+  const tema = useTheme?.()
 
   const onKeyDown = (e) => {
     if (e.key !== "Enter" || !onSubmit) return
@@ -41,8 +47,23 @@ const Drawer = ({
     onSubmit()
   }
 
-  return (
-    <div className="fixed inset-0 flex justify-end" style={{ zIndex: z, background: backdrop }} onClick={onClose}>
+  // PORTAL a <body>, no render en el árbol del shell. El drawer se montaba dentro del contenedor
+  // de contenido, que lleva `relative z-[1]`: ese z-index crea un stacking context, así que el
+  // z-50 del drawer solo competía DENTRO de él y no contra los hermanos de ese contenedor. En
+  // mobile eso significaba que la barra superior (z-2) y la navegación inferior (z-30) se dibujaban
+  // ENCIMA del drawer: el título de la cubierta quedaba tapado por el logo y la barra de tabs
+  // seguía clickeable sobre un panel que es modal. Es el mismo motivo por el que common/Modal
+  // tiene su prop `portal`.
+  //
+  // Al salir del shell se pierde el `data-app-theme`, que es lo que resuelve los tokens de tema,
+  // así que se vuelve a declarar acá (igual que en common/Modal y DialogHost).
+  return createPortal(
+    <div
+      data-app-theme={tema ? (tema.isDarkMode ? "dark" : "light") : undefined}
+      className="fixed inset-0 flex justify-end"
+      style={{ zIndex: z, background: backdrop, fontFamily: "var(--font-sans)" }}
+      onClick={onClose}
+    >
       <aside
         ref={panelRef}
         tabIndex={-1}
@@ -50,12 +71,16 @@ const Drawer = ({
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
-        className="flex h-full w-full flex-col"
+        /* `op-drawer` (index.css) suelta el maxWidth en mobile para que el panel tome la pantalla
+           entera. Va por clase y no por `max-md:max-w-none` porque el maxWidth llega en el style
+           inline de cada caller, y solo una regla con !important le gana a eso. */
+        className="op-drawer flex h-full w-full flex-col"
         style={{ maxWidth, background, borderLeft: "1px solid var(--bd)", animation }}
       >
         {children}
       </aside>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

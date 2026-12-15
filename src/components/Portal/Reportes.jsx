@@ -45,7 +45,7 @@ const fmtKm = (n) => `${Number(n || 0).toLocaleString("es-AR")} km`
 const fmtKmShort = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${Math.round(n || 0)}`)
 
 // Estilos de chart compartidos (temeados a los tokens).
-const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 11, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
+const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 12, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
 const TOOLTIP = {
   contentStyle: { background: "var(--card)", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-md)", fontSize: 12.5, fontFamily: "var(--font-sans)", boxShadow: "var(--elev-1)" },
   itemStyle: { color: "var(--tx-2)" }, labelStyle: { color: "var(--tx-4)", marginBottom: 2, fontWeight: 600 },
@@ -67,7 +67,7 @@ const CatChart = ({ type, data, unit, xShort }) => {
             {data.map((d, i) => <Cell key={i} fill={d.color} />)}
           </Pie>
           <Tooltip {...TOOLTIP} formatter={(v, n) => [fmt(v), n]} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11.5, fontFamily: "var(--font-sans)" }} formatter={(v) => <span style={{ color: "var(--tx-4)" }}>{v}</span>} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: "var(--font-sans)" }} formatter={(v) => <span style={{ color: "var(--tx-4)" }}>{v}</span>} />
         </PieChart>
       </ResponsiveContainer>
     )
@@ -75,10 +75,17 @@ const CatChart = ({ type, data, unit, xShort }) => {
 
   // Etiquetas largas o muchas categorías → se inclinan para no pisarse.
   const needAngle = data.length > 6 || data.some((d) => String(d.name).length > 6)
+  // En pantalla angosta las etiquetas inclinadas se salen por el borde izquierdo del área del
+  // gráfico. Se recortan a 7 caracteres; el tooltip sigue mostrando el nombre completo.
+  const angosto = typeof window !== "undefined" && window.innerWidth < 768
+  const fmtTick = (v) => {
+    const t = xShort ? xShort(v) : String(v ?? "")
+    return angosto && t.length > 8 ? `${t.slice(0, 7)}.` : t
+  }
   const xAxis = (
     <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: "var(--bd)" }} interval={0}
-      tick={{ fill: "var(--tx-4)", fontSize: 11, fontFamily: "var(--font-mono)" }}
-      tickFormatter={xShort} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
+      tick={{ fill: "var(--tx-4)", fontSize: 12, fontFamily: "var(--font-mono)" }}
+      tickFormatter={fmtTick} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
   )
   const yAxis = <YAxis {...AXIS} tickFormatter={unit === "km" ? fmtKmShort : undefined} width={44} />
   const margin = { top: 8, right: 12, left: -12, bottom: needAngle ? 6 : 0 }
@@ -123,7 +130,7 @@ const PosScatter = ({ data }) => {
       <ScatterChart margin={{ top: 10, right: 18, left: -4, bottom: 30 }}>
         <CartesianGrid stroke="var(--bd-faint)" />
         <XAxis type="category" dataKey="pos" name="Posición" interval={0} tickLine={false} axisLine={{ stroke: "var(--bd)" }}
-          tick={{ fill: "var(--tx-4)", fontSize: 11, fontFamily: "var(--font-mono)" }} angle={-25} textAnchor="end" height={54} />
+          tick={{ fill: "var(--tx-4)", fontSize: 12, fontFamily: "var(--font-mono)" }} angle={-25} textAnchor="end" height={54} />
         <YAxis type="number" dataKey="km" name="Km" {...AXIS} tickFormatter={fmtKmShort} width={48} />
         <Tooltip {...TOOLTIP} cursor={{ strokeDasharray: "3 3", stroke: "var(--bd-strong)" }}
           formatter={(v, n) => (n === "Km" ? [fmtKm(v), "Km"] : [v, "Posición"])} />
@@ -147,13 +154,13 @@ const TruckHeatmap = ({ wear }) => {
       <div title={`${p.code} · ${fmtKm(p.km)}${p.current ? ` · #${p.current.code} ${p.current.status}` : " · libre"}`}
         style={{ width: 62, height: 50, borderRadius: "var(--r-md)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: tint(c, 16), border: `1px solid ${tint(c, 38)}` }}>
         <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15, lineHeight: 1, color: c }}>{pct}%</span>
-        <span style={{ fontSize: 8.5, fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.current ? `R${p.current.level ?? 0}·` : ""}{p.code.split("-")[1]}</span>
+        <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.current ? `R${p.current.level ?? 0}·` : ""}{p.code.split("-")[1]}</span>
       </div>
     )
   }
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginBottom: 10, fontSize: 10, letterSpacing: ".14em", color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginBottom: 10, fontSize: 12, letterSpacing: ".14em", color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>
         FRENTE <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
       </div>
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
@@ -192,7 +199,7 @@ const WearResumen = ({ wear }) => {
   const flags = []
   if (axles.length > 1 && hotDev > 15) flags.push({ warn: true, text: `El Eje ${hotAxle.axle} concentra ${hotDev}% más desgaste que el promedio del camión.` })
   if (hotPos) flags.push({ warn: true, text: `La posición ${hotPos.code} es la más exigida (${fmtKm(hotPos.km)}).` })
-  if (imbalance > 15) flags.push({ warn: true, text: `Desbalance izquierda/derecha del ${imbalance}% — conviene revisar la alineación.` })
+  if (imbalance > 15) flags.push({ warn: true, text: `Desbalance izquierda/derecha del ${imbalance}%, conviene revisar la alineación.` })
   if (!flags.length) flags.push({ warn: false, text: "El desgaste está parejo entre ejes y posiciones. Buen indicio mecánico." })
   flags.push({ warn: false, text: "Rotá las cubiertas entre posiciones para emparejar el desgaste y estirar su vida útil." })
 
@@ -214,11 +221,12 @@ const WearResumen = ({ wear }) => {
 }
 
 // Selector de tipo/opciones estilo diseño (native select con chevron custom).
-const Selector = ({ value, onChange, options, icon }) => (
+// `label` va como aria-label: son varios selects en la misma pantalla y ninguno tenía nombre accesible.
+const Selector = ({ value, onChange, options, icon, label }) => (
   <div style={{ position: "relative", flex: "none", minWidth: icon ? 180 : undefined }}>
     {icon && <span style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--tx-5)", pointerEvents: "none", display: "inline-flex" }}>{icon}</span>}
-    <select value={value} onChange={(e) => onChange(e.target.value)}
-      style={{ appearance: "none", WebkitAppearance: "none", width: icon ? "100%" : undefined, height: 34, padding: icon ? "0 30px 0 34px" : "0 30px 0 12px", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-sm)", background: "var(--elev)", color: icon ? "var(--tx)" : "var(--tx-2)", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer", outline: "none" }}>
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
+      style={{ appearance: "none", WebkitAppearance: "none", width: icon ? "100%" : undefined, height: "var(--h-control)", padding: icon ? "0 30px 0 34px" : "0 30px 0 12px", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-sm)", background: "var(--elev)", color: icon ? "var(--tx)" : "var(--tx-2)", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer", outline: "none" }}>
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
     <span style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", color: "var(--tx-6)", pointerEvents: "none", display: "inline-flex" }}>
@@ -229,14 +237,18 @@ const Selector = ({ value, onChange, options, icon }) => (
 
 // Card de chart con chrome del diseño: título/sub, selector(es) y (opcional) insight al pie.
 const ChartCard = ({ title, sub, type, onType, typeOpts, extraSelector, insight, children }) => (
-  <div style={{ background: "var(--card)", border: "1px solid var(--bd)", borderRadius: "var(--r-lg)", padding: "20px 22px 18px 22px" }}>
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 12, marginBottom: 16 }}>
+  <div className="p-4 md:p-[20px_22px_18px_22px]" style={{ background: "var(--card)", border: "1px solid var(--bd)", borderRadius: "var(--r-lg)" }}>
+    <div className="mb-4 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-3">
       <div style={{ flex: "1 1 240px", minWidth: 0 }}>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--tx)" }}>{title}</div>
         <div style={{ fontSize: 12, color: "var(--tx-6)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>
       </div>
-      {extraSelector}
-      {typeOpts && <Selector value={type} onChange={onType} options={typeOpts} />}
+      {(extraSelector || typeOpts) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {extraSelector}
+          {typeOpts && <Selector value={type} onChange={onType} options={typeOpts} label={`Tipo de gráfico: ${title}`} />}
+        </div>
+      )}
     </div>
     {children}
     {insight && (
@@ -349,7 +361,7 @@ const Reportes = () => {
     if (brands.length < 2) return brands.length ? `${brands[0].name} es la única marca con historial suficiente.` : ""
     const top = brands[0], last = brands[brands.length - 1]
     const diff = last.life ? Math.round(((top.life - last.life) / last.life) * 100) : 0
-    return `${top.name} lidera con ${fmtKm(top.life)}${diff > 0 ? ` — ${diff}% por encima de ${last.name}, la de menor rendimiento` : ""}.`
+    return `${top.name} lidera con ${fmtKm(top.life)}${diff > 0 ? `, ${diff}% por encima de ${last.name}, la de menor rendimiento` : ""}.`
   }, [brands])
   const stageInsight = useMemo(() => {
     const withKm = stages.filter((s) => s.km > 0)
@@ -366,13 +378,13 @@ const Reportes = () => {
   return (
     <div style={{ maxWidth: 1120 }}>
       {/* Header */}
-      <div className="mb-[22px] flex items-start gap-5">
+      <div className="mb-[22px] flex flex-col items-start gap-3 sm:flex-row sm:gap-5">
         <div>
           <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>Reportes</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--tx-4)" }}>Trazabilidad y rendimiento de la flota · análisis por kilometraje</p>
         </div>
-        <div className="ml-auto flex items-center gap-3">
-          <Selector value={range} onChange={setRange} options={RANGES}
+        <div className="flex w-full items-center gap-3 sm:ml-auto sm:w-auto">
+          <Selector value={range} onChange={setRange} options={RANGES} label="Período del reporte"
             icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>} />
           <button onClick={exportCSV} className="inline-flex items-center gap-2 rounded-[var(--r-md)] px-[17px] py-[11px] text-sm font-semibold"
             style={{ background: "var(--elev)", border: "1px solid var(--bd-strong)", color: "var(--tx-2)" }}>
@@ -388,7 +400,7 @@ const Reportes = () => {
       ) : (
         <>
           {/* Summary cards */}
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard variant="spread" label="Marca líder por vida útil" tint="var(--ink-lime)" icon={<EmojiEventsOutlinedIcon sx={{ fontSize: 17 }} />}
               value={data.leader?.name ?? "—"} sublabel={data.leader ? `${fmtKm(data.leader.life)} prom. de vida útil` : "Sin datos suficientes"} />
             <StatCard variant="spread" label="Vida útil promedio" tint="var(--ink-blue)" icon={<TimelineRoundedIcon sx={{ fontSize: 17 }} />}
@@ -405,9 +417,9 @@ const Reportes = () => {
               <h2 className="font-display text-[17px] font-semibold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Ranking de marcas</h2>
               <p className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-6)" }}>Ordenado por vida útil promedio. La base para decidir qué marca conviene comprar.</p>
             </div>
-            <div className="scroll-x px-6 pb-1.5 pt-3.5">
+            <div className="scroll-x px-4 pb-1.5 pt-3.5 md:px-6">
               <div style={{ minWidth: 620 }}>
-              <div className="grid gap-3.5 border-b pb-2.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+              <div className="grid gap-3.5 border-b pb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
                 <div>#</div><div>Marca</div><div className="text-right">Cubiertas</div><div>Vida útil promedio</div><div className="text-right">Recap. prom.</div><div className="text-right">Descarte</div>
               </div>
               {brandsDot.map((b, i) => (
@@ -435,7 +447,7 @@ const Reportes = () => {
           </div>
 
           {/* Chart cards conmutables */}
-          <div className="mt-4 grid grid-cols-2 items-start gap-4">
+          <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <ChartCard title="Vida útil por marca" sub="Km totales promedio antes del descarte, por marca."
               type={types.brandLife} onType={(v) => setType("brandLife", v)} typeOpts={TYPE_BAR_LINE}>
               <CatChart type={types.brandLife} data={brandLifeData} unit="km" />
@@ -454,7 +466,7 @@ const Reportes = () => {
             <ChartCard title="Desgaste por vehículo" sub="Cuánto rinden las cubiertas en cada móvil y cada cuánto las rota."
               type={types.vehicle} onType={(v) => setType("vehicle", v)} typeOpts={TYPE_BAR_LINE}
               insight={vehicleInsight}
-              extraSelector={<Selector value={vehMetric} onChange={setVehMetric} options={VEH_METRICS}
+              extraSelector={<Selector value={vehMetric} onChange={setVehMetric} options={VEH_METRICS} label="Métrica por vehículo"
                 icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1" /><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M9 18h6" /></svg>} />}>
               <CatChart type={types.vehicle} data={vehicleData} unit={vehUnit} xShort={(v) => String(v).replace("Móvil ", "")} />
             </ChartCard>
@@ -464,9 +476,9 @@ const Reportes = () => {
           <div className="mt-4">
             <ChartCard
               title="Desgaste por posición"
-              sub={posVehObj ? `${posVehObj.mobile} · vista superior — km acumulado en cada posición del eje` : "Elegí un camión para ver el mapa de desgaste."}
-              insight="El % de cada posición es su km acumulado relativo a la más exigida del camión (verde = poco, rojo = mucho). Deja ver si una posición o un eje entero desgasta más — señal de alineación o rotación."
-              extraSelector={<Selector value={posVeh || ""} onChange={setPosVeh} options={posOptions}
+              sub={posVehObj ? `${posVehObj.mobile} · vista superior, km acumulado en cada posición del eje` : "Elegí un camión para ver el mapa de desgaste."}
+              insight="El % de cada posición es su km acumulado relativo a la más exigida del camión (verde = poco, rojo = mucho). Deja ver si una posición o un eje entero desgasta más: señal de alineación o rotación."
+              extraSelector={<Selector value={posVeh || ""} onChange={setPosVeh} options={posOptions} label="Vehículo para el mapa de desgaste"
                 icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1" /><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M9 18h6" /></svg>} />}>
               {wearLoading ? (
                 <p style={{ padding: "48px 0", textAlign: "center", color: "var(--tx-6)", fontSize: 13 }}>Cargando…</p>
@@ -474,11 +486,11 @@ const Reportes = () => {
                 <p style={{ padding: "48px 0", textAlign: "center", color: "var(--tx-6)", fontSize: 13, lineHeight: 1.5 }}>Este camión no tiene ejes configurados. Definí su esquema en Vehículos para ver el desgaste por posición.</p>
               ) : (
                 <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: 24, alignItems: "start" }}>
+                  <div className="grid gap-6 md:grid-cols-[1.25fr_1fr]" style={{ alignItems: "start" }}>
                     <TruckHeatmap wear={wear} />
                     <WearResumen wear={wear} />
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--bd-soft)" }}>
+                  <div className="grid gap-5 sm:grid-cols-2" style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--bd-soft)" }}>
                     <div>
                       <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--tx-3)", marginBottom: 6 }}>Desgaste promedio por eje</div>
                       <CatChart type="bar" data={axleBars} unit="km" />

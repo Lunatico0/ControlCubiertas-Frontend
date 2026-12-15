@@ -45,7 +45,7 @@ const GuiaShell = ({ sidebarTitle, badge, eyebrow, title, intro, toc, backTo = "
           <BrandLogo height={26} />
           <div className="text-[13px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{sidebarTitle}</div>
         </div>
-        {badge && <div className="mb-[18px] ml-[45px] inline-block self-start rounded-full px-[9px] py-[3px] text-[9.5px]" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".1em", color: "var(--ink-purple)", background: "color-mix(in srgb, var(--ink-purple) 14%, transparent)" }}>{badge}</div>}
+        {badge && <div className="mb-[18px] ml-[45px] inline-block self-start rounded-full px-[9px] py-[3px] text-[12px]" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".1em", color: "var(--ink-purple)", background: "color-mix(in srgb, var(--ink-purple) 14%, transparent)" }}>{badge}</div>}
         <nav className="flex flex-col gap-px">
           {toc.map((t) => (
             // HashRouter en Electron trata el hash como ruta (file://): navegar por anchor
@@ -61,7 +61,7 @@ const GuiaShell = ({ sidebarTitle, badge, eyebrow, title, intro, toc, backTo = "
               className="flex items-center gap-2.5 rounded-[var(--r-md)] px-[11px] py-[9px] text-[13px]"
               style={{ textDecoration: "none", color: "var(--tx-3)" }}
             >
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--tx-7)", width: 16 }}>{t.num}</span>{t.label}
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--tx-7)", width: 16 }}>{t.num}</span>{t.label}
             </a>
           ))}
         </nav>
@@ -79,7 +79,7 @@ const GuiaShell = ({ sidebarTitle, badge, eyebrow, title, intro, toc, backTo = "
       {/* CONTENIDO — el scroll vive acá (la página no scrollea, el TOC queda fijo) */}
       <main className="min-w-0 flex-1 overflow-y-auto">
         <div className="mx-auto" style={{ maxWidth: 820, padding: "52px 48px 90px" }}>
-          <div className="mb-3 text-[11px]" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".14em", color: "var(--ink-lime)" }}>{eyebrow}</div>
+          <div className="mb-3 text-[12px]" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".14em", color: "var(--ink-lime)" }}>{eyebrow}</div>
           <h1 className="text-[40px] font-bold" style={{ fontFamily: "var(--font-display)", letterSpacing: "-.02em", color: "var(--tx)", lineHeight: 1.05 }}>{title}</h1>
           <p className="mt-4 text-[16px]" style={{ lineHeight: 1.65, color: "var(--tx-3)", maxWidth: 640 }}>{intro}</p>
           {children}

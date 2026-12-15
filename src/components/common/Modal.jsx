@@ -14,7 +14,7 @@ import { OVERLAY, dialogCard } from "@components/dialog/overlayTokens"
 // su baja) y antes no coincidian en ninguno de esos valores.
 //
 // Props:
-//   title       — título del header (Space Grotesk). Si es null/undefined, no se renderiza header.
+//   title       — título del header (display = misma familia que el cuerpo). Si es null/undefined, no se renderiza header.
 //   onClose     — cierra (backdrop, X y Escape).
 //   maxWidth    — ancho máximo del card en px (default OVERLAY.maxWidth).
 //   onSubmit    — si se pasa, el card es un <form onSubmit> noValidate (modales con submit).
@@ -55,7 +55,7 @@ const Modal = ({ title, onClose, maxWidth = OVERLAY.maxWidth, onSubmit, portal =
         {title != null && (
           <div className="flex items-center px-[22px] py-[19px]" style={{ borderBottom: "1px solid var(--bd-soft)" }}>
             <div id={tituloId} className="font-semibold" style={{ fontFamily: OVERLAY.titleFont, fontSize: OVERLAY.titleSize, color: "var(--tx)" }}>{title}</div>
-            <button type="button" onClick={onClose} aria-label="Cerrar" className="ml-auto inline-flex rounded-[var(--r-sm)] p-1" style={{ color: "var(--tx-5)" }}>
+            <button type="button" onClick={onClose} aria-label="Cerrar" className="ml-auto inline-flex rounded-[var(--r-sm)] p-1 pointer-coarse:p-3" style={{ color: "var(--tx-5)" }}>
               <CloseRoundedIcon sx={{ fontSize: 18 }} />
             </button>
           </div>

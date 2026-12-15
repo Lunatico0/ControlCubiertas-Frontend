@@ -2,6 +2,7 @@ import { useState, useContext, useEffect, useMemo } from "react"
 import ApiContext from "@context/apiContext"
 import { useAuth } from "@context/AuthContext"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded"
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
 import TripOriginOutlinedIcon from "@mui/icons-material/TripOriginOutlined"
@@ -52,6 +53,7 @@ const Inicio = () => {
 
   // Atajo Ctrl/Cmd + K → enfoca el buscador del inicio.
   const searchRef = useHotkeyFocus()
+  const { isCompact } = useBreakpoint()
 
   const displayName = user?.name || user?.email?.split("@")[0] || "Operario"
   const catalogo = useStatusCatalog() // los conteos por rol dependen del catálogo del tenant
@@ -155,7 +157,7 @@ const Inicio = () => {
   ]
 
   return (
-    <div className="mx-auto max-w-[1000px] px-8 pb-10 pt-12">
+    <div className="mx-auto max-w-[1000px] px-4 pb-10 pt-7 md:px-8 md:pt-12">
       <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>
         {/* t120: el emoji de la mano era la única glifa a COLOR de toda la interfaz y rompía la escala de
             grises del sistema; ART-DIRECTION lista los emojis en la lista negra. Además el
@@ -174,6 +176,7 @@ const Inicio = () => {
         </span>
         <input
           ref={searchRef}
+          aria-label="Buscar cubierta por código, marca o número de serie"
           value={q}
           onChange={(e) => { setQ(e.target.value); setAbierto(true); setActivo(-1) }}
           onKeyDown={onSearchKeyDown}
@@ -187,7 +190,10 @@ const Inicio = () => {
           onFocus={(e) => (e.target.style.borderColor = "var(--ink-lime)")}
           onBlur={(e) => { e.target.style.borderColor = "var(--bd)"; setAbierto(false) }}
         />
-        <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 rounded-[var(--r-sm)] px-2 py-1 text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
+        {/* El atajo solo se anuncia donde hay teclado que lo dispare: en un teléfono ocuparía el lugar del texto que se tipea. */}
+        {!isCompact && (
+          <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 pointer-coarse:hidden! rounded-[var(--r-sm)] px-2 py-1 text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
+        )}
 
         {desplegado && (
           <ul
@@ -226,13 +232,13 @@ const Inicio = () => {
         )}
       </div>
 
-      {/* Tiles de acción — SIEMPRE 3 columnas (no wrappean; se comprimen en pantallas angostas). */}
-      <div className="mt-[26px] grid grid-cols-3 gap-[14px]">
+      {/* Tiles de acción. En mobile apilados: a 390px tres columnas dejan cada tile en ~110px y el título parte en tres líneas. La acción primaria queda primera. */}
+      <div className="mt-[26px] grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {TILES.map((t) => (
           <button
             key={t.key}
             onClick={t.onClick}
-            className="flex min-h-[130px] flex-col justify-between rounded-[var(--r-lg)] p-5 text-left transition"
+            className="flex min-h-[92px] flex-col justify-between gap-3 rounded-[var(--r-lg)] p-5 text-left transition sm:min-h-[130px]"
             style={t.primary
               ? { background: "var(--brand)", color: "var(--brand-ink)" } // lima brillante fijo (no var(--ink-lime), que en tema claro es verde oscuro)
               : { background: "var(--card)", border: "1px solid var(--bd)", color: "var(--tx)" }}
@@ -250,7 +256,7 @@ const Inicio = () => {
       </div>
 
       {/* Para hoy: cubiertas/vehículos que requieren acción */}
-      <div className="mb-3 mt-[30px] text-[11px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>PARA HOY</div>
+      <div className="mb-3 mt-[30px] text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>PARA HOY</div>
       {loading ? (
         <SkeletonList count={3} label="Cargando lo pendiente para hoy…" />
       ) : hoyItems.length === 0 ? (
@@ -289,8 +295,8 @@ const Inicio = () => {
       )}
 
       {/* Accesos rápidos por estado */}
-      <div className="mb-3 mt-[30px] text-[11px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
-      <div className="grid grid-cols-3 gap-[14px]">
+      <div className="mb-3 mt-[30px] text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
+      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {ACCESS.map((a) => (
           <button
             key={a.tab}

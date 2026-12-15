@@ -30,6 +30,7 @@ export const button = {
   // dos tenían 10px y 20px), era que el de la página lleva un ícono. Un <svg> de 17px como
   // flex item deja la caja del contenido en los 20px del line-height, mientras que un botón
   // de solo texto usa la altura real de su caja de línea, ~23px con IBM Plex Sans a 14px.
-  // Por eso la altura es FIJA (h-10): un min-height no baja lo que ya quedó más alto.
-  lime: "inline-flex items-center justify-center gap-2 h-10 bg-[var(--brand)] text-[var(--brand-ink)] text-[14px] leading-5 font-bold px-5 rounded-[var(--r-md)] transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed",
+  // Por eso la altura es FIJA: un min-height no baja lo que ya quedó más alto. Sale de
+  // --h-control, que en pantallas táctiles sube a 44px por área de toque.
+  lime: "inline-flex items-center justify-center gap-2 h-[var(--h-control)] bg-[var(--brand)] text-[var(--brand-ink)] text-[14px] leading-5 font-bold px-5 rounded-[var(--r-md)] transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed",
 }

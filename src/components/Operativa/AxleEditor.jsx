@@ -38,8 +38,8 @@ const AxleEditor = ({
   <>
     {/* TIPO DE VEHÍCULO (derivado de los ejes) */}
     <div className="px-6 py-[22px]" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-      <MonoLabel className="mb-1.5 text-[10px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>TIPO DE VEHÍCULO</MonoLabel>
-      <div className="mb-3.5 text-[11.5px]" style={{ color: "var(--tx-6)" }}>El tipo se deriva de los ejes. Elegí uno y ajustá abajo, o armá el tuyo.</div>
+      <MonoLabel className="mb-1.5 text-[12px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>TIPO DE VEHÍCULO</MonoLabel>
+      <div className="mb-3.5 text-[12px]" style={{ color: "var(--tx-6)" }}>El tipo se deriva de los ejes. Elegí uno y ajustá abajo, o armá el tuyo.</div>
       <div className="flex flex-wrap gap-2">
         {Object.keys(catalog).map((k) => {
           const p = catalog[k]
@@ -64,11 +64,11 @@ const AxleEditor = ({
             >
               <span className="flex items-center gap-1.5 text-[13px] font-bold" style={{ fontFamily: "var(--font-display)", color: on ? "var(--ink-lime)" : "var(--tx)" }}>
                 {p.label}
-                {p.custom && <Pill className="px-1.5 py-px text-[8.5px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--ink-purple)", background: tint("var(--ink-purple)", 16) }}>CUSTOM</Pill>}
+                {p.custom && <Pill className="px-1.5 py-px text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--ink-purple)", background: tint("var(--ink-purple)", 16) }}>CUSTOM</Pill>}
               </span>
-              <span className="text-[10.5px]" style={{ fontFamily: "var(--font-mono)", color: on ? "var(--ink-lime)" : "var(--tx-5)" }}>{tiresOf(p.axles)} cubiertas</span>
+              <span className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: on ? "var(--ink-lime)" : "var(--tx-5)" }}>{tiresOf(p.axles)} cubiertas</span>
               {bloqueado && (
-                <span className="mt-0.5 text-[10px] leading-tight" style={{ color: "var(--ink-orange)" }}>Hay cubiertas montadas</span>
+                <span className="mt-0.5 text-[12px] leading-tight" style={{ color: "var(--ink-orange)" }}>Hay cubiertas montadas</span>
               )}
             </button>
           )
@@ -78,10 +78,10 @@ const AxleEditor = ({
       {isCustom && (
         <div className="mt-3.5 rounded-[var(--r-md)] p-[13px]" style={{ border: "1.5px dashed var(--ink-lime)", background: tint("var(--ink-lime)", 6) }}>
           <div className="text-[12.5px] font-semibold" style={{ color: "var(--tx)" }}>Esquema personalizado</div>
-          <div className="mt-1 text-[11.5px]" style={{ color: "var(--tx-5)" }}>No coincide con ningún tipo conocido. Dale un nombre para guardarlo y reusarlo.</div>
+          <div className="mt-1 text-[12px]" style={{ color: "var(--tx-5)" }}>No coincide con ningún tipo conocido. Dale un nombre para guardarlo y reusarlo.</div>
           <div className="mt-2.5 flex gap-2">
-            <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Ej. Bitrén 7 ejes" className="h-10 flex-1 rounded-[var(--r-md)] px-3 text-[13px] outline-none" style={{ background: "var(--input)", border: "1.5px solid var(--bd)", color: "var(--tx)" }} />
-            <Button variant="lime" onClick={saveCustomType} disabled={savingType} className="h-10 text-[12.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)", opacity: savingType ? 0.6 : 1 }}>{savingType ? "Guardando…" : "Guardar tipo"}</Button>
+            <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="Ej. Bitrén 7 ejes" className="h-[var(--h-control)] flex-1 rounded-[var(--r-md)] px-3 text-[13px] outline-none" style={{ background: "var(--input)", border: "1.5px solid var(--bd)", color: "var(--tx)" }} />
+            <Button variant="lime" onClick={saveCustomType} disabled={savingType} className="text-[12.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)", opacity: savingType ? 0.6 : 1 }}>{savingType ? "Guardando…" : "Guardar tipo"}</Button>
           </div>
         </div>
       )}
@@ -90,8 +90,8 @@ const AxleEditor = ({
     {/* EJES */}
     <div className="px-6 pb-7 pt-[22px]">
       <div className="mb-3.5 flex items-center">
-        <MonoLabel className="text-[10px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>EJES ({axles.length})</MonoLabel>
-        <span className="ml-auto text-[11.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--ink-lime)" }}>{total} cubiertas</span>
+        <MonoLabel className="text-[12px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>EJES ({axles.length})</MonoLabel>
+        <span className="ml-auto text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--ink-lime)" }}>{total} cubiertas</span>
       </div>
       <div className="flex flex-col gap-[9px]">
         {axles.map((t, i) => {
@@ -106,17 +106,17 @@ const AxleEditor = ({
               <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[var(--r-sm)] text-[12px] font-semibold" style={{ background: "var(--bd-2)", fontFamily: "var(--font-mono)", color: "var(--tx-2)" }}>{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: "var(--tx)" }}>Eje {i + 1}{locked && <LockOutlinedIcon sx={{ fontSize: 13, color: "var(--ink-orange)" }} />}</div>
-                <div className="text-[11px]" style={{ color: locked ? "var(--ink-orange)" : "var(--tx-5)" }}>{locked ? "Cubierta montada — desasigná para reconfigurar" : sub}</div>
+                <div className="text-[12px]" style={{ color: locked ? "var(--ink-orange)" : "var(--tx-5)" }}>{locked ? "Cubierta montada — desasigná para reconfigurar" : sub}</div>
               </div>
               {moto ? (
                 <span className="inline-flex h-[30px] items-center rounded-[var(--r-sm)] px-[13px] text-[12px] font-semibold" style={{ background: tint("var(--ink-lime)", 10), color: "var(--ink-lime)" }}>Rueda única</span>
               ) : (
                 <div className="flex gap-1 rounded-[var(--r-md)] p-[3px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--bg)", opacity: locked ? 0.5 : 1 }}>
-                  <button onClick={() => setAxleType(i, "simple")} disabled={locked} className="h-[30px] rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(!dual)}>Simple</button>
-                  <button onClick={() => setAxleType(i, "dual")} disabled={locked} className="h-[30px] rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(dual)}>Dual</button>
+                  <button onClick={() => setAxleType(i, "simple")} disabled={locked} className="h-[30px] pointer-coarse:h-11 pointer-coarse:px-4 rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(!dual)}>Simple</button>
+                  <button onClick={() => setAxleType(i, "dual")} disabled={locked} className="h-[30px] pointer-coarse:h-11 pointer-coarse:px-4 rounded-[var(--r-sm)] px-[11px] text-[12px] font-semibold" style={seg(dual)}>Dual</button>
                 </div>
               )}
-              <button onClick={() => removeAxle(i)} disabled={!canRemove} title={locked ? "Eje con cubierta — desasigná primero" : "Quitar eje"} className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: canRemove ? "var(--ink-red)" : "var(--bd-hover)", cursor: canRemove ? "pointer" : "not-allowed" }}>
+              <button onClick={() => removeAxle(i)} disabled={!canRemove} title={locked ? "Eje con cubierta — desasigná primero" : "Quitar eje"} className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 flex-none items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: canRemove ? "var(--ink-red)" : "var(--bd-hover)", cursor: canRemove ? "pointer" : "not-allowed" }}>
                 <RemoveRoundedIcon sx={{ fontSize: 15 }} />
               </button>
             </div>

@@ -52,7 +52,7 @@ const LINEA = { punteada: "#C9C9C9", solida: "#DDDDDD", corte: "#9AA0A4" }
 const RADIO = { chico: "3px", medio: "5px" }
 
 const ACCENT_DEFAULT = "#1F7A43"
-const FONT_DEFAULT = "'Space Grotesk', sans-serif"
+const FONT_DEFAULT = "'IBM Plex Sans', sans-serif"
 
 // Sólo un color hexadecimal. Los presets del editor son 5 hex; dejamos la forma abierta por si
 // más adelante hay un selector libre, pero nada que no sea un hex entra.
@@ -60,7 +60,8 @@ const safeAccent = (v) => (/^#[0-9a-fA-F]{3,8}$/.test(String(v ?? "")) ? String(
 
 // Una font-family es una lista de nombres: letras, dígitos, espacios, comas, guiones y comillas.
 // Cualquier otra cosa (paréntesis, punto y coma, `<`, `>`) es un intento de salirse del atributo.
-const safeFont = (v) => (/^[\w\s,'"-]{1,120}$/.test(String(v ?? "")) ? String(v) : FONT_DEFAULT)
+// Space Grotesk se retiró de la app: los diseños guardados con ella pasan a IBM Plex Sans.
+const safeFont = (v) => (/Space Grotesk/i.test(String(v ?? "")) ? FONT_DEFAULT : /^[\w\s,'"-]{1,120}$/.test(String(v ?? "")) ? String(v) : FONT_DEFAULT)
 
 // El logo se guarda como dataURL desde el editor. Se aceptan además URLs https por si en algún
 // momento se migra a storage de assets. Todo lo demás se descarta (sin logo → placeholder).

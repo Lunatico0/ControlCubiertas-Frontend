@@ -35,7 +35,7 @@ for (const [etiqueta, design, marcador] of ATAQUES) {
 }
 
 // ── 2. valores legítimos del editor ─────────────────────────────────────────────────────────
-const FONTS = ["'Space Grotesk', sans-serif", "'IBM Plex Sans', sans-serif", "'IBM Plex Mono', monospace", 'Georgia, serif'];
+const FONTS = ["'IBM Plex Sans', sans-serif", "'IBM Plex Mono', monospace", 'Georgia, serif'];
 const ACCENTS = ['#1F7A43', '#2358C5', '#334155', '#C2410C', '#6D28D9'];
 const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 

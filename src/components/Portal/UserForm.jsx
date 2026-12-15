@@ -95,7 +95,7 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
                 style={{ border: `1.5px solid ${on ? "var(--ink-lime)" : "var(--bd-strong)"}`, background: on ? "rgba(196,237,43,.08)" : "var(--input)" }}
               >
                 <div className="text-[13.5px] font-semibold" style={{ color: on ? "var(--ink-lime)" : "var(--tx)" }}>{r.title}</div>
-                <div className="mt-0.5 text-[11.5px]" style={{ color: on ? "var(--tx-4)" : "var(--tx-5)" }}>{r.desc}</div>
+                <div className="mt-0.5 text-[12px]" style={{ color: on ? "var(--tx-4)" : "var(--tx-5)" }}>{r.desc}</div>
               </button>
             )
           })}

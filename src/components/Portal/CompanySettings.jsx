@@ -215,7 +215,7 @@ const CompanySettings = () => {
               const sel = plateSep === p.v
               return (
                 <button key={p.label} type="button" onClick={() => setPlateSep(p.v)} aria-pressed={sel}
-                  className="rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition"
+                  className="rounded-full border px-3.5 py-1.5 pointer-coarse:min-h-11 text-[12.5px] font-semibold transition"
                   style={{
                     borderColor: sel ? "var(--ink-lime)" : "var(--bd)",
                     background: sel ? "color-mix(in srgb, var(--ink-lime) 14%, transparent)" : "var(--elev)",
@@ -232,7 +232,7 @@ const CompanySettings = () => {
                 onChange={(e) => setPlateSep(e.target.value.slice(-1))}
                 maxLength={1}
                 placeholder="·"
-                className="h-9 w-12 rounded-[var(--r-md)] border border-(--bd) bg-(--input) text-center text-[15px] font-semibold text-(--tx) outline-none focus:border-(--ink-lime)"
+                className="h-9 w-12 pointer-coarse:h-11 rounded-[var(--r-md)] border border-(--bd) bg-(--input) text-center text-[15px] font-semibold text-(--tx) outline-none focus:border-(--ink-lime)"
               />
             </label>
           </div>
@@ -260,7 +260,7 @@ const CompanySettings = () => {
                       color: sel ? "var(--tx)" : "var(--tx-3)",
                     }}>
                     <span className="block font-mono text-[13px]">{formatPlate(f.mask, plateSep)}</span>
-                    <span className="mt-0.5 block text-[11px] font-normal text-(--tx-5)">{f.label}</span>
+                    <span className="mt-0.5 block text-[12px] font-normal text-(--tx-5)">{f.label}</span>
                   </button>
                 )
               })}
@@ -347,7 +347,7 @@ const CompanySettings = () => {
           </div>
 
           {/* Ciclo · chips editables */}
-          <div className="mb-2.5 font-mono text-[10px] tracking-wider text-(--tx-6)">CICLO · {statuses.length} ESTADOS · TOCÁ PARA EDITAR</div>
+          <div className="mb-2.5 font-mono text-[12px] tracking-wider text-(--tx-6)">CICLO · {statuses.length} ESTADOS · TOCÁ PARA EDITAR</div>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
             {statuses.map((s, i) => {
               const inUse = (usage[s.name] || 0) > 0
@@ -365,7 +365,7 @@ const CompanySettings = () => {
 
                   {editing === i && (
                     <div className="absolute left-0 top-10 z-20 w-60 rounded-[var(--r-lg)] border border-(--bd) bg-(--card) p-3.5" style={{ boxShadow: "var(--elev-1)" }}>
-                      <div className="mb-1.5 font-mono text-[10px] font-semibold tracking-wider text-(--tx-6)">NOMBRE</div>
+                      <div className="mb-1.5 font-mono text-[12px] font-semibold tracking-wider text-(--tx-6)">NOMBRE</div>
                       <input
                         value={s.name}
                         onChange={(e) => patchAt(i, { name: e.target.value })}
@@ -373,9 +373,9 @@ const CompanySettings = () => {
                         title={inUse ? "En uso por cubiertas — no se puede renombrar" : ""}
                         className="mb-3 h-9 w-full rounded-[var(--r-md)] border border-(--bd) bg-(--input) px-3 text-[13.5px] font-semibold text-(--tx) outline-none focus:border-(--ink-lime) disabled:opacity-50"
                       />
-                      {inUse && <div className="-mt-2 mb-3 text-[11px] text-(--tx-5)">En uso ({usage[s.name]}) — el nombre no se puede cambiar.</div>}
+                      {inUse && <div className="-mt-2 mb-3 text-[12px] text-(--tx-5)">En uso ({usage[s.name]}) — el nombre no se puede cambiar.</div>}
 
-                      <div className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-(--tx-6)">COLOR</div>
+                      <div className="mb-2 font-mono text-[12px] font-semibold tracking-wider text-(--tx-6)">COLOR</div>
                       <div className="grid grid-cols-5 gap-2">
                         {COLOR_PRESETS.map((c) => {
                           const sel = (colorAt(i) || "").toLowerCase() === c.toLowerCase()
@@ -386,7 +386,7 @@ const CompanySettings = () => {
                           )
                         })}
                       </div>
-                      <label className="mt-3 flex items-center gap-2 text-[11px] text-(--tx-4)">
+                      <label className="mt-3 flex items-center gap-2 text-[12px] text-(--tx-4)">
                         <input type="color" value={aHex(colorAt(i))} onChange={(e) => patchAt(i, { color: e.target.value })}
                           className="h-7 w-9 cursor-pointer rounded border border-(--bd) bg-transparent p-0.5" />
                         Color personalizado
@@ -400,7 +400,7 @@ const CompanySettings = () => {
             })}
           </div>
 
-          <div className="mt-4 space-y-1 text-[11.5px] text-(--tx-5)">
+          <div className="mt-4 space-y-1 text-[12px] text-(--tx-5)">
             <div className="flex items-center gap-1.5"><LockOutlinedIcon sx={{ fontSize: 12 }} /> Estados fijos: no se eliminan (inicial, a recapar y baja).</div>
             <div className="flex items-center gap-1.5"><CheckRoundedIcon sx={{ fontSize: 13 }} className="text-(--st-teal)" /> En uso por cubiertas: no se pueden quitar ni renombrar.</div>
           </div>

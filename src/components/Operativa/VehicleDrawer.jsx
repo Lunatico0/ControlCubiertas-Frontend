@@ -77,7 +77,6 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
       <Drawer
         onClose={handleClose}
         z={40}
-        backdrop="rgba(4,5,6,.55)"
         maxWidth="480px"
         background="var(--elev)"
         animation="opDrawerIn var(--t-base) var(--t-ease)"
@@ -100,13 +99,13 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
               pista desde arriba de que existían — y corregir un esquema mal cargado es justo
               lo que se hace apenas se da de alta el vehículo. */}
           <div className="flex flex-none items-center gap-1.5">
-            <button onClick={() => setShowReconfig(true)} title="Reconfigurar ejes" aria-label="Reconfigurar ejes" className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
+            <button onClick={() => setShowReconfig(true)} title="Reconfigurar ejes" aria-label="Reconfigurar ejes" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
               <SettingsInputComponentOutlinedIcon sx={{ fontSize: 17 }} />
             </button>
-            <button onClick={() => setShowEdit(true)} title="Editar datos del vehículo" aria-label="Editar datos del vehículo" className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
+            <button onClick={() => setShowEdit(true)} title="Editar datos del vehículo" aria-label="Editar datos del vehículo" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
               <EditOutlinedIcon sx={{ fontSize: 17 }} />
             </button>
-            <button onClick={onClose} title="Cerrar" className="rounded-[var(--r-md)] p-1.5" style={{ color: "var(--tx-5)" }}><CloseRoundedIcon sx={{ fontSize: 20 }} /></button>
+            <button onClick={onClose} title="Cerrar" className="rounded-[var(--r-md)] p-1.5 pointer-coarse:p-3" style={{ color: "var(--tx-5)" }}><CloseRoundedIcon sx={{ fontSize: 20 }} /></button>
           </div>
         </div>
 
@@ -114,11 +113,11 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
           {/* Stats */}
           <div className="mb-[22px] grid grid-cols-2 gap-2.5">
             <div className="rounded-[var(--r-md)] px-[15px] py-[13px]" style={{ border: "1px solid var(--bd-soft)" }}>
-              <div className="text-[11.5px]" style={{ color: "var(--tx-5)" }}>Km del vehículo</div>
+              <div className="text-[12px]" style={{ color: "var(--tx-5)" }}>Km del vehículo</div>
               <div className="mt-[3px] text-[19px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{kmLabel}</div>
             </div>
             <div className="rounded-[var(--r-md)] px-[15px] py-[13px]" style={{ border: "1px solid var(--bd-soft)" }}>
-              <div className="text-[11.5px]" style={{ color: "var(--tx-5)" }}>Cubiertas montadas</div>
+              <div className="text-[12px]" style={{ color: "var(--tx-5)" }}>Cubiertas montadas</div>
               <div className="mt-[3px] text-[19px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: countColor }}>{mountedLabel}</div>
             </div>
           </div>
@@ -126,32 +125,32 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
           {/* Posiciones */}
           {hasAxles ? (
             <>
-              <MonoLabel className="mb-3 text-[10.5px] tracking-[.06em]" style={{ color: "var(--tx-6)" }}>POSICIONES</MonoLabel>
+              <MonoLabel className="mb-3 text-[12px] tracking-[.06em]" style={{ color: "var(--tx-6)" }}>POSICIONES</MonoLabel>
               <div className="flex flex-col gap-2">
                 {positions.map((p, i) => (
                   <div key={i} className="flex items-center gap-[13px] rounded-[var(--r-md)] px-3.5 py-3" style={{ border: "1px solid var(--bd-soft)", background: "var(--card)" }}>
-                    <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[var(--r-md)] text-[10px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: p.empty ? "var(--input)" : p.bg, border: p.empty ? "1.5px dashed var(--bd-strong)" : "1.5px solid transparent", color: p.empty ? "var(--tx-6)" : p.dot }}>{p.label}</span>
+                    <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[var(--r-md)] text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: p.empty ? "var(--input)" : p.bg, border: p.empty ? "1.5px dashed var(--bd-strong)" : "1.5px solid transparent", color: p.empty ? "var(--tx-6)" : p.dot }}>{p.label}</span>
                     <div className="min-w-0 flex-1">
                       {p.empty ? (
                         <>
                           <div className="text-[13.5px] font-semibold" style={{ color: "var(--tx-5)" }}>Posición vacía</div>
-                          <div className="text-[11.5px]" style={{ color: "var(--tx-6)" }}>Sin cubierta montada</div>
+                          <div className="text-[12px]" style={{ color: "var(--tx-6)" }}>Sin cubierta montada</div>
                         </>
                       ) : (
                         <div className="flex items-center gap-2">
                           <span className="text-[15px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>#{p.tireCode}</span>
-                          <Pill className="gap-[5px] px-[9px] py-[2px] text-[11px] font-semibold" style={{ color: p.dot, background: p.bg }}>
+                          <Pill className="gap-[5px] px-[9px] py-[2px] text-[12px] font-semibold" style={{ color: p.dot, background: p.bg }}>
                             <span className="rounded-full" style={{ width: 6, height: 6, background: p.dot }} />{p.status}
                           </Pill>
                         </div>
                       )}
                     </div>
                     {p.empty ? (
-                      <button onClick={() => montar(p)} className="inline-flex h-[34px] flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--ink-lime)" }}>
+                      <button onClick={() => montar(p)} className="inline-flex h-[34px] pointer-coarse:h-11 flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--ink-lime)" }}>
                         <AddRoundedIcon sx={{ fontSize: 15 }} /> Montar
                       </button>
                     ) : (
-                      <button onClick={() => verCubierta(p)} className="inline-flex h-[34px] flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
+                      <button onClick={() => verCubierta(p)} className="inline-flex h-[34px] pointer-coarse:h-11 flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
                         Ver <ChevronRightRoundedIcon sx={{ fontSize: 15 }} />
                       </button>
                     )}
@@ -193,7 +192,7 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
               ? <><PlayCircleOutlineRoundedIcon sx={{ fontSize: 17 }} /> Volver al servicio</>
               : <><PauseCircleOutlineRoundedIcon sx={{ fontSize: 17 }} /> Marcar fuera de servicio</>}
           </button>
-          <div className="mt-1.5 text-center text-[11.5px]" style={{ color: "var(--tx-5)" }}>
+          <div className="mt-1.5 text-center text-[12px]" style={{ color: "var(--tx-5)" }}>
             {fueraDeServicio
               ? "No cuenta como pendiente. Las cubiertas montadas siguen montadas."
               : "Un vehículo parado deja de aparecer en los pendientes del día."}

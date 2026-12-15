@@ -1,6 +1,7 @@
 import { useState, useMemo, useContext } from "react"
 import ApiContext from "@context/apiContext"
 import { usePersistedState } from "@hooks/usePersistedState"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded"
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
@@ -49,6 +50,10 @@ const Vehiculos = () => {
   const types = useMemo(() => [...new Set(vehicles.map((v) => v.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")), [vehicles])
   const pendingAxles = vehicles.filter((v) => !(v.axles && v.axles.length)).length
   const [vview, setView] = usePersistedState("op_vehview", "grid")
+  const { isMobile } = useBreakpoint()
+  // En mobile SIEMPRE tarjetas: la tabla no entra y el ViewToggle no se monta, así que una
+  // preferencia guardada desde el escritorio dejaría al teléfono sin forma de volver.
+  const vistaVeh = isMobile ? "grid" : vview
   const searchRef = useHotkeyFocus() // Ctrl/⌘+K enfoca el buscador (igual que Cubiertas)
 
   // t148: qué está escondiendo los vehículos, para que el estado vacío no sea un callejón.
@@ -132,19 +137,19 @@ const Vehiculos = () => {
           onClear: () => setQuery(""),
         }}
         secondaryAction={pendingAxles > 0 ? (
-          <button onClick={() => setShowConfigEjes(true)} title="Configurar ejes de vehículos migrados" className="inline-flex h-[46px] items-center gap-2 rounded-[var(--r-md)] px-4 text-[13.5px] font-semibold" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 12), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
+          <button onClick={() => setShowConfigEjes(true)} title="Configurar ejes de vehículos migrados" className="inline-flex h-[var(--h-field)] flex-none items-center gap-2 rounded-[var(--r-md)] px-3 text-[13.5px] font-semibold md:px-4" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 12), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
             <ReportProblemOutlinedIcon sx={{ fontSize: 17 }} /> Configurar ejes ({pendingAxles})
           </button>
         ) : null}
-        primaryAction={{ label: "Nuevo vehículo", onClick: () => setShowAlta(true) }}
+        primaryAction={{ label: "Nuevo vehículo", shortLabel: "Nuevo", onClick: () => setShowAlta(true) }}
         viewToggle={{ value: vview === "table" ? "table" : "grid", onChange: setView }}
       >
         {types.length > 1 && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="op-chips mt-3 flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible">
             {["", ...types].map((t) => {
               const on = fType === t
               return (
-                <button key={t || "all"} onClick={() => setFType(t)} className="inline-flex h-[34px] items-center rounded-[var(--r-md)] px-[13px] text-[12.5px] font-semibold"
+                <button key={t || "all"} onClick={() => setFType(t)} className="inline-flex h-[var(--h-control)] flex-none items-center rounded-[var(--r-md)] px-[13px] text-[12.5px] font-semibold"
                   style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--card)", color: on ? "var(--tx)" : "var(--tx-4)" }}>
                   {t || "Todos"}
                 </button>
@@ -154,10 +159,10 @@ const Vehiculos = () => {
         )}
       </ScreenHeader>
 
-      <div className="px-7 pb-8 pt-5">
+      <div className="px-4 pb-8 pt-5 md:px-7">
         {loading ? (
           // t143: misma silueta que la vista activa (tabla o tarjetas), no un renglón gris.
-          vview === "table"
+          vistaVeh === "table"
             ? <SkeletonRows count={8} cols={5} label="Cargando vehículos…" />
             : <SkeletonCards count={8} label="Cargando vehículos…" />
         ) : fleet.length === 0 ? (
@@ -177,10 +182,10 @@ const Vehiculos = () => {
               </button>
             )}
           </div>
-        ) : vview === "table" ? (
+        ) : vistaVeh === "table" ? (
           /* ===== TABLA ===== */
           <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
-            <div className="grid gap-3 px-[18px] py-3 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: TABLE_COLS, fontFamily: "var(--font-mono)", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
+            <div className="grid gap-3 px-[18px] py-3 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: TABLE_COLS, fontFamily: "var(--font-mono)", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
               <div>Móvil</div><div>Patente</div><div>Tipo</div><div>Cubiertas</div><div className="text-right">Km</div>
             </div>
             {pag.currentItems.map(({ v, countLabel, countColor, tipoColor, tipoBg, kmLabel }) => (
@@ -204,7 +209,7 @@ const Vehiculos = () => {
           </div>
         ) : (
           /* ===== CARDS ===== */
-          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(330px,1fr))" }}>
+          <div className="grid items-start gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,330px),1fr))" }}>
             {pag.currentItems.map(({ v, positions, hasAxles, countLabel, countColor, tipoColor, tipoBg, kmLabel }) => (
               <div key={v._id} {...clickable(() => open(v))} aria-label={`Vehículo ${v.mobile}`} className="flex cursor-pointer flex-col gap-[15px] rounded-[var(--r-lg)] p-[18px]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
                 {/* header */}
@@ -213,7 +218,7 @@ const Vehiculos = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[18px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{v.mobile || "—"}</span>
-                      {v.type && <Pill className="px-[9px] py-[2px] text-[10.5px] font-semibold" style={{ color: tipoColor, background: tipoBg }}>{v.type}</Pill>}
+                      {v.type && <Pill className="px-[9px] py-[2px] text-[12px] font-semibold" style={{ color: tipoColor, background: tipoBg }}>{v.type}</Pill>}
                     </div>
                     <div className="mt-0.5 text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{formatPlate(v.licensePlate, data.plateSep) || "—"} · {v.brand || "—"}</div>
                   </div>
@@ -228,13 +233,13 @@ const Vehiculos = () => {
                         <div className="flex h-[30px] w-full items-center justify-center rounded-[var(--r-sm)]" style={{ background: p.empty ? "var(--input)" : p.bg, border: p.empty ? "1.5px dashed var(--bd-strong)" : "1.5px solid transparent" }}>
                           <span className="rounded-full" style={{ width: 9, height: 9, background: p.empty ? "transparent" : p.dot, border: p.empty ? "1.5px solid var(--bd-strong)" : "none" }} />
                         </div>
-                        <span className="text-[9px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.label}</span>
+                        <span className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.label}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12px]" style={{ background: "var(--input)", border: "1px dashed var(--bd-strong)", color: "var(--tx-5)" }}>
-                    Ejes sin configurar — abrí el detalle para configurarlos.
+                    Ejes sin configurar: abrí el detalle para configurarlos.
                   </div>
                 )}
 

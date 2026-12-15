@@ -21,12 +21,12 @@ const Pager = ({ page, totalPages, onChange }) => {
   const go = (p) => { if (p >= 1 && p <= totalPages && p !== page) onChange(p) }
   const NavBtn = ({ disabled, onClick, title, children }) => (
     <button title={title} onClick={onClick} disabled={disabled}
-      style={{ width: 32, height: 32, display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--r-sm)", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx-4)", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1 }}>
+      style={{ width: "var(--h-control)", height: "var(--h-control)", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--r-sm)", border: "1px solid var(--bd)", background: "var(--card)", color: "var(--tx-4)", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1 }}>
       {children}
     </button>
   )
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-end gap-1.5">
       <NavBtn disabled={page <= 1} onClick={() => go(1)} title="Primera"><KeyboardDoubleArrowLeftRoundedIcon sx={{ fontSize: 17 }} /></NavBtn>
       <NavBtn disabled={page <= 1} onClick={() => go(page - 1)} title="Anterior"><KeyboardArrowLeftRoundedIcon sx={{ fontSize: 18 }} /></NavBtn>
       {pageList(page, totalPages).map((p, i) =>
@@ -34,7 +34,7 @@ const Pager = ({ page, totalPages, onChange }) => {
           <span key={`e${i}`} style={{ width: 22, textAlign: "center", color: "var(--tx-6)", fontFamily: "var(--font-mono)", fontSize: 13 }}>…</span>
         ) : (
           <button key={p} onClick={() => go(p)}
-            style={{ minWidth: 32, height: 32, padding: "0 8px", borderRadius: "var(--r-sm)", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer",
+            style={{ minWidth: "var(--h-control)", height: "var(--h-control)", padding: "0 8px", borderRadius: "var(--r-sm)", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer",
               border: `1px solid ${p === page ? "var(--tx)" : "var(--bd)"}`,
               background: p === page ? "var(--tx)" : "var(--card)",
               color: p === page ? "var(--bg)" : "var(--tx-3)" }}>{p}</button>

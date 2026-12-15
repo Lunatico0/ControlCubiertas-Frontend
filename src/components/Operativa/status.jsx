@@ -87,7 +87,7 @@ export const StateBadge = ({ status, small, truncate }) => {
   return (
     <span
       className="inline-flex max-w-full items-center gap-1.5 rounded-full font-semibold"
-      style={{ color: m.color, background: tint(m.color, 14), padding: small ? "3px 10px" : "4px 10px", fontSize: "11.5px" }}
+      style={{ color: m.color, background: tint(m.color, 14), padding: small ? "3px 10px" : "4px 10px", fontSize: "12px" }}
       title={truncate ? status : undefined}
     >
       <span className="rounded-full" style={{ width: 6, height: 6, background: m.color, flex: "none" }} />

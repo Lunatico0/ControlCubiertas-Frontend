@@ -13,6 +13,7 @@ import { downloadCSV } from "@utils/csv"
 import Pager from "./Pager"
 import { tituloPantalla } from "@utils/tokens"
 import { mensajeDeError } from "@utils/apiError"
+import { useBreakpoint } from "@hooks/useBreakpoint"
 
 const COLS = "1.15fr 0.85fr 0.75fr 1.35fr 0.9fr 0.75fr"
 const LIMIT = 15
@@ -58,6 +59,7 @@ const toEntry = (c) => ({
 })
 
 const Comprobantes = () => {
+  const { isMobile } = useBreakpoint()
   const reprint = useReprint()
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
@@ -117,12 +119,12 @@ const Comprobantes = () => {
   return (
     <div style={{ maxWidth: 1120 }}>
       {/* Header */}
-      <div className="mb-[22px] flex items-start gap-5">
+      <div className="mb-[22px] flex flex-col items-start gap-3 sm:flex-row sm:gap-5">
         <div>
           <h1 className={tituloPantalla} style={{ color: "var(--tx)" }}>Comprobantes</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--tx-4)" }}>Histórico de comprobantes emitidos por cada movimiento de cubierta</p>
         </div>
-        <button onClick={exportCSV} className="ml-auto inline-flex items-center gap-2 rounded-[var(--r-md)] px-[17px] py-[11px] text-sm font-semibold"
+        <button onClick={exportCSV} className="inline-flex h-[var(--h-control)] w-full items-center justify-center gap-2 rounded-[var(--r-md)] px-[17px] text-[13px] font-semibold sm:ml-auto sm:w-auto"
           style={{ background: "var(--elev)", border: "1px solid var(--bd-strong)", color: "var(--tx-2)" }}>
           <FileDownloadRoundedIcon sx={{ fontSize: 17 }} /> Exportar CSV
         </button>
@@ -132,8 +134,8 @@ const Comprobantes = () => {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative max-w-[340px] flex-1">
           <SearchRoundedIcon sx={{ fontSize: 17 }} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "var(--tx-7)" }} />
-          <input value={q} onChange={(e) => onSearch(e.target.value)} placeholder="Buscar N°, cubierta, patente…"
-            className="h-[42px] w-full rounded-[var(--r-md)] pl-[38px] pr-3 text-[13.5px] outline-none"
+          <input value={q} onChange={(e) => onSearch(e.target.value)} placeholder="Buscar N°, cubierta, patente…" aria-label="Buscar comprobante por número, cubierta o patente"
+            className="h-[var(--h-field)] w-full rounded-[var(--r-md)] pl-[38px] pr-3 text-[13px] outline-none"
             style={{ background: "var(--input)", border: "1px solid var(--bd)", color: "var(--tx)" }}
             onFocus={(e) => (e.target.style.borderColor = "var(--ink-lime)")} onBlur={(e) => (e.target.style.borderColor = "var(--bd)")} />
         </div>
@@ -141,7 +143,7 @@ const Comprobantes = () => {
           {FILTERS.map((f) => {
             const on = type === f.value
             return (
-              <button key={f.value} onClick={() => onFilter(f.value)} className="h-[38px] rounded-[var(--r-md)] px-[14px] text-[12.5px] font-semibold"
+              <button key={f.value} onClick={() => onFilter(f.value)} className="h-[var(--h-control)] flex-none rounded-[var(--r-md)] px-[14px] text-[12px] font-semibold"
                 style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--elev)", color: on ? "var(--ink-lime)" : "var(--tx-4)" }}>
                 {f.label}
               </button>
@@ -152,9 +154,11 @@ const Comprobantes = () => {
 
       {/* Tabla */}
       <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
-        <div className="grid gap-3 px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
-          <div>N° / Fecha</div><div>Tipo</div><div>Cubierta</div><div>Detalle</div><div>Usuario</div><div className="text-right">Acción</div>
-        </div>
+        {!isMobile && (
+          <div className="grid gap-3 px-5 py-3 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+            <div>N° / Fecha</div><div>Tipo</div><div>Cubierta</div><div>Detalle</div><div>Usuario</div><div className="text-right">Acción</div>
+          </div>
+        )}
 
         {loading ? (
           <p className="px-5 py-8 text-sm" style={{ color: "var(--tx-5)" }}>Cargando comprobantes…</p>
@@ -163,33 +167,62 @@ const Comprobantes = () => {
         ) : (
           rows.map((c) => {
             const col = typeColor(c.tipo)
+            const acciones = (
+              <>
+                <button onClick={() => reprint.execute({ entry: toEntry(c), tire: toTire(c) })} disabled={reprint.isPrinting} title="Reimprimir" aria-label={`Reimprimir comprobante ${c.numero}`}
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+                  <PrintOutlinedIcon sx={{ fontSize: 15 }} />
+                </button>
+                <button onClick={() => openView(c)} title="Ver" aria-label={`Ver comprobante ${c.numero}`}
+                  className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+                  <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
+                </button>
+              </>
+            )
+            const badgeTipo = (
+              <span className="inline-flex flex-none items-center gap-[6px] rounded-full px-[10px] py-[3px] text-[12px] font-semibold" style={{ color: col, background: tint(col, 14) }}>
+                <span className="rounded-full" style={{ width: 6, height: 6, background: col }} />{c.tipo}
+              </span>
+            )
+
+            // Mobile: cada fila es una tarjeta (seis columnas no entran a 390px).
+            if (isMobile) {
+              return (
+                <div key={c.id} className="flex flex-col gap-2.5 px-4 py-3.5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
+                      <div className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
+                    </div>
+                    {badgeTipo}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-3)" }}>{detalle(c)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c.usuario)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-2)" }}>{c.usuario || "—"}</span>
+                    <div className="flex flex-none items-center gap-1.5">{acciones}</div>
+                  </div>
+                </div>
+              )
+            }
+
             return (
               <div key={c.id} className="grid items-center gap-3 px-5 py-[13px]" style={{ gridTemplateColumns: COLS, borderBottom: "1px solid var(--bd-faint)" }}>
                 <div>
                   <div className="text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
-                  <div className="text-[11px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
+                  <div className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
                 </div>
-                <div>
-                  <span className="inline-flex items-center gap-[6px] rounded-full px-[10px] py-[3px] text-[11.5px] font-semibold" style={{ color: col, background: tint(col, 14) }}>
-                    <span className="rounded-full" style={{ width: 6, height: 6, background: col }} />{c.tipo}
-                  </span>
-                </div>
+                <div>{badgeTipo}</div>
                 <div className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</div>
                 <div className="truncate text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c)}>{detalle(c)}</div>
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex flex-none items-center justify-center rounded-full text-[9.5px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c.usuario)}</span>
+                  <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c.usuario)}</span>
                   <span className="truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{c.usuario || "—"}</span>
                 </div>
-                <div className="flex items-center justify-end gap-1.5">
-                  <button onClick={() => reprint.execute({ entry: toEntry(c), tire: toTire(c) })} disabled={reprint.isPrinting} title="Reimprimir"
-                    className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
-                    <PrintOutlinedIcon sx={{ fontSize: 15 }} />
-                  </button>
-                  <button onClick={() => openView(c)} title="Ver"
-                    className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
-                    <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
-                  </button>
-                </div>
+                <div className="flex items-center justify-end gap-1.5">{acciones}</div>
               </div>
             )
           })
@@ -197,7 +230,7 @@ const Comprobantes = () => {
 
         {/* Footer / paginación */}
         {!loading && total > 0 && (
-          <div className="flex items-center justify-between px-5 py-[13px]" style={{ background: "var(--elev)" }}>
+          <div className="flex flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row md:px-5 md:py-[13px]" style={{ background: "var(--elev)" }}>
             <span className="text-[12px]" style={{ color: "var(--tx-6)" }}>Mostrando {desde}–{hasta} de {total}</span>
             <Pager page={page} totalPages={totalPages} onChange={setPage} />
           </div>
@@ -207,7 +240,7 @@ const Comprobantes = () => {
       {/* Modal Ver: preview del comprobante (mismo generador que la impresión) */}
       {preview && (
         <div className="fixed inset-0 z-70 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,.55)", backdropFilter: "blur(2px)" }} onClick={() => setPreview(null)}>
-          <div className="max-h-[90dvh] overflow-auto rounded-[var(--r-md)]" style={{ maxWidth: 560, background: "#fff", boxShadow: "var(--elev-3)" }} onClick={(e) => e.stopPropagation()} dangerouslySetInnerHTML={{ __html: preview }} />
+          <div className="max-h-[90dvh] w-full overflow-auto rounded-[var(--r-md)]" style={{ maxWidth: 560, background: "#fff", boxShadow: "var(--elev-3)" }} onClick={(e) => e.stopPropagation()} dangerouslySetInnerHTML={{ __html: preview }} />
         </div>
       )}
     </div>

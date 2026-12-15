@@ -10,7 +10,7 @@ const Toggle = ({ on, onChange, label, disabled = false, w = 38, knob = 16 }) =>
     aria-label={label}
     disabled={disabled}
     onClick={() => !disabled && onChange?.(!on)}
-    className="relative inline-flex flex-none disabled:cursor-not-allowed disabled:opacity-40"
+    className="relative inline-flex flex-none disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-[11px] pointer-coarse:before:content-['']"
     style={{
       width: w,
       height: knob + 6,

@@ -26,21 +26,24 @@ const ACTIONS = {
   // "Enviar a recapar" (marcar como gastada) es la transición CENTRAL del ciclo, y no existía:
   // solo estaba "Recapado listo", que aparece cuando la cubierta YA está en rol recap. El único
   // camino era corregir una entrada del historial, un rodeo que además ensucia la trazabilidad.
-  sendRecap: { label: "Enviar a recapar", Icon: BuildOutlinedIcon, tone: "orange" },
-  recap: { label: "Recapado listo", Icon: CheckRoundedIcon, tone: "teal" },
+  sendRecap: { label: "Enviar a recapar", short: "A recapar", Icon: BuildOutlinedIcon, tone: "orange" },
+  recap: { label: "Recapado listo", short: "Recapado", Icon: CheckRoundedIcon, tone: "teal" },
   discard: { label: "Descartar", Icon: DeleteOutlineRoundedIcon, tone: "red" },
-  print: { label: "Imprimir recibo", Icon: LocalPrintshopOutlinedIcon, tone: "neutral" },
+  print: { label: "Imprimir recibo", short: "Imprimir", Icon: LocalPrintshopOutlinedIcon, tone: "neutral" },
   // Los VEHÍCULOS ya tenían "Editar datos"; las cubiertas no, así que un error de tipeo en el
   // alta (la serie, sobre todo) quedaba para siempre o había que descartarla y darla de alta de
   // nuevo, rompiendo el historial.
-  edit: { label: "Editar datos", Icon: EditOutlinedIcon, tone: "neutral" },
+  edit: { label: "Editar datos", short: "Editar", Icon: EditOutlinedIcon, tone: "neutral" },
   view: { label: "Ver detalle", Icon: VisibilityOutlinedIcon, tone: "muted" },
 }
 
-export const OpActionBtn = ({ type, onClick, disabled, full, square, size = 40 }) => {
+// `size` en null (default) usa --h-control: 40px con mouse, 44px en pantalla táctil. Un número
+// explícito (la tabla pasa 36) sigue mandando, porque ahí la fila tiene su propio alto.
+export const OpActionBtn = ({ type, onClick, disabled, full, square, size = null }) => {
   const a = ACTIONS[type]
   const T = TONES[a.tone]
-  const label = !square ? a.label : null
+  const label = square ? null : (full && a.short ? a.short : a.label)
+  const alto = size == null ? "var(--h-control)" : `max(${size}px, var(--h-control))`
   // En botones `full` (barra de la tarjeta) el padding y el gap son ADAPTATIVOS: se
   // encogen con el ancho de la card (unidad cqi, requiere container en el contenedor)
   // entre un mínimo y un máximo, para que nunca desborden. minWidth:0 + ellipsis es la
@@ -56,7 +59,7 @@ export const OpActionBtn = ({ type, onClick, disabled, full, square, size = 40 }
       style={{
         display: "inline-flex", alignItems: "center", justifyContent: "center",
         gap: label ? (full ? "clamp(4px, 2.2cqi, 7px)" : 7) : 0,
-        height: size, width: square ? size : undefined, flex: full ? 1 : "none",
+        height: alto, width: square ? alto : undefined, flex: full ? 1 : "none",
         minWidth: full ? 0 : undefined,
         padding: label ? (full ? "0 clamp(6px, 3.6cqi, 14px)" : "0 14px") : 0,
         border: `1px solid ${T.bd}`, background: T.bg, color: T.fg, borderRadius: "var(--r-md)",

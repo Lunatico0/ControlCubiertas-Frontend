@@ -30,7 +30,7 @@ describe("las fuentes no dependen de la red", () => {
     const main = leer("src/main.jsx")
     expect(main).toMatch(/@fontsource\/ibm-plex-sans/)
     expect(main).toMatch(/@fontsource\/ibm-plex-mono/)
-    expect(main).toMatch(/@fontsource\/space-grotesk/)
+    expect(main).not.toMatch(/space-grotesk/)
   })
 
   it("la ventana de impresión no pide nada a fonts.googleapis.com", () => {
@@ -45,10 +45,10 @@ describe("las fuentes no dependen de la red", () => {
 })
 
 describe("FUENTES_CSS (declaraciones para la ventana de impresión)", () => {
-  it("declara las tres familias que usa el comprobante", () => {
+  it("declara las dos familias que usa el comprobante", () => {
     expect(FUENTES_CSS).toMatch(/IBM Plex Sans/)
     expect(FUENTES_CSS).toMatch(/IBM Plex Mono/)
-    expect(FUENTES_CSS).toMatch(/Space Grotesk/)
+    expect(FUENTES_CSS).not.toMatch(/Space Grotesk/)
   })
 
   it("no referencia ningún host externo", () => {
