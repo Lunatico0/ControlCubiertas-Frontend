@@ -19,6 +19,7 @@ import Field from "@components/common/Field"
 import Drawer from "@components/common/Drawer"
 import FloatingField from "@components/common/FloatingField"
 import { formatTireCode } from "@utils/tireCode"
+import { textoDeAutor } from "@utils/historialAutor"
 import { idsCorregidos, fueCorregida, entradasVigentes, esTipoCorreccion, fueDeshecha } from "@utils/historialCorregidas"
 
 // Botón chico de una entrada del timeline (Reimprimir / Corregir / Deshacer), con hover coloreable.
@@ -678,6 +679,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                               <span className="flex-none text-[12px]" style={{ color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>{fmtDate(h.date)}</span>
                             </div>
                             <div className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-4)" }}>{detalleDeEntrada(h, corregida)}</div>
+                            <div className="mt-[2px] text-[12px]" style={{ color: "var(--tx-6)" }}>{textoDeAutor(h)}</div>
                             {histBits(h).length > 0 && (
                               <div className="mt-[9px] flex flex-wrap gap-[6px]">
                                 {histBits(h).map((bit, bi) => (
