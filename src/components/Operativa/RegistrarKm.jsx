@@ -44,7 +44,7 @@ const RegistrarKm = ({ vehicle, onSaved }) => {
   }
 
   return (
-    <section className="mt-5" aria-label="Registrar km">
+    <section className="mt-5" aria-label="Registrar km" data-no-autofocus>
       <MonoLabel className="mb-3 text-[12px] tracking-[.06em]" style={{ color: "var(--tx-6)" }}>REGISTRAR KM</MonoLabel>
       <div className="flex flex-col gap-3">
         <FloatingField

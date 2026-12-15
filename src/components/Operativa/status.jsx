@@ -139,5 +139,5 @@ export const Pips = ({ level = 0 }) => {
 // pasar por Date, para que un día guardado a medianoche UTC no se muestre corrido en GMT-3.
 export const fmtDiaSuelto = (d) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d ?? ""))
-  return m ? `${Number(m[3])}/${Number(m[2])}/${m[1]}` : "—"
+  return m ? `${Number(m[3])}/${Number(m[2])}/${m[1]}` : ""
 }

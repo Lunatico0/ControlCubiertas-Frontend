@@ -25,9 +25,9 @@ const COLOR_POR_TIPO = {
 }
 
 const valor = (x) => {
-  if (x === null || x === undefined || x === "") return "—"
+  if (x === null || x === undefined || x === "") return "Sin dato"
   if (typeof x === "boolean") return x ? "Fuera de servicio" : "En servicio"
-  if (Array.isArray(x)) return x.length ? x.map(valor).join(", ") : "—"
+  if (Array.isArray(x)) return x.length ? x.map(valor).join(", ") : "Sin dato"
   if (typeof x === "object") return x.code || x.name || JSON.stringify(x)
   return String(x)
 }

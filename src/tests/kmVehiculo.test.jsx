@@ -39,6 +39,11 @@ describe('Q4 · registrar km', () => {
     fetchVehicleHistory.mockResolvedValue([])
   })
 
+  it('al abrir el vehículo el foco NO salta al campo de km (en la tablet abría el teclado)', () => {
+    renderDrawer()
+    expect(document.activeElement).not.toBe(screen.getByLabelText('Kilómetros'))
+  })
+
   it('precarga el km actual', () => {
     renderDrawer()
     expect(campoKm()).toHaveValue(1000)

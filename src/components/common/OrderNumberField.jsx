@@ -28,8 +28,11 @@ const OrderNumberField = forwardRef(({ onBlur, error = false, ...rest }, ref) =>
   return (
     <div>
       <FloatingField ref={ref} error={error} onBlur={alSalir} {...(aviso && typeof error !== "string" ? { "aria-describedby": hintId } : {})} {...rest} />
-      {aviso && (
-        <div id={hintId} aria-live="polite" className="mt-1 px-1 text-[13px]" style={{ color: "var(--tx-3)", fontFamily: "var(--font-mono)" }}>
+      {/* Siempre montado y con su alto reservado: si apareciera recién al salir del campo,
+          empujaría los botones de abajo durante el toque y en la tablet el primer toque a
+          "Confirmar" se perdía. Con un error en texto, el mensaje lo pinta FloatingField. */}
+      {typeof error !== "string" && (
+        <div id={hintId} aria-live="polite" className="mt-1 px-1 text-[13px]" style={{ minHeight: "1.5em", color: "var(--tx-3)", fontFamily: "var(--font-mono)" }}>
           {aviso}
         </div>
       )}

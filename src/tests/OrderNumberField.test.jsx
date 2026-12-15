@@ -22,6 +22,15 @@ const ConRegister = () => {
 }
 
 describe('A9 · OrderNumberField', () => {
+  // En la tablet: el aviso aparecía al salir del campo y empujaba el botón Confirmar durante el
+  // toque, así que el primer toque no hacía nada. El lugar del aviso queda reservado desde antes.
+  it('el lugar del aviso está reservado ANTES de salir del campo (no mueve los botones)', () => {
+    const { container } = render(<OrderNumberField label="N° de orden" defaultValue="" />)
+    const zona = container.querySelector('[aria-live="polite"]')
+    expect(zona).not.toBeNull()
+    expect(zona.style.minHeight).not.toBe('')
+  })
+
   it('al salir del campo muestra cómo se registra', async () => {
     const user = userEvent.setup({ delay: null })
     render(<OrderNumberField label="N° de orden" defaultValue="" />)
