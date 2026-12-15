@@ -9,11 +9,14 @@ const printHtml = vi.fn(async () => ({ dispatched: true }))
 vi.mock("@hooks/usePrintEngine", () => ({ default: () => ({ printHtml, isPrinting: false }) }))
 vi.mock("@api/company", () => ({ getCompanyCached: async () => ({ autoPrint: true }) }))
 
-const wrapperCon = (user) => ({ children }) => (
-  <AuthContext.Provider value={{ user }}>
-    <SettingsProvider>{children}</SettingsProvider>
-  </AuthContext.Provider>
-)
+const wrapperCon = (user) => {
+  const Wrapper = ({ children }) => (
+    <AuthContext.Provider value={{ user }}>
+      <SettingsProvider>{children}</SettingsProvider>
+    </AuthContext.Provider>
+  )
+  return Wrapper
+}
 
 beforeEach(() => printHtml.mockClear())
 
