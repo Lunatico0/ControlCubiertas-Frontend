@@ -129,7 +129,7 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
               <div className="flex flex-col gap-2">
                 {positions.map((p, i) => (
                   <div key={i} className="flex items-center gap-[13px] rounded-[var(--r-md)] px-3.5 py-3" style={{ border: "1px solid var(--bd-soft)", background: "var(--card)" }}>
-                    <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[var(--r-md)] text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: p.empty ? "var(--input)" : p.bg, border: p.empty ? "1.5px dashed var(--bd-strong)" : "1.5px solid transparent", color: p.empty ? "var(--tx-6)" : p.dot }}>{p.label}</span>
+                    <span className="flex h-[38px] min-w-[38px] flex-none items-center justify-center whitespace-nowrap rounded-[var(--r-md)] px-1.5 text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: p.empty ? "var(--input)" : p.bg, border: p.empty ? "1.5px dashed var(--bd-strong)" : "1.5px solid transparent", color: p.empty ? "var(--tx-6)" : p.dot }}>{p.label}</span>
                     <div className="min-w-0 flex-1">
                       {p.empty ? (
                         <>
