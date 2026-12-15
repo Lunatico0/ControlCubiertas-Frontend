@@ -194,7 +194,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
             </button>
             <div style={{ lineHeight: 1.2 }}>
               <div className="text-[17px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Configurar ejes · {sel?.mobile}</div>
-              <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{sel?.licensePlate} · {sel?.brand}</div>
+              <div className="text-[12px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{sel?.licensePlate} · {sel?.brand}</div>
             </div>
             <div className="ml-auto flex items-center gap-2.5">
               <button onClick={backToList} className="h-[var(--h-control)] rounded-[var(--r-md)] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>

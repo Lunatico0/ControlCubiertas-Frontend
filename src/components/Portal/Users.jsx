@@ -127,7 +127,7 @@ const Users = () => {
       ) : (
         <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
           {!isMobile && (
-            <div className="grid gap-3 px-5 py-3 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+            <div className="grid gap-3 px-5 py-3 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
               <div>Usuario</div><div>Rol</div><div>Estado</div><div className="text-right">Acciones</div>
             </div>
           )}

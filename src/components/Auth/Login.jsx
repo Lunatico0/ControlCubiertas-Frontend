@@ -113,7 +113,7 @@ const Login = () => {
             ))}
           </div>
         </div>
-        {isElectron() && <div style={{ position: "relative", zIndex: 1, fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--tx-7)" }}>{ver ? `v${ver} · ` : ""}TireOps</div>}
+        {isElectron() && <div style={{ position: "relative", zIndex: 1, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--tx-7)" }}>{ver ? `v${ver} · ` : ""}TireOps</div>}
       </div>
 
       {/* Panel de formulario */}

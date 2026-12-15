@@ -96,7 +96,7 @@ const AdminLayout = () => {
       <div className="flex items-center gap-[13px] rounded-[var(--r-md)] px-[13px] py-[11px] text-[14px]" style={{ color: "var(--tx-6)", cursor: "default" }}>
         <span className="inline-flex flex-none items-center justify-center" style={{ width: 20, height: 20 }}><CreditCardOutlinedIcon sx={{ fontSize: 18 }} /></span>
         <span>Cuenta</span>
-        <Pill size="tag" className="ml-auto px-2 py-[2px] text-[10px] font-semibold tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-2)", background: "var(--bd-strong)" }}>PRÓXIMAMENTE</Pill>
+        <Pill size="tag" className="ml-auto px-2 py-[2px] text-[12px] font-semibold tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-2)", background: "var(--bd-strong)" }}>PRÓXIMAMENTE</Pill>
       </div>
     </>
   )

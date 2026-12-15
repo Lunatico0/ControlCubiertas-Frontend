@@ -45,7 +45,7 @@ const fmtKm = (n) => `${Number(n || 0).toLocaleString("es-AR")} km`
 const fmtKmShort = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${Math.round(n || 0)}`)
 
 // Estilos de chart compartidos (temeados a los tokens).
-const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 11, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
+const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 12, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
 const TOOLTIP = {
   contentStyle: { background: "var(--card)", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-md)", fontSize: 12.5, fontFamily: "var(--font-sans)", boxShadow: "var(--elev-1)" },
   itemStyle: { color: "var(--tx-2)" }, labelStyle: { color: "var(--tx-4)", marginBottom: 2, fontWeight: 600 },
@@ -67,7 +67,7 @@ const CatChart = ({ type, data, unit, xShort }) => {
             {data.map((d, i) => <Cell key={i} fill={d.color} />)}
           </Pie>
           <Tooltip {...TOOLTIP} formatter={(v, n) => [fmt(v), n]} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11.5, fontFamily: "var(--font-sans)" }} formatter={(v) => <span style={{ color: "var(--tx-4)" }}>{v}</span>} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: "var(--font-sans)" }} formatter={(v) => <span style={{ color: "var(--tx-4)" }}>{v}</span>} />
         </PieChart>
       </ResponsiveContainer>
     )
@@ -84,7 +84,7 @@ const CatChart = ({ type, data, unit, xShort }) => {
   }
   const xAxis = (
     <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: "var(--bd)" }} interval={0}
-      tick={{ fill: "var(--tx-4)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+      tick={{ fill: "var(--tx-4)", fontSize: 12, fontFamily: "var(--font-mono)" }}
       tickFormatter={fmtTick} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
   )
   const yAxis = <YAxis {...AXIS} tickFormatter={unit === "km" ? fmtKmShort : undefined} width={44} />
@@ -130,7 +130,7 @@ const PosScatter = ({ data }) => {
       <ScatterChart margin={{ top: 10, right: 18, left: -4, bottom: 30 }}>
         <CartesianGrid stroke="var(--bd-faint)" />
         <XAxis type="category" dataKey="pos" name="Posición" interval={0} tickLine={false} axisLine={{ stroke: "var(--bd)" }}
-          tick={{ fill: "var(--tx-4)", fontSize: 11, fontFamily: "var(--font-mono)" }} angle={-25} textAnchor="end" height={54} />
+          tick={{ fill: "var(--tx-4)", fontSize: 12, fontFamily: "var(--font-mono)" }} angle={-25} textAnchor="end" height={54} />
         <YAxis type="number" dataKey="km" name="Km" {...AXIS} tickFormatter={fmtKmShort} width={48} />
         <Tooltip {...TOOLTIP} cursor={{ strokeDasharray: "3 3", stroke: "var(--bd-strong)" }}
           formatter={(v, n) => (n === "Km" ? [fmtKm(v), "Km"] : [v, "Posición"])} />
@@ -154,13 +154,13 @@ const TruckHeatmap = ({ wear }) => {
       <div title={`${p.code} · ${fmtKm(p.km)}${p.current ? ` · #${p.current.code} ${p.current.status}` : " · libre"}`}
         style={{ width: 62, height: 50, borderRadius: "var(--r-md)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: tint(c, 16), border: `1px solid ${tint(c, 38)}` }}>
         <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15, lineHeight: 1, color: c }}>{pct}%</span>
-        <span style={{ fontSize: 8.5, fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.current ? `R${p.current.level ?? 0}·` : ""}{p.code.split("-")[1]}</span>
+        <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.current ? `R${p.current.level ?? 0}·` : ""}{p.code.split("-")[1]}</span>
       </div>
     )
   }
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginBottom: 10, fontSize: 10, letterSpacing: ".14em", color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginBottom: 10, fontSize: 12, letterSpacing: ".14em", color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>
         FRENTE <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
       </div>
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
@@ -419,7 +419,7 @@ const Reportes = () => {
             </div>
             <div className="scroll-x px-4 pb-1.5 pt-3.5 md:px-6">
               <div style={{ minWidth: 620 }}>
-              <div className="grid gap-3.5 border-b pb-2.5 text-[10.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+              <div className="grid gap-3.5 border-b pb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
                 <div>#</div><div>Marca</div><div className="text-right">Cubiertas</div><div>Vida útil promedio</div><div className="text-right">Recap. prom.</div><div className="text-right">Descarte</div>
               </div>
               {brandsDot.map((b, i) => (

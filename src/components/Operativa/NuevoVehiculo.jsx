@@ -103,7 +103,7 @@ const NuevoVehiculo = ({ onClose, onCreated }) => {
         </button>
         <div style={{ lineHeight: 1.2 }}>
           <div className="text-[17px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Nuevo vehículo</div>
-          <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>Vehículos · Alta</div>
+          <div className="text-[12px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>Vehículos · Alta</div>
         </div>
         <div className="ml-auto flex w-full items-center gap-2.5 md:w-auto">
           <button onClick={onClose} className="h-[var(--h-control)] flex-1 rounded-[var(--r-md)] px-[15px] text-[13.5px] font-semibold md:flex-none" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>
@@ -118,7 +118,7 @@ const NuevoVehiculo = ({ onClose, onCreated }) => {
         <div className="w-full flex-none md:w-[440px] md:overflow-y-auto" style={{ background: "var(--elev)", borderRight: "1px solid var(--bd)" }}>
           {/* DATOS */}
           <div className="px-4 py-[22px] md:px-6" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-            <MonoLabel className="mb-4 text-[10px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>DATOS DEL VEHÍCULO</MonoLabel>
+            <MonoLabel className="mb-4 text-[12px] tracking-[.12em]" style={{ color: "var(--tx-6)" }}>DATOS DEL VEHÍCULO</MonoLabel>
             <div className="grid grid-cols-1 gap-[13px] sm:grid-cols-2">
               <FloatingField label="Móvil / Identificador" required error={fieldError("movil")} value={form.movil} onChange={set("movil")} />
               <FloatingField label="Patente" required error={fieldError("patente")} value={formatPlate(form.patente, data.plateSep)} onChange={set("patente")} style={{ fontFamily: "var(--font-mono)", textTransform: "uppercase" }} />

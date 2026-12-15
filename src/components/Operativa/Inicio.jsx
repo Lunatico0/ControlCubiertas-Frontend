@@ -256,7 +256,7 @@ const Inicio = () => {
       </div>
 
       {/* Para hoy: cubiertas/vehículos que requieren acción */}
-      <div className="mb-3 mt-[30px] text-[11px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>PARA HOY</div>
+      <div className="mb-3 mt-[30px] text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>PARA HOY</div>
       {loading ? (
         <SkeletonList count={3} label="Cargando lo pendiente para hoy…" />
       ) : hoyItems.length === 0 ? (
@@ -295,7 +295,7 @@ const Inicio = () => {
       )}
 
       {/* Accesos rápidos por estado */}
-      <div className="mb-3 mt-[30px] text-[11px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
+      <div className="mb-3 mt-[30px] text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
       <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {ACCESS.map((a) => (
           <button
