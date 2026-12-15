@@ -56,7 +56,7 @@ function App() {
       <Router>
         {/* Columna: titlebar custom (solo Electron) + contenido. En web TitleBar=null → el
             contenido ocupa todo. Los shells van a h-full para calzar bajo la barra de 38px. */}
-        <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+        <div style={{ display: "flex", flexDirection: "column", height: "100dvh" }}>
           <TitleBar />
           <div style={{ flex: 1, minHeight: 0 }}>
             {/* Un solo Suspense envuelve todas las rutas: las ramas diferidas comparten el mismo
