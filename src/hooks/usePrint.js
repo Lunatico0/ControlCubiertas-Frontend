@@ -1,4 +1,6 @@
+import { useContext } from "react"
 import usePrintEngine from "./usePrintEngine"
+import AuthContext from "@context/AuthContext"
 import useSettings from "./useSettings"
 import { generateReceiptHTML } from "@utils/receipt-html"
 import { nombreComprobante } from "@utils/print-data"
@@ -22,6 +24,10 @@ export const usePrint = () => {
   // El layout sale del contexto de ajustes, que es la única fuente. Leer localStorage acá
   // era lo que producía un comprobante distinto al que mostraba la pantalla de Ajustes.
   const { receiptLayout: layoutMode } = useSettings()
+  // Quién registra el movimiento: el usuario de la sesión. useContext y no useAuth: fuera del
+  // provider (tests, previews) no hay autor y el comprobante simplemente no muestra la línea.
+  const user = useContext(AuthContext)?.user
+  const autor = user?.name || user?.email || ""
 
   const print = async (data) => {
     const company = await getCompanyCached()
@@ -30,7 +36,7 @@ export const usePrint = () => {
     // el campo) = prendida: el default histórico es imprimir.
     if (company?.autoPrint === false) return { status: "disabled" }
 
-    const html = generateReceiptHTML(data, layoutMode, company?.receiptDesign, company)
+    const html = generateReceiptHTML({ autor, ...data }, layoutMode, company?.receiptDesign, company)
     await printHtml(html, nombreComprobante(data))
     return { status: "dispatched" }
   }
