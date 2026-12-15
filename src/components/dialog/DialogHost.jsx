@@ -222,7 +222,7 @@ const DialogHost = () => {
               <span style={{ width: 30, height: 30, borderRadius: "var(--r-sm)", background: tv.bg, color: tv.color, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}><DlgIcon kind={tv.icon} size={17} /></span>
               <div style={{ lineHeight: 1.3, flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tx)" }}>{toast.title}</div>
-                {toast.sub && <div style={{ fontSize: 11.5, color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{toast.sub}</div>}
+                {toast.sub && <div style={{ fontSize: 12, color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{toast.sub}</div>}
               </div>
               {/* t136: sin esto, un toast persistente sería una trampa. Va en TODOS, así el
                   gesto de descartar es el mismo sin importar el tipo de aviso. */}

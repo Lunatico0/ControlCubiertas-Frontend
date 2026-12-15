@@ -17,7 +17,7 @@ export const OVERLAY = {
   radius: 14,
   padding: 22, // padding horizontal del header, del cuerpo y del pie
   fontFamily: "var(--font-sans)",
-  titleFont: "'Space Grotesk'",
+  titleFont: "var(--font-display)",
   titleSize: 17,
   maxWidth: 440, // ancho por defecto de la card
   zIndex: 50,

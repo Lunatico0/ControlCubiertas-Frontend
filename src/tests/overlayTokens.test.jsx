@@ -33,6 +33,6 @@ describe('tokens compartidos del overlay', () => {
 
   it('el título del header es uno solo', () => {
     expect(OVERLAY.titleSize).toBe(17)
-    expect(OVERLAY.titleFont).toContain('Space Grotesk')
+    expect(OVERLAY.titleFont).toContain('--font-display')
   })
 })

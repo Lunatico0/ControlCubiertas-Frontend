@@ -26,7 +26,7 @@ const SECTION_DEFS = [
 ]
 const DEFAULT_DESIGN = {
   logo: null, logoPos: "left", logoSize: "M", showHeader: true,
-  accent: "#1F7A43", font: "'Space Grotesk', sans-serif", textSize: "M", align: "left", duplicado: true,
+  accent: "#1F7A43", font: "'IBM Plex Sans', sans-serif", textSize: "M", align: "left", duplicado: true,
   sections: SECTION_DEFS.map((s) => ({ ...s, on: true })),
 }
 // Datos de ejemplo (solo para el preview). En la impresión real se reemplazan por los del movimiento.
@@ -36,7 +36,7 @@ const SAMPLE = {
   kilometraje: { heading: "Kilometraje", rows: [{ k: "Km al montar", v: "45.200 km" }] },
   orden: { heading: "N° de orden", rows: [{ k: "Orden", v: "2026-000101" }] },
 }
-const FONTS = [["Grotesk", "'Space Grotesk', sans-serif"], ["Plex Sans", "'IBM Plex Sans', sans-serif"], ["Plex Mono", "'IBM Plex Mono', monospace"], ["Serif", "Georgia, serif"]]
+const FONTS = [["Plex Sans", "'IBM Plex Sans', sans-serif"], ["Plex Mono", "'IBM Plex Mono', monospace"], ["Serif", "Georgia, serif"]]
 const ACCENTS = ["#1F7A43", "#2358C5", "#334155", "#C2410C", "#6D28D9"]
 
 // Control segmentado
@@ -49,7 +49,7 @@ const Segmented = ({ options, value, onChange }) => (
   </div>
 )
 const sectionLabelStyle = { fontFamily: "var(--font-mono)", color: "var(--tx-6)" }
-const fieldLabelCls = "mb-[5px] block text-[11.5px] font-semibold"
+const fieldLabelCls = "mb-[5px] block text-[12px] font-semibold"
 
 const EditorComprobante = () => {
   const fileRef = useRef(null)
@@ -144,7 +144,7 @@ const EditorComprobante = () => {
       <div className="sticky top-0 z-10 flex flex-none flex-col gap-2 px-4 py-3 md:static md:h-[62px] md:flex-row md:items-center md:gap-3.5 md:px-6 md:py-0" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
         <div style={{ lineHeight: 1.2 }}>
           <div className="text-[16px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Editor de comprobante</div>
-          <div className="text-[11.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>Diseño del comprobante impreso · A4</div>
+          <div className="text-[12px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>Diseño del comprobante impreso · A4</div>
         </div>
         <div className="flex items-center gap-2.5 md:ml-auto">
           <button onClick={reset} className="h-[var(--h-control)] flex-1 rounded-[var(--r-md)] px-[15px] text-[13px] font-semibold md:flex-none" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Restablecer</button>
@@ -186,7 +186,7 @@ const EditorComprobante = () => {
           {/* ENCABEZADO */}
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
             <div className="mb-[15px] flex items-center">
-              <div className="text-[10px] tracking-[.12em]" style={sectionLabelStyle}>ENCABEZADO</div>
+              <div className="text-[12px] tracking-[.12em]" style={sectionLabelStyle}>ENCABEZADO</div>
               <div className="ml-auto"><Toggle on={d.showHeader} onChange={(v) => setDesign({ showHeader: v })} label="Mostrar encabezado" w={42} knob={18} /></div>
             </div>
             <div className="flex flex-col gap-[11px]">
@@ -201,7 +201,7 @@ const EditorComprobante = () => {
 
           {/* LOGO */}
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-            <div className="mb-[15px] text-[10px] tracking-[.12em]" style={sectionLabelStyle}>LOGO</div>
+            <div className="mb-[15px] text-[12px] tracking-[.12em]" style={sectionLabelStyle}>LOGO</div>
             <div className="mb-3.5 flex gap-2.5">
               <button onClick={pickLogo} className="inline-flex h-[var(--h-control)] flex-1 items-center justify-center gap-2 rounded-[var(--r-md)] text-[13px] font-semibold" style={{ border: "1px dashed var(--bd-hover)", background: "var(--input)", color: "var(--ink-lime)" }}>
                 <FileUploadRoundedIcon sx={{ fontSize: 16 }} /> {d.logo ? "Cambiar logo" : "Subir logo"}
@@ -216,8 +216,8 @@ const EditorComprobante = () => {
 
           {/* SECCIONES */}
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-            <div className="mb-1.5 text-[10px] tracking-[.12em]" style={sectionLabelStyle}>SECCIONES</div>
-            <div className="mb-3 text-[11.5px]" style={{ color: "var(--tx-6)" }}>Mostrá, ocultá y reordená cada bloque.</div>
+            <div className="mb-1.5 text-[12px] tracking-[.12em]" style={sectionLabelStyle}>SECCIONES</div>
+            <div className="mb-3 text-[12px]" style={{ color: "var(--tx-6)" }}>Mostrá, ocultá y reordená cada bloque.</div>
             <div className="flex flex-col gap-2">
               {d.sections.map((s, i) => (
                 <div key={s.key} className="flex items-center gap-2.5 rounded-[var(--r-md)] px-3 py-2.5" style={{ border: "1px solid var(--bd)", background: "var(--input)" }}>
@@ -234,7 +234,7 @@ const EditorComprobante = () => {
 
           {/* TEXTO */}
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-            <div className="mb-[15px] text-[10px] tracking-[.12em]" style={sectionLabelStyle}>TEXTO</div>
+            <div className="mb-[15px] text-[12px] tracking-[.12em]" style={sectionLabelStyle}>TEXTO</div>
             <span className={fieldLabelCls} style={{ color: "var(--tx-4)" }}>Tipografía</span>
             <div className="mb-3.5 grid grid-cols-2 gap-1.5">
               {FONTS.map(([label, ff]) => {
@@ -250,7 +250,7 @@ const EditorComprobante = () => {
 
           {/* COLOR */}
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-            <div className="mb-3.5 text-[10px] tracking-[.12em]" style={sectionLabelStyle}>COLOR DE ACENTO</div>
+            <div className="mb-3.5 text-[12px] tracking-[.12em]" style={sectionLabelStyle}>COLOR DE ACENTO</div>
             <div className="flex gap-[11px]">
               {ACCENTS.map((c) => {
                 const on = d.accent === c
@@ -261,17 +261,17 @@ const EditorComprobante = () => {
 
           {/* PIE */}
           <div className="px-[22px] py-5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
-            <div className="mb-3 text-[10px] tracking-[.12em]" style={sectionLabelStyle}>PIE DE COMPROBANTE</div>
+            <div className="mb-3 text-[12px] tracking-[.12em]" style={sectionLabelStyle}>PIE DE COMPROBANTE</div>
             <FloatingField as="textarea" label="Pie de comprobante" value={footer} onChange={(e) => setFooter(e.target.value)} rows={3} />
           </div>
 
           {/* IMPRESIÓN */}
           <div className="px-[22px] pb-7 pt-5">
-            <div className="mb-3 text-[10px] tracking-[.12em]" style={sectionLabelStyle}>IMPRESIÓN</div>
+            <div className="mb-3 text-[12px] tracking-[.12em]" style={sectionLabelStyle}>IMPRESIÓN</div>
             <div className="flex items-center gap-3 rounded-[var(--r-md)] px-3.5 py-3.5" style={{ border: "1px solid var(--bd)", background: "var(--input)" }}>
               <div className="flex-1">
                 <div className="text-[13.5px] font-semibold" style={{ color: "var(--tx)" }}>Imprimir duplicado</div>
-                <div className="mt-0.5 text-[11.5px]" style={{ color: "var(--tx-5)" }}>Original + duplicado en la misma A4, con línea de corte.</div>
+                <div className="mt-0.5 text-[12px]" style={{ color: "var(--tx-5)" }}>Original + duplicado en la misma A4, con línea de corte.</div>
               </div>
               <Toggle on={d.duplicado} onChange={(v) => setDesign({ duplicado: v })} label="Imprimir duplicado" w={46} knob={20} />
             </div>
@@ -281,7 +281,7 @@ const EditorComprobante = () => {
         {/* PREVIEW */}
         <div className={`flex-1 px-4 py-6 ${isCompact ? "" : "md:overflow-y-auto"} md:px-6 md:py-[34px] ${isCompact && pestania !== "preview" ? "hidden" : ""}`} style={{ background: "var(--hover)" }}>
           <div className="mx-auto" style={{ maxWidth: 520 }}>
-            <div className="mb-3.5 flex items-center gap-2 text-[11px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
+            <div className="mb-3.5 flex items-center gap-2 text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
               <span className="h-[7px] w-[7px] rounded-full" style={{ background: "var(--ink-lime)" }} />VISTA PREVIA · HOJA A4 · {d.duplicado ? "Original + Duplicado" : "Solo original"}
             </div>
             <div style={{ background: "#FFFFFF", borderRadius: "var(--r-sm)", boxShadow: "var(--elev-3)", overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: previewHtml }} />
