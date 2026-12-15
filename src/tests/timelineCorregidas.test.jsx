@@ -108,7 +108,9 @@ describe('S6 · asignación corregida por otra entrada', () => {
     expect(tituloDe(bloque).textContent).toBe('Corrección-Asignación')
     expect(tituloDe(bloque).style.color).toContain('--ink-purple')
     expect(within(bloque).queryByText('Corregir')).toBeNull()
-    expect(within(bloque).queryByText('Deshacer')).toBeNull()
+    // S6: es la última entrada efectiva, así que SÍ se puede deshacer (si no, una asignación
+    // corregida no se podría deshacer nunca).
+    expect(within(bloque).getByText('Deshacer')).toBeInTheDocument()
     expect(within(bloque).getByText('Reimprimir')).toBeInTheDocument()
   })
 })

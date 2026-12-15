@@ -1,14 +1,18 @@
-import { useState, useCallback } from "react"
+import { useState, useCallback, useContext } from "react"
+import ApiContext from "@context/apiContext"
 import { showToast } from "@utils/toast"
 import { usePrint } from "./usePrint"
-import { mensajeDeError } from "@utils/apiError"
+import { mensajeDeAccion, esErrorSinRespuesta } from "@utils/apiError"
 
-export const useTireAction = ({ printBuilder, apiCall, successMessage }) => {
+// `errorContext` es la frase que encabeza el toast de error ("No se pudo asignar"). Sin él, un
+// genérico: nunca "Error desconocido", que no le dice nada al operario.
+export const useTireAction = ({ printBuilder, apiCall, successMessage, errorContext = "No se pudo completar la acción" }) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const triggerGlobalRefresh = useContext(ApiContext)?.utils?.triggerGlobalRefresh
   const { print } = usePrint()
 
   const execute = useCallback(
-    async ({ tire, entry, formData, refresh, close }) => {
+    async ({ tire, entry, formData, refresh, close, onFieldError }) => {
       // Guard de doble submit. Silencioso a propósito: el usuario ya ve el botón
       // deshabilitado, y un log por cada doble clic sólo ensucia la consola.
       if (isSubmitting) return
@@ -97,13 +101,23 @@ export const useTireAction = ({ printBuilder, apiCall, successMessage }) => {
         return updated
       } catch (error) {
         console.error("❌ Error en la acción:", error)
-        showToast("error", mensajeDeError(error, "Error desconocido"))
+
+        // S5: sin status HTTP no sabemos si el servidor guardó. Se refresca la cubierta y la
+        // lista para que el historial muestre la verdad, y se avisa de la incertidumbre.
+        if (esErrorSinRespuesta(error)) {
+          try { if (typeof refresh === "function" && tire?._id) await refresh(tire._id) } catch { /* el aviso ya cubre el caso */ }
+          try { triggerGlobalRefresh?.() } catch { /* idem */ }
+        }
+
+        // Un 400/409 con `field` se pinta en el campo del formulario abierto, si existe ahí.
+        const enCampo = error?.field && typeof onFieldError === "function" && onFieldError(error.field, error.message)
+        if (!enCampo) showToast("error", mensajeDeAccion(error, errorContext))
         throw error
       } finally {
         setIsSubmitting(false)
       }
     },
-    [apiCall, printBuilder, print, isSubmitting, successMessage],
+    [apiCall, printBuilder, print, isSubmitting, successMessage, errorContext, triggerGlobalRefresh],
   )
 
   return { execute, isSubmitting }

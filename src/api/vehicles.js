@@ -11,6 +11,10 @@ export const updateVehicleAxles = async (id, data) => (await vehiclesAPI.patch(`
 // t145: marcar el vehículo fuera de servicio (o devolverlo). Anotación, no baja: no toca las
 // cubiertas montadas; solo lo saca de la lista de pendientes del día.
 export const setVehicleService = async (id, outOfService) => (await vehiclesAPI.patch(`/${id}/service`, { outOfService })).data
+// Historial del vehículo (más nuevo primero): [{ _id, date, type, changes: [{ field, antes, despues }], reason?, user? }]
+export const fetchVehicleHistory = async (id) => (await vehiclesAPI.get(`/${id}/history`)).data
+// Registrar el km del vehículo. data: { kilometers, reason? }. Subir: cualquiera; bajar: solo admin y con motivo.
+export const updateVehicleKilometers = async (id, data) => (await vehiclesAPI.patch(`/${id}/kilometers`, data)).data
 // Esquema de posiciones del vehículo + qué cubierta ocupa cada una. Para el selector al montar.
 export const fetchVehiclePositions = async (id) => (await vehiclesAPI.get(`/${id}/positions`)).data
 

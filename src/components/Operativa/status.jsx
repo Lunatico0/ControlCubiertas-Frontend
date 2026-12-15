@@ -72,11 +72,26 @@ export const metaOf = (status) => _catalog[status] || FALLBACK
 //
 // La etiqueta de baja es el NOMBRE configurado del estado con rol `discard` (los estados son
 // por tenant), no un literal: si el tenant lo llamó "Al cementerio", eso se muestra.
+//
+// Q2: una cubierta de rol `recap` tampoco está en el depósito: o está en la recapadora (si se
+// registró el proveedor y todavía no volvió) o está marcada "A recapar" esperando el envío.
 export const ubicacionDe = (tire) => {
   if (tire?.vehicle) return { label: tire.vehicle.mobile || "—", color: "var(--ink-blue)" }
-  if (metaOf(tire?.status).role === "discard") return { label: tire.status, color: "var(--ink-red)" }
+  const rol = metaOf(tire?.status).role
+  if (rol === "discard") return { label: tire.status, color: "var(--ink-red)" }
+  if (rol === "recap") {
+    const r = tire.recapado
+    if (r?.proveedor && !r?.terminadaEl) return { label: `En recapadora · ${r.proveedor}`, color: "var(--ink-orange)" }
+    return { label: "A recapar", color: "var(--ink-orange)" }
+  }
   return { label: "En depósito", color: "var(--tx-4)" }
 }
+
+// "En depósito": sin vehículo y que no esté en manos de la recapadora (rol recap). Las dadas de
+// baja siguen contando, como antes. Cubiertas.jsx e Inicio.jsx cuentan con esto.
+export const enDeposito = (tire) => !tire?.vehicle && metaOf(tire?.status).role !== "recap"
+
+export const fmtMoney = (n) => `$ ${Number(n).toLocaleString("es-AR")}`
 export const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`
 export const fmtKm = (n) => `${(n ?? 0).toLocaleString("es-AR")} km`
 export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("es-AR") : "—")
@@ -118,4 +133,11 @@ export const Pips = ({ level = 0 }) => {
       ))}
     </div>
   )
+}
+
+// Fecha de un día suelto (enviadaEl, terminadaEl): se lee el AAAA-MM-DD tal cual viene, sin
+// pasar por Date, para que un día guardado a medianoche UTC no se muestre corrido en GMT-3.
+export const fmtDiaSuelto = (d) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d ?? ""))
+  return m ? `${Number(m[3])}/${Number(m[2])}/${m[1]}` : "—"
 }

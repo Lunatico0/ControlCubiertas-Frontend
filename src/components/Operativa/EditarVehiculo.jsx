@@ -12,7 +12,8 @@ import FloatingField from "@components/common/FloatingField"
 // Drawer de edición de DATOS de un vehículo (móvil, patente, marca). Usa
 // vehicles.updateData → PUT /vehicles/details/:id (valida duplicados de móvil/patente).
 // El TIPO ya NO se edita acá: se define junto con los ejes (ConfigurarEjes → deriva el
-// tipo del layout). El kilometraje surge de los movimientos.
+// tipo del layout). El km NO se edita acá: se actualiza al montar/desmontar cubiertas o con
+// "Registrar km" en el detalle del vehículo.
 const EditarVehiculo = ({ vehicle, onClose, onSaved }) => {
   const { vehicles, data } = useContext(ApiContext)
   const [form, setForm] = useState({
@@ -79,6 +80,9 @@ const EditarVehiculo = ({ vehicle, onClose, onSaved }) => {
           </div>
           <Callout Icon={InfoOutlinedIcon} tone="var(--ink-blue)" className="mb-3">
             El <b style={{ color: "var(--tx-2)" }}>tipo de vehículo</b> se configura junto con los ejes y las posiciones, desde <b style={{ color: "var(--tx-2)" }}>Reconfigurar ejes</b>.
+          </Callout>
+          <Callout Icon={InfoOutlinedIcon} tone="var(--ink-blue)" className="mb-3">
+            El <b style={{ color: "var(--tx-2)" }}>km</b> se actualiza al montar o desmontar cubiertas, o con <b style={{ color: "var(--tx-2)" }}>Registrar km</b> en el detalle del vehículo.
           </Callout>
 
           <div className="mt-5 flex gap-3">

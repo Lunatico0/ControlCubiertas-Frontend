@@ -10,6 +10,8 @@ import PlayCircleOutlineRoundedIcon from "@mui/icons-material/PlayCircleOutlineR
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
 import EditarVehiculo from "./EditarVehiculo"
 import ConfigurarEjes from "./ConfigurarEjes"
+import RegistrarKm from "./RegistrarKm"
+import HistorialVehiculo from "./HistorialVehiculo"
 import { formatPlate } from "@utils/plateFormat"
 import { setVehicleService } from "@api/vehicles"
 import { showToast } from "@utils/toast"
@@ -31,6 +33,7 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
   // vuelve el PATCH; la fuente sigue siendo el vehículo.
   const [fueraDeServicio, setFueraDeServicio] = useState(!!item.v.outOfService)
   const [cambiandoServicio, setCambiandoServicio] = useState(false)
+  const [historialKey, setHistorialKey] = useState(0)
   const { v, positions, hasAxles, countLabel, countColor, tipoColor, tipoBg, kmLabel } = item
 
   // Cierre guardado por !showReconfig: mientras está abierto el editor de ejes, Esc/backdrop no
@@ -197,6 +200,12 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
               ? "No cuenta como pendiente. Las cubiertas montadas siguen montadas."
               : "Un vehículo parado deja de aparecer en los pendientes del día."}
           </div>
+
+          {/* Q4: registrar km. Al guardar se recarga el historial (entrada nueva de tipo Km). */}
+          <RegistrarKm vehicle={v} onSaved={() => setHistorialKey((k) => k + 1)} />
+
+          {/* Q5: historial del vehículo */}
+          <HistorialVehiculo vehicleId={v._id} reloadKey={historialKey} />
         </div>
       </Drawer>
 

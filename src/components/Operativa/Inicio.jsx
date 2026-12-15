@@ -11,7 +11,7 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined"
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded"
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded"
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded"
-import { tint, metaOf, useStatusCatalog } from "./status"
+import { tint, metaOf, useStatusCatalog, enDeposito } from "./status"
 import { formatTireCode } from "@utils/tireCode"
 import { tituloPantalla } from "@utils/tokens"
 import Skeleton, { SkeletonList } from "@components/common/Skeleton"
@@ -58,7 +58,7 @@ const Inicio = () => {
   const displayName = user?.name || user?.email?.split("@")[0] || "Operario"
   const catalogo = useStatusCatalog() // los conteos por rol dependen del catálogo del tenant
   const counts = {
-    stock: tires.filter((t) => !t.vehicle).length,
+    stock: tires.filter(enDeposito).length,
     circ: tires.filter((t) => t.vehicle).length,
     recapar: tires.filter((t) => metaOf(t.status).role === "recap").length,
   }

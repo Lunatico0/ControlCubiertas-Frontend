@@ -6,7 +6,8 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded"
 import { getReceipts } from "@api/admin"
 import { getCompanyCached } from "@api/company"
 import { generateReceiptHTML } from "@utils/receipt-html"
-import { buildReprintData } from "@utils/print-data"
+import { buildReprintData, vehiculoDeComprobante, COMPROBANTES_CSV_HEAD, comprobanteCsvRow } from "@utils/print-data"
+import { formatPlate } from "@utils/plateFormat"
 import { autorDeComprobante, SIN_REGISTRO } from "@utils/historialAutor"
 import { useReprint } from "@hooks/useReprint"
 import { showToast } from "@utils/toast"
@@ -46,10 +47,13 @@ const initialsOf = (c) => {
 }
 
 // Descripción legible del movimiento a partir de los datos del comprobante.
-const detalle = (c) => {
+// En una Desasignación el vehículo es el del que se bajó la cubierta (fromVehicle).
+const detalle = (c, plateSep = "") => {
   const parts = []
-  if (c.movil) parts.push(`Móvil ${c.movil}`)
-  if (c.patente) parts.push(c.patente)
+  const v = vehiculoDeComprobante(c)
+  if (v?.mobile) parts.push(`Móvil ${v.mobile}`)
+  if (v?.licensePlate) parts.push(formatPlate(v.licensePlate, plateSep))
+  if (c.position) parts.push(c.position)
   if (c.km != null) parts.push(`${Number(c.km).toLocaleString("es-AR")} km`)
   if (c.status) parts.push(c.status)
   return parts.join(" · ") || "—"
@@ -60,7 +64,8 @@ const toTire = (c) => (c.cubierta ? { code: c.cubierta.code, serialNumber: c.cub
 const toEntry = (c) => ({
   receiptNumber: c.numero, type: c.tipo, km: c.km, kmAlta: c.kmAlta, kmBaja: c.kmBaja,
   status: c.status, orderNumber: c.orden,
-  vehicle: c.patente || c.movil ? { mobile: c.movil, licensePlate: c.patente } : null,
+  vehicle: c.vehicle || (c.fromVehicle ? null : vehiculoDeComprobante(c)),
+  fromVehicle: c.fromVehicle || null, position: c.position || null,
   flag: c.flag, reason: c.reason, editedFields: c.editedFields,
   usuario: c.usuario, date: c.fecha,
 })
@@ -75,6 +80,13 @@ const Comprobantes = () => {
   const [type, setType] = useState("")
   const [page, setPage] = useState(1)
   const [preview, setPreview] = useState(null) // html del comprobante para el modal "Ver"
+  const [plateSep, setPlateSep] = useState("") // separador de patente del tenant (solo display)
+
+  useEffect(() => {
+    let vivo = true
+    getCompanyCached().then((c) => { if (vivo) setPlateSep(c?.plateSeparator || "") }).catch(() => {})
+    return () => { vivo = false }
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -111,9 +123,8 @@ const Comprobantes = () => {
   const exportCSV = async () => {
     try {
       const { items } = await getReceipts({ q, type, limit: 100000 })
-      const head = ["N°", "Fecha", "Tipo", "Cubierta", "Detalle", "Usuario"]
-      const body = items.map((c) => [c.numero, fmtDate(c.fecha), c.tipo, c.cubierta ? `#${c.cubierta.code}` : "", detalle(c), autorDeComprobante(c)])
-      downloadCSV("comprobantes.csv", head, body)
+      const body = items.map((c) => comprobanteCsvRow(c, { plateSep }))
+      downloadCSV("comprobantes.csv", COMPROBANTES_CSV_HEAD, body)
     } catch {
       showToast("error", "No se pudo exportar")
     }
@@ -205,7 +216,7 @@ const Comprobantes = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-3)" }}>{detalle(c)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-3)" }}>{detalle(c, plateSep)}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
@@ -224,7 +235,7 @@ const Comprobantes = () => {
                 </div>
                 <div>{badgeTipo}</div>
                 <div className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</div>
-                <div className="truncate text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c)}>{detalle(c)}</div>
+                <div className="truncate text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c, plateSep)}>{detalle(c, plateSep)}</div>
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
                   <span className="truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>

@@ -9,7 +9,7 @@ import TuneRoundedIcon from "@mui/icons-material/TuneRounded"
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded"
 import { formatTireCode } from "@utils/tireCode"
 import { clickable } from "@utils/clickable"
-import { metaOf, tint, fmtKm, fmtDate, StateBadge, Pips, useStatusCatalog, ubicacionDe } from "./status"
+import { metaOf, tint, fmtKm, fmtDate, StateBadge, Pips, useStatusCatalog, ubicacionDe, enDeposito } from "./status"
 import { usePagination } from "@hooks/usePagination"
 import Paginador from "@components/common/Paginador"
 import { OpActionBtn } from "./opActions"
@@ -32,7 +32,7 @@ import { SkeletonCards, SkeletonRows } from "@components/common/Skeleton"
 const TABS = [
   { key: "todas", label: "Todas", hint: "Todo el inventario, en cualquier estado." },
   { key: "disponibles", label: "Listas para montar", hint: "Sin vehículo y en un estado que permite montarlas." },
-  { key: "stock", label: "En depósito", hint: "Todas las que no están montadas, incluidas las que están a recapar y las dadas de baja." },
+  { key: "stock", label: "En depósito", hint: "Todas las que no están montadas ni en la recapadora, incluidas las dadas de baja." },
   { key: "circulacion", label: "En circulación", hint: "Montadas hoy en un vehículo." },
   { key: "recapar", label: "A recapar", hint: "Marcadas para mandar a recapar." },
 ]
@@ -126,7 +126,7 @@ const Cubiertas = () => {
   const counts = useMemo(
     () => ({
       todas: tires.length,
-      stock: tires.filter((t) => !t.vehicle).length,
+      stock: tires.filter(enDeposito).length,
       disponibles: tires.filter((t) => !t.vehicle && !["discard", "recap"].includes(metaOf(t.status).role)).length,
       circulacion: tires.filter((t) => t.vehicle).length,
       recapar: tires.filter((t) => metaOf(t.status).role === "recap").length,
@@ -140,6 +140,7 @@ const Cubiertas = () => {
     const kmMax = fKmMax !== "" ? Number(fKmMax) : null
     const base = tires.filter((t) => {
       if (tab === "stock" && t.vehicle) return false
+      if (tab === "stock" && !enDeposito(t)) return false
       if (tab === "disponibles" && (t.vehicle || ["discard", "recap"].includes(metaOf(t.status).role))) return false
       if (tab === "circulacion" && !t.vehicle) return false
       if (tab === "recapar" && metaOf(t.status).role !== "recap") return false

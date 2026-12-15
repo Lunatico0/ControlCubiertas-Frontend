@@ -1,9 +1,15 @@
 import { autorDeComprobante } from "./historialAutor"
+import { formatPlate } from "./plateFormat"
 
 const defaultVehicle = {
   mobile: "Sin asignar",
   licensePlate: "Sin asignar",
 }
+
+// Vehículo del comprobante con la posición en la que estaba la cubierta. Sin vehículo cae al
+// default, que el impreso omite.
+const withPosition = (vehicle, position) =>
+  vehicle && typeof vehicle === "object" ? { ...vehicle, ...(position ? { position } : {}) } : defaultVehicle
 
 const buildBaseTire = (tire) => ({
   code: tire.code,
@@ -38,7 +44,7 @@ export const buildCreateTirePrintData = (tire, receiptNumber) =>
       kilometers: tire.kilometers || 0,
       status: tire.status,
     },
-    vehicle: tire.vehicle || defaultVehicle,
+    vehicle: withPosition(tire.vehicle, tire.position),
     orderNumber: tire.orderNumber,
     actionType: "Alta de cubierta",
   }, receiptNumber);
@@ -46,7 +52,7 @@ export const buildCreateTirePrintData = (tire, receiptNumber) =>
 export const buildAssignPrintData = (tire, updated, formData, receiptNumber) =>
   withReceipt({
     tire: { ...buildBaseTire(tire), kilometers: updated.tire.kilometers, status: tire.status },
-    vehicle: updated.tire.vehicle || defaultVehicle,
+    vehicle: withPosition(updated.tire.vehicle, updated.tire.position || formData.position),
     orderNumber: formData.orderNumber,
     actionType: "Asignación",
     kmAlta: formData.kmAlta,
@@ -60,7 +66,9 @@ export const buildUnassignPrintData = (tire, updated, formData, receiptNumber) =
       kilometers: updated.tire.kilometers,
       status: tire.status,
     },
-    vehicle: updated.tire.vehicle || defaultVehicle,
+    // Después de desmontar, updated.tire.vehicle es null: el comprobante muestra el vehículo
+    // del que se bajó la cubierta y la posición que ocupaba.
+    vehicle: withPosition(tire.vehicle || updated.tire.vehicle, tire.position || updated.tire.position),
     orderNumber: formData.orderNumber,
     actionType: "Desasignación",
     kmBaja: formData.kmBaja,
@@ -76,7 +84,7 @@ export const buildDiscardPrintData = (tire, updated, formData, receiptNumber) =>
       prevStatus: tire.status,
       newStatus: formData.status,
     },
-    vehicle: updated.tire.vehicle || defaultVehicle,
+    vehicle: withPosition(updated.tire.vehicle, updated.tire.position),
     orderNumber: formData.orderNumber,
     actionType: "Descarte",
   }, receiptNumber)
@@ -89,7 +97,7 @@ export const buildSendToRecapPrintData = (tire, updated, formData, receiptNumber
       prevStatus: tire.status,
       newStatus: updated.tire.status,
     },
-    vehicle: updated.tire.vehicle || defaultVehicle,
+    vehicle: withPosition(updated.tire.vehicle, updated.tire.position),
     orderNumber: formData.orderNumber,
     actionType: "Envío a recapado",
   }, receiptNumber)
@@ -102,7 +110,7 @@ export const buildFinishRecapPrintData = (tire, updated, formData, receiptNumber
       prevStatus: tire.status,
       newStatus: updated.tire.status,
     },
-    vehicle: updated.tire.vehicle || defaultVehicle,
+    vehicle: withPosition(updated.tire.vehicle, updated.tire.position),
     orderNumber: formData.orderNumber,
     actionType: "Recapado Completado",
   }, receiptNumber)
@@ -188,7 +196,7 @@ export const buildReprintData = (entry, tire) =>
       prevStatus: entry.prevStatus,
       newStatus: entry.newStatus,
     },
-    vehicle: entry.vehicle || defaultVehicle,
+    vehicle: withPosition(entry.vehicle || entry.fromVehicle, entry.position),
     orderNumber: entry.orderNumber,
     actionType: entry.type || "Reimpresión",
     kmAlta: entry.kmAlta,
@@ -204,3 +212,50 @@ export const buildReprintData = (entry, tire) =>
     autor: autorDeComprobante(entry),
     fecha: entry.date || entry.fecha || null,
   }, entry.receiptNumber)
+
+// ─── Panel de comprobantes ──────────────────────────────────────────────────────────────────
+// Vehículo de un item del listado: el actual, o (Desasignación) el del que se bajó. Cae a los
+// campos legacy movil/patente si el backend es anterior al contrato nuevo.
+export const vehiculoDeComprobante = (c) => {
+  const v = c?.vehicle || c?.fromVehicle
+  if (v) return v
+  return c?.movil || c?.patente ? { mobile: c.movil, licensePlate: c.patente } : null
+}
+
+export const COMPROBANTES_CSV_HEAD = [
+  "N° comprobante", "Fecha", "Tipo", "Cubierta", "Serie", "Marca cubierta", "Móvil", "Patente", "Posición",
+  "Km recorridos", "Odómetro al montar", "Odómetro al desmontar", "Estado", "N° de orden", "Usuario",
+]
+
+const vacio = (v) => (v === null || v === undefined ? "" : v)
+const fechaCorta = (d) => {
+  if (!d) return ""
+  const f = new Date(d)
+  return Number.isNaN(f.getTime()) ? "" : f.toLocaleDateString("es-AR")
+}
+
+// Una fila del CSV. Las celdas sin dato van como "" (nunca "—" ni "?"). El escapado lo hace
+// downloadCSV.
+export const comprobanteCsvRow = (c, { plateSep = "" } = {}) => {
+  const v = vehiculoDeComprobante(c)
+  const alta = c?.kmAlta
+  const baja = c?.kmBaja
+  const recorridos = typeof alta === "number" && typeof baja === "number" ? baja - alta : ""
+  return [
+    vacio(c?.numero),
+    fechaCorta(c?.fecha),
+    vacio(c?.tipo),
+    c?.cubierta ? `#${c.cubierta.code}` : "",
+    vacio(c?.cubierta?.serialNumber),
+    vacio(c?.cubierta?.brand),
+    vacio(v?.mobile),
+    v?.licensePlate ? formatPlate(v.licensePlate, plateSep) : "",
+    vacio(c?.position),
+    recorridos,
+    vacio(alta),
+    vacio(baja),
+    vacio(c?.status),
+    vacio(c?.orden),
+    autorDeComprobante(c),
+  ]
+}
