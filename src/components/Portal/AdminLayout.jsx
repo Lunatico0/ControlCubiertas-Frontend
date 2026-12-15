@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
 import { etiquetaDeRol } from "@utils/roles"
-import Pill from "@components/common/Pill"
 import { useNavigate, useLocation, Outlet } from "react-router-dom"
 import { useAuth } from "@context/AuthContext"
 import { useTheme } from "@context/ThemeContext"
@@ -19,12 +18,13 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined"
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined"
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded"
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined"
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined"
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined"
 
 // Portal del tenant-admin: shell dark propio (design system operativo), separado de la
 // operación. Cada sección entra por <Outlet/>. "Comprobantes" (histórico) es un hito
-// aparte → queda como "próximamente" hasta que exista su vista.
+// aparte → queda como "próximamente" hasta que exista su vista. Cuenta es un ítem más del nav
+// (así también se ve en el rail de tablet y en el drawer del celular).
 const NAV = [
   { to: "/admin", end: true, label: "Resumen", Icon: HomeOutlinedIcon },
   { to: "/admin/reportes", label: "Reportes", Icon: InsightsOutlinedIcon, tour: "a-reportes" },
@@ -32,6 +32,7 @@ const NAV = [
   { to: "/admin/empresa", label: "Empresa", Icon: ApartmentOutlinedIcon, tour: "a-empresa" },
   { to: "/admin/comprobantes", label: "Comprobantes", Icon: ReceiptLongOutlinedIcon, tour: "a-comprobantes" },
   { to: "/admin/comprobante", label: "Editor de comprobante", Icon: EditOutlinedIcon, tour: "a-editor" },
+  { to: "/admin/cuenta", label: "Cuenta", Icon: PersonOutlineOutlinedIcon },
 ]
 
 // Pasos del tour del panel admin. screen = pantalla (ruta); sel = data-tour del elemento.
@@ -90,23 +91,12 @@ const AdminLayout = () => {
   }))
   const perfil = { name: displayName, roleLabel: etiquetaDeRol(user?.role), initials, avatarBg: "var(--ink-lime)", avatarColor: "var(--bg)" }
   const ayuda = { dataTour: "a-help", onStartTour: () => { navigate("/admin"); setTourOpen(true) }, guideHref: "/admin/guia", guideLabel: "Guía del administrador", guideSubtitle: "Manual detallado · pestaña nueva" }
-  const belowNav = (
-    <>
-      <div className="my-3.5 h-px" style={{ background: "var(--bd-faint)" }} />
-      <div className="flex items-center gap-[13px] rounded-[var(--r-md)] px-[13px] py-[11px] text-[14px]" style={{ color: "var(--tx-6)", cursor: "default" }}>
-        <span className="inline-flex flex-none items-center justify-center" style={{ width: 20, height: 20 }}><CreditCardOutlinedIcon sx={{ fontSize: 18 }} /></span>
-        <span>Cuenta</span>
-        <Pill size="tag" className="ml-auto px-2 py-[2px] text-[12px] font-semibold tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-2)", background: "var(--bd-strong)" }}>PRÓXIMAMENTE</Pill>
-      </div>
-    </>
-  )
 
   return (
     <div data-app-theme={isDarkMode ? "dark" : "light"} className="flex h-full overflow-hidden text-left" style={{ background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-sans)" }}>
       {/* Sidebar */}
       <AppSidebar
         nav={itemsNav}
-        belowNav={belowNav}
         upd={upd}
         user={perfil}
         help={ayuda}
@@ -122,7 +112,6 @@ const AdminLayout = () => {
             <AppSidebar
               drawer
               nav={itemsNav.map((i) => ({ ...i, onClick: () => { setMenuAbierto(false); i.onClick() } }))}
-              belowNav={belowNav}
               upd={upd}
               user={perfil}
               help={ayuda}

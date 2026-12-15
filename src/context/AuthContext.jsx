@@ -51,6 +51,9 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem(USER_KEY, JSON.stringify(next))
       return next
     })
+    // Si el usuario no tenía código de recuperación, el backend lo devuelve acá y es la única
+    // vez que se ve: la pantalla tiene que poder mostrarlo.
+    return { recoveryCode: data?.recoveryCode }
   }, [])
 
   const value = useMemo(

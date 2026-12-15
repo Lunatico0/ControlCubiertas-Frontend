@@ -79,14 +79,14 @@ describe('t116 · un solo componente para los badges', () => {
     expect(screen.getByText('Operario').style.fontFamily).toBe('')
   })
 
-  it('los tres badges de la tabla de usuarios y el sidebar pasan por Pill', () => {
+  it('los badges de la tabla de usuarios pasan por Pill y el sidebar ya no lleva chip de relleno', () => {
     const users = leer('src/components/Portal/Users.jsx')
     const admin = leer('src/components/Portal/AdminLayout.jsx')
 
     expect(users).toMatch(/<Pill size="tag"[^>]*>VOS<\/Pill>/)
     expect(users).not.toMatch(/text-\[9\.5px\]/)
-    expect(admin).toMatch(/PRÓXIMAMENTE<\/Pill>/)
-    // El púrpura sobre tint púrpura daba 4.11:1 y falla AA a ese tamaño.
-    expect(admin).not.toMatch(/var\(--ink-purple\) 16%[^)]*\)" \}}>PRÓXIMAMENTE/)
+    // Cuenta dejó de ser un chip PRÓXIMAMENTE: es un ítem de navegación real (/admin/cuenta).
+    expect(admin).not.toMatch(/PRÓXIMAMENTE/)
+    expect(admin).toMatch(/to: "\/admin\/cuenta", label: "Cuenta"/)
   })
 })

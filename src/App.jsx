@@ -6,6 +6,7 @@ import ContextProvider from '@context/ContextProvider.jsx'
 import { ApiProvider } from '@context/apiContext'
 import Login from '@components/Auth/Login.jsx'
 import ChangePassword from '@components/Auth/ChangePassword.jsx'
+import Recuperar from '@components/Auth/Recuperar.jsx'
 import RequireAuth from '@components/Auth/RequireAuth.jsx'
 import OperativaLayout from '@components/Operativa/OperativaLayout.jsx'
 import Inicio from '@components/Operativa/Inicio.jsx'
@@ -32,6 +33,8 @@ const Comprobantes = lazy(() => import('@components/Portal/Comprobantes.jsx'))
 const Reportes = lazy(() => import('@components/Portal/Reportes.jsx'))
 const EditorComprobante = lazy(() => import('@components/Portal/EditorComprobante.jsx'))
 const GuiaAdmin = lazy(() => import('@components/Portal/GuiaAdmin.jsx'))
+// Cuenta la usan los dos shells (operativa y panel); se difiere: es de uso ocasional.
+const Cuenta = lazy(() => import('@components/Auth/Cuenta.jsx'))
 const GuiaDeUso = lazy(() => import('@components/Operativa/GuiaDeUso.jsx'))
 
 // En la app instalable (Electron) el index.html se carga por file:// → BrowserRouter
@@ -61,6 +64,8 @@ function App() {
             <Suspense fallback={<Cargando />}>
               <Routes>
           <Route path="/login" element={<Login />} />
+          {/* Recuperar acceso con el código personal (sin mail): pública, fuera de RequireAuth. */}
+          <Route path="/recuperar" element={<Recuperar />} />
           <Route
             path="/cambiar-password"
             element={
@@ -93,6 +98,7 @@ function App() {
             <Route path="empresa" element={<CompanySettings />} />
             <Route path="comprobantes" element={<Comprobantes />} />
             <Route path="reportes" element={<Reportes />} />
+            <Route path="cuenta" element={<Cuenta />} />
             {/* Editor de comprobante: vista del portal (dentro del shell, con sidebar visible). */}
             <Route path="comprobante" element={<EditorComprobante />} />
           </Route>
@@ -129,6 +135,8 @@ function App() {
             <Route path="cubiertas/:code" element={<Cubiertas />} />
             <Route path="vehiculos" element={<Vehiculos />} />
             <Route path="vehiculos/:id" element={<Vehiculos />} />
+            {/* Cuenta del usuario (cambio de contraseña y código de recuperación), cualquier rol. */}
+            <Route path="cuenta" element={<Cuenta padded />} />
           </Route>
 
           {/* Catch-all: cualquier ruta inexistente cae en el 404 (no en la operativa). */}

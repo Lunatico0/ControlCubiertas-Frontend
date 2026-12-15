@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useNavigate, useLocation, Navigate } from "react-router-dom"
+import { useNavigate, useLocation, Navigate, Link } from "react-router-dom"
 import { useAuth } from "@context/AuthContext"
 import BrandLogo from "@components/BrandLogo"
 import FloatingField from "@components/common/FloatingField"
@@ -23,8 +23,8 @@ import { useTheme } from "@context/ThemeContext"
 // los 46/10/13 de .ff-control: cuatro geometrías de input conviviendo, y el comentario de
 // index.css llamaba a .ff "el patrón del login" cuando el login no lo usaba.
 //
-// Auth real vía useAuth().login. "¿Olvidaste tu contraseña?" deriva a pedirla al admin (no hay
-// reset por email en el backend).
+// Auth real vía useAuth().login. "¿Olvidaste tu contraseña?" lleva a /recuperar: no hay mail, el
+// usuario recupera con su email y el código de recuperación personal (ver Recuperar.jsx).
 // Dos limas, y no son intercambiables:
 //   --brand    FILL de la acción primaria. Fijo, brillante, siempre con --brand-ink encima.
 //   --ink-lime TEXTO en lima. Cambia con el tema: en claro se oscurece para pasar 4.5:1.
@@ -53,7 +53,6 @@ const Login = () => {
   // Se resuelve UNA vez, al montar: la llamada consume el parámetro de la URL, así que el
   // link que el visitante podría marcar como favorito ya no arrastra la demo.
   const [mostrarDemo] = useState(entroPorLaDemo)
-  const [step, setStep] = useState("login") // "login" | "forgot"
   const [email, setEmail] = useState("")
   const [pwd, setPwd] = useState("")
   const [showPwd, setShowPwd] = useState(false)
@@ -119,8 +118,7 @@ const Login = () => {
       {/* Panel de formulario */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflowY: "auto", padding: "40px 24px" }}>
         <div style={{ width: 400, maxWidth: "100%", margin: "auto" }}>
-          {step === "login" ? (
-            <>
+          <>
               <div style={{ marginBottom: 28 }}>
                 <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, fontWeight: 700 }}>Iniciar sesión</h1>
                 <p style={{ margin: "7px 0 0 0", fontSize: 14, color: "var(--tx-4)" }}>Ingresá con tu cuenta de la empresa.</p>
@@ -168,7 +166,7 @@ const Login = () => {
                   />
                   {err.pwd && <div style={{ marginTop: 6, fontSize: 12, color: BAD }}>{err.pwd}</div>}
                   <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 7 }}>
-                    <button type="button" onClick={() => setStep("forgot")} style={{ fontSize: 13, color: LIME_TEXTO, cursor: "pointer", border: "none", background: "transparent", padding: "12px 4px", minHeight: 44, fontFamily: "inherit" }}>¿Olvidaste tu contraseña?</button>
+                    <Link to="/recuperar" style={{ display: "inline-flex", alignItems: "center", fontSize: 13, color: LIME_TEXTO, textDecoration: "none", padding: "0 4px", minHeight: 44, fontFamily: "inherit" }}>¿Olvidaste tu contraseña?</Link>
                   </div>
                 </div>
 
@@ -193,22 +191,7 @@ const Login = () => {
                   </div>
                 )}
               </div>
-            </>
-          ) : (
-            <>
-              <div style={{ marginBottom: 20 }}>
-                <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 700 }}>Recuperar acceso</h1>
-                <p style={{ margin: "7px 0 0 0", fontSize: "13.5px", color: "var(--tx-4)", lineHeight: 1.6 }}>Las contraseñas las gestiona el administrador de tu empresa.</p>
-              </div>
-              <div style={{ display: "flex", gap: 10, padding: "13px 15px", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-md)", background: "var(--input)", marginBottom: 18 }}>
-                <span style={{ color: "var(--ink-blue)", flex: "none", marginTop: 1 }}>
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
-                </span>
-                <span style={{ fontSize: 13, color: "var(--tx-3)", lineHeight: 1.6 }}>Pedile a tu administrador que te genere una nueva desde <b style={{ color: "var(--tx-2)" }}>Usuarios</b>. Te va a dar una contraseña temporal para tu próximo ingreso.</span>
-              </div>
-              <button onClick={() => setStep("login")} style={{ width: "100%", height: 48, border: "1px solid var(--bd-strong)", background: "transparent", color: "var(--tx-2)", borderRadius: "var(--r-md)", fontSize: "13.5px", fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer" }}>Volver a iniciar sesión</button>
-            </>
-          )}
+          </>
         </div>
       </div>
     </div>
