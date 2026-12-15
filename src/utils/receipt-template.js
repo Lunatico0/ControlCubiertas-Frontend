@@ -73,7 +73,7 @@ const safeLogo = (v) => {
 
 // Devuelve el HTML de las "copias" del comprobante (original [+ duplicado]) — el mismo
 // markup que el preview del editor. Envolver en un contenedor blanco para mostrar/imprimir.
-// design: receiptDesign; company: {name,cuit,phone,address}; footer; meta:{numero,fecha,tipo}
+// design: receiptDesign; company: {name,cuit,phone,address}; footer; meta:{numero,fecha,tipo,autor?}
 // sectionData: { [key]: { heading, rows: [{k,v}] } }
 export function renderComprobanteHTML({ design = {}, company = {}, footer = "", meta = {}, sectionData = {} }) {
   // t123: la cabecera rellenaba los campos vacíos con un guión, y sin ningún dato de contacto
@@ -138,7 +138,7 @@ export function renderComprobanteHTML({ design = {}, company = {}, footer = "", 
       <div style="height:2.5px;background:${accent};border-radius:${RADIO.chico};margin-bottom:9px"></div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px">
         <div><div style="font-size:${fs.small};font-family:'IBM Plex Mono';color:${TINTA.suave};letter-spacing:.04em">COMPROBANTE N°</div><div style="font-size:${fs.h2};font-weight:700;color:${TINTA.fuerte};font-family:'IBM Plex Mono';margin-top:1px">${esc(meta.numero) || "0000-00000000"}</div></div>
-        <div style="text-align:right"><div style="font-size:${fs.small};color:${TINTA.suave}">Fecha: <span style="color:${TINTA.fuerte};font-weight:600">${esc(meta.fecha)}</span></div>${meta.tipo ? `<span style="display:inline-block;margin-top:5px;font-size:${fs.small};font-weight:700;color:${tintaSobre(accent)};background:${accent};padding:3px 11px;border-radius:${RADIO.medio};letter-spacing:.02em">${esc(meta.tipo)}</span>` : ""}</div>
+        <div style="text-align:right"><div style="font-size:${fs.small};color:${TINTA.suave}">Fecha: <span style="color:${TINTA.fuerte};font-weight:600">${esc(meta.fecha)}</span></div>${meta.autor ? `<div style="font-size:${fs.small};color:${TINTA.suave};margin-top:2px">Registró: <span style="color:${TINTA.fuerte};font-weight:600">${esc(meta.autor)}</span></div>` : ""}${meta.tipo ? `<span style="display:inline-block;margin-top:5px;font-size:${fs.small};font-weight:700;color:${tintaSobre(accent)};background:${accent};padding:3px 11px;border-radius:${RADIO.medio};letter-spacing:.02em">${esc(meta.tipo)}</span>` : ""}</div>
       </div>
       ${sectionsHTML}
       <div style="margin-top:10px;padding-top:7px;border-top:1px solid ${LINEA.solida};font-size:${fs.small};color:${TINTA.suave};line-height:1.45;text-align:${align}">${esc(footer)}</div>

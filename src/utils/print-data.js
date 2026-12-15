@@ -1,3 +1,5 @@
+import { autorDeComprobante } from "./historialAutor"
+
 const defaultVehicle = {
   mobile: "Sin asignar",
   licensePlate: "Sin asignar",
@@ -198,4 +200,7 @@ export const buildReprintData = (entry, tire) =>
         editedFields: labelEditedFields(entry.editedFields),
       }
       : null,
+    // La reimpresión dice quién registró el movimiento y cuándo, no quién reimprime ni hoy.
+    autor: autorDeComprobante(entry),
+    fecha: entry.date || entry.fecha || null,
   }, entry.receiptNumber)

@@ -7,6 +7,7 @@ import { getReceipts } from "@api/admin"
 import { getCompanyCached } from "@api/company"
 import { generateReceiptHTML } from "@utils/receipt-html"
 import { buildReprintData } from "@utils/print-data"
+import { autorDeComprobante, SIN_REGISTRO } from "@utils/historialAutor"
 import { useReprint } from "@hooks/useReprint"
 import { showToast } from "@utils/toast"
 import { downloadCSV } from "@utils/csv"
@@ -37,7 +38,12 @@ const typeColor = (t = "") => {
 }
 const tint = (c, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
 const fmtDate = (d) => { try { return new Date(d).toLocaleDateString("es-AR") } catch { return "—" } }
-const initialsOf = (u) => (u || "?").slice(0, 2).toUpperCase()
+// Iniciales del autor. Una entrada vieja sin autor no muestra "?": el círculo queda vacío y al
+// lado dice "Sin registro".
+const initialsOf = (c) => {
+  const autor = autorDeComprobante(c)
+  return autor === SIN_REGISTRO ? "" : autor.slice(0, 2).toUpperCase()
+}
 
 // Descripción legible del movimiento a partir de los datos del comprobante.
 const detalle = (c) => {
@@ -56,6 +62,7 @@ const toEntry = (c) => ({
   status: c.status, orderNumber: c.orden,
   vehicle: c.patente || c.movil ? { mobile: c.movil, licensePlate: c.patente } : null,
   flag: c.flag, reason: c.reason, editedFields: c.editedFields,
+  usuario: c.usuario, date: c.fecha,
 })
 
 const Comprobantes = () => {
@@ -105,7 +112,7 @@ const Comprobantes = () => {
     try {
       const { items } = await getReceipts({ q, type, limit: 100000 })
       const head = ["N°", "Fecha", "Tipo", "Cubierta", "Detalle", "Usuario"]
-      const body = items.map((c) => [c.numero, fmtDate(c.fecha), c.tipo, c.cubierta ? `#${c.cubierta.code}` : "", detalle(c), c.usuario || ""])
+      const body = items.map((c) => [c.numero, fmtDate(c.fecha), c.tipo, c.cubierta ? `#${c.cubierta.code}` : "", detalle(c), autorDeComprobante(c)])
       downloadCSV("comprobantes.csv", head, body)
     } catch {
       showToast("error", "No se pudo exportar")
@@ -201,8 +208,8 @@ const Comprobantes = () => {
                     <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-3)" }}>{detalle(c)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c.usuario)}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-2)" }}>{c.usuario || "—"}</span>
+                    <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
                     <div className="flex flex-none items-center gap-1.5">{acciones}</div>
                   </div>
                 </div>
@@ -219,8 +226,8 @@ const Comprobantes = () => {
                 <div className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</div>
                 <div className="truncate text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c)}>{detalle(c)}</div>
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c.usuario)}</span>
-                  <span className="truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{c.usuario || "—"}</span>
+                  <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
+                  <span className="truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
                 </div>
                 <div className="flex items-center justify-end gap-1.5">{acciones}</div>
               </div>

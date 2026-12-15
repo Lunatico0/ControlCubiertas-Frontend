@@ -8,6 +8,13 @@ export const autorDeEntrada = (h) => {
   return nombre || SIN_REGISTRO
 }
 
+// Autor de una fila del panel de comprobantes (o de la entrada que se reimprime): `usuario` es el
+// nombre que arma receipts.service; `user` el snapshot crudo de History.
+export const autorDeComprobante = (c) => {
+  const nombre = [c?.user?.name, c?.usuario].find((v) => typeof v === "string" && v.trim())
+  return nombre ? nombre.trim() : SIN_REGISTRO
+}
+
 // Línea que ve el operario en el timeline.
 export const textoDeAutor = (h) => {
   const autor = autorDeEntrada(h)

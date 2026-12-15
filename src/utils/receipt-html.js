@@ -59,7 +59,8 @@ export const generateReceiptHTML = (data, layoutMode, receiptDesign = null, comp
 
   const meta = {
     numero: data?.receiptNumber || "0000-00000000",
-    fecha: new Date().toLocaleDateString("es-AR"),
+    fecha: (data?.fecha ? new Date(data.fecha) : new Date()).toLocaleDateString("es-AR"),
+    autor: data?.autor || "",
     tipo: data?.actionType || "",
   }
   const footer = company?.receiptFooter || "Comprobante interno de movimiento de cubiertas. Documento no válido como factura."
