@@ -64,7 +64,9 @@ export const createAPI = (path) => {
   // Request: inyecta el access token en cada llamada si hay sesión.
   client.interceptors.request.use((config) => {
     const token = getAccessToken()
-    if (token) config.headers.Authorization = `Bearer ${token}`
+    // skipAuth: endpoints públicos (recuperar / resetear contraseña). Una sesión vieja del
+    // navegador no debe viajar ahí: quien olvidó la clave no tiene una sesión sana.
+    if (token && !config.skipAuth) config.headers.Authorization = `Bearer ${token}`
     return config
   })
 
@@ -94,7 +96,7 @@ export const createAPI = (path) => {
 
       // Access expirado → refresh transparente (una sola vez por request). No se intenta
       // para /login ni /refresh (esos 401 son credenciales o refresh inválido, no expiración).
-      if (status === 401 && original && !original._retry && !/\/(login|refresh)$/.test(url)) {
+      if (status === 401 && original && !original._retry && !original.skipAuth && !/\/(login|refresh)$/.test(url)) {
         original._retry = true
         try {
           refreshing = refreshing || refreshAccessToken().finally(() => { refreshing = null })
@@ -108,7 +110,7 @@ export const createAPI = (path) => {
       }
 
       // 401 sin posibilidad de refresh (o refresh ya falló) → logout, salvo el propio login.
-      if (status === 401 && !/\/login$/.test(url)) forceLogout()
+      if (status === 401 && !original?.skipAuth && !/\/login$/.test(url)) forceLogout()
 
       console.error(`❌ Error en ${path} API:`, error)
       const data = error.response?.data

@@ -40,8 +40,9 @@ const Rueda = ({ pos, seleccionada, onSelect }) => {
         title={ocupada ? `Ocupada por #${pos.tire.code}` : `Libre · ${pos.label || pos.code}`}
         aria-label={`Posición ${pos.code}${ocupada ? `, ocupada por la cubierta ${pos.tire.code}` : ", libre"}`}
         aria-pressed={seleccionada}
+        className="w-[26px] pointer-coarse:w-11"
         style={{
-          width: 26, height: 44, borderRadius: "var(--r-sm)",
+          height: 44, borderRadius: "var(--r-sm)",
           border: `2px solid ${borde}`, background: fondo,
           cursor: ocupada ? "not-allowed" : "pointer",
           display: "flex", alignItems: "center", justifyContent: "center",

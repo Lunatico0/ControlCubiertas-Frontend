@@ -11,3 +11,16 @@ export const refreshRequest = (refreshToken) =>
 
 export const changePasswordRequest = (currentPassword, newPassword) =>
   authClient.post("/change-password", { currentPassword, newPassword }).then((r) => r.data)
+
+// Recuperación por código personal (no hay mail). recover y reset son PÚBLICOS: skipAuth evita
+// mandar una sesión vieja y que un 401 dispare el refresh o el logout forzado.
+export const recoverRequest = (email, recoveryCode) =>
+  authClient.post("/recover", { email, recoveryCode }, { skipAuth: true }).then((r) => r.data)
+
+export const resetPasswordRequest = (resetToken, newPassword) =>
+  authClient.post("/reset-password", { resetToken, newPassword }, { skipAuth: true }).then((r) => r.data)
+
+export const getRecoveryCodeStatus = () => authClient.get("/recovery-code").then((r) => r.data)
+
+export const regenerateRecoveryCodeRequest = (currentPassword) =>
+  authClient.post("/recovery-code", { currentPassword }).then((r) => r.data)

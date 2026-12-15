@@ -107,8 +107,9 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
               title={isMobile ? primaryAction.label : undefined}
             >
               {primaryAction.icon || <AddRoundedIcon sx={{ fontSize: 18 }} />}
+              {/* En tablet vertical tampoco entra el label largo junto al secundario y el toggle. */}
               <span className={isMobile && !primaryAction.shortLabel ? "sr-only" : ""}>
-                {isMobile ? (primaryAction.shortLabel || primaryAction.label) : primaryAction.label}
+                {isMobile || isTablet ? (primaryAction.shortLabel || primaryAction.label) : primaryAction.label}
               </span>
             </Button>
           )}

@@ -7,6 +7,7 @@ import { showToast } from "@utils/toast"
 import BrandLogo from "@components/BrandLogo"
 import Button from "@components/common/Button"
 import FloatingField from "@components/common/FloatingField"
+import RecoveryCodeNotice from "@components/common/RecoveryCodeNotice"
 import { mensajeDeError } from "@utils/apiError"
 
 // Establecer/cambiar contraseña (rediseño Claude Design "primer ingreso"). Dos modos:
@@ -22,32 +23,48 @@ const ChangePassword = () => {
   const { isDarkMode } = useTheme()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState("")
+  // Código de recuperación recién generado (la primera vez que el usuario fija su contraseña).
+  // Se guarda con el modo en que se envió el formulario: al cambiar la contraseña el contexto
+  // pone mustChangePassword en false, y el destino de después tiene que seguir siendo el de antes.
+  const [codigo, setCodigo] = useState(null) // { code, primerIngreso }
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm()
   const newPassword = watch("newPassword")
+
+  const seguir = (primerIngreso) => {
+    if (primerIngreso) {
+      navigate("/", { replace: true })
+    } else {
+      showToast("success", "Contraseña actualizada")
+      navigate(-1)
+    }
+  }
 
   const onSubmit = async ({ currentPassword, newPassword }) => {
     setServerError("")
     try {
-      await changePassword(mustChangePassword ? undefined : currentPassword, newPassword)
-      if (mustChangePassword) {
-        navigate("/", { replace: true })
-      } else {
-        showToast("success", "Contraseña actualizada")
-        navigate(-1)
+      const res = await changePassword(mustChangePassword ? undefined : currentPassword, newPassword)
+      // Si vino un código, se muestra ANTES de seguir: es la única vez que se ve.
+      if (res?.recoveryCode) {
+        setCodigo({ code: res.recoveryCode, primerIngreso: mustChangePassword })
+        return
       }
+      seguir(mustChangePassword)
     } catch (err) {
       setServerError(mensajeDeError(err, "No pudimos cambiar la contraseña"))
     }
   }
 
   return (
-    <div data-app-theme={isDarkMode ? "dark" : "light"} className="flex h-full items-center justify-center p-6" style={{ background: "var(--sidebar)", color: "var(--tx)", fontFamily: "var(--font-sans)" }}>
-      <div className="w-full" style={{ maxWidth: 408 }}>
+    <div data-app-theme={isDarkMode ? "dark" : "light"} className="flex h-full justify-center overflow-y-auto p-4 md:p-6" style={{ background: "var(--sidebar)", color: "var(--tx)", fontFamily: "var(--font-sans)" }}>
+      <div className="my-auto w-full" style={{ maxWidth: 408 }}>
         <div className="mb-6 flex items-center justify-center">
           <BrandLogo height={38} />
         </div>
 
-        <div className="rounded-[var(--r-lg)] p-8" style={{ background: "var(--card)", border: "1px solid var(--bd)", boxShadow: "var(--elev-2)" }}>
+        <div className="rounded-[var(--r-lg)] p-5 md:p-8" style={{ background: "var(--card)", border: "1px solid var(--bd)", boxShadow: "var(--elev-2)" }}>
+          {codigo ? (
+            <RecoveryCodeNotice code={codigo.code} onConfirm={() => seguir(codigo.primerIngreso)} confirmLabel={codigo.primerIngreso ? "Continuar" : "Listo"} />
+          ) : (<>
           <div className="mb-[15px] inline-flex items-center gap-[7px] rounded-[var(--r-sm)] px-2.5 py-1 text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".05em", color: "var(--ink-lime)", background: "color-mix(in srgb, var(--ink-lime) 12%, transparent)" }}>
             <KeyIcon /> {mustChangePassword ? "PRIMER INGRESO" : "SEGURIDAD"}
           </div>
@@ -107,6 +124,7 @@ const ChangePassword = () => {
               {mustChangePassword ? "Salir" : "Cancelar"}
             </button>
           </form>
+          </>)}
         </div>
       </div>
     </div>

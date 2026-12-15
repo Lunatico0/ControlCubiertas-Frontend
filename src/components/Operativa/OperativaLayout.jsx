@@ -5,6 +5,7 @@ import { seccionDeRuta, rutaDeSeccion, rutaDeVehiculo, rutaDeCubierta, queryDesd
 import { useTheme } from "@context/ThemeContext"
 import { useAuth } from "@context/AuthContext"
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined"
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined"
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined"
 import TripOriginOutlinedIcon from "@mui/icons-material/TripOriginOutlined"
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
@@ -47,7 +48,9 @@ const OperativaLayout = () => {
   const { pathname } = useLocation()
   // La sección sale de la URL, no de un useState: así el botón Atrás, el refresh y un link
   // compartido llevan al mismo lugar. Ver @utils/opRoutes.
-  const active = seccionDeRuta(pathname)
+  // /cuenta no es una sección del nav: seccionDeRuta la mandaría al Inicio y lo marcaría activo.
+  const enCuenta = pathname.startsWith("/cuenta")
+  const active = enCuenta ? null : seccionDeRuta(pathname)
   const [tourOpen, setTourOpen] = useState(false) // guía interactiva (tour con spotlight)
 
   // El "intent" (búsqueda, pestaña, alta, montaje dirigido) viaja en la QUERY y no en el state
@@ -114,6 +117,7 @@ const OperativaLayout = () => {
         user={perfil}
         help={ayuda}
         onLogout={logout}
+        onAccount={() => goToRoute("/cuenta")}
       />
 
       {/* ============ MAIN ============ */}
@@ -161,7 +165,20 @@ const OperativaLayout = () => {
         <MobileNav
           items={NAV.map((item) => ({ key: item.key, label: item.label, icon: item.icon, active: active === item.key, onClick: () => navigate(item.key) }))}
           user={perfil}
-          extra={isAdmin ? <MobileAdminLink onClick={() => goToRoute("/admin")} /> : null}
+          extra={(
+            <>
+              <button
+                type="button"
+                onClick={() => goToRoute("/cuenta")}
+                className="flex w-full items-center gap-3 rounded-[var(--r-md)] px-3 py-3 text-left text-[14px] font-medium"
+                style={{ minHeight: 48, color: "var(--tx)" }}
+              >
+                <span className="inline-flex h-6 w-6 flex-none items-center justify-center" style={{ color: "var(--tx-4)" }}><PersonOutlineOutlinedIcon sx={{ fontSize: 20 }} /></span>
+                Mi cuenta
+              </button>
+              {isAdmin && <MobileAdminLink onClick={() => goToRoute("/admin")} />}
+            </>
+          )}
           help={ayuda}
           onLogout={logout}
         />

@@ -20,12 +20,14 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined"
 // Props:
 //   nav       — [{ key, label, icon, active, onClick, dataTour? }] ítems de navegación
 //   belowNav  — nodo opcional renderizado DESPUÉS del <nav> (botón "Panel administrativo"
-//               en operativa; chip "Cuenta PRÓXIMAMENTE" en admin). Puede ser null.
+//               en operativa). Puede ser null.
 //   upd       — objeto de useUpdater() (isDesktop, current, bip, open, phase, list, dl,
 //               installingV + handlers openModal/closeModal/recheck/download/installNow/…)
 //   user      — { name, roleLabel, initials, avatarBg, avatarColor } para la fila de perfil
 //   help      — { dataTour, onStartTour, guideHref, guideLabel, guideSubtitle }
 //   onLogout  — handler de cierre de sesión
+//   onAccount — opcional: si viene, el avatar y el nombre del perfil son un botón "Mi cuenta"
+//               (la operativa lo usa para llegar a /cuenta; el panel tiene Cuenta en el nav).
 //   drawer    — true cuando el caller lo monta dentro de un panel deslizante (el panel de
 //               administración en mobile: sus seis secciones no entran en una barra inferior, asi
 //               que ahi el patron es hamburguesa + drawer). Se renderiza SIEMPRE, a 256px y con
@@ -33,7 +35,7 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined"
 //               uso diario, usa <MobileNav/> y no pasa por aca.
 // Responsive: < 768px el aside no se muestra (la navegacion baja a la barra inferior o al drawer);
 // 768-1023px es un rail de 64px solo con iconos; desde 1024px, completo.
-const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, drawer = false }) => {
+const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawer = false }) => {
   const { isDarkMode, toggleTheme } = useTheme()
   const [helpMenu, setHelpMenu] = useState(false) // popover de ayuda en el perfil
 
@@ -143,16 +145,31 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, drawer = false }
 
       {/* Perfil + ayuda + logout */}
       <div className={`relative flex gap-[11px] p-3 ${drawer ? "items-center" : "flex-col items-center lg:flex-row"}`} style={{ borderTop: "1px solid var(--bd-faint)" }}>
-        <div
-          className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[12px] font-bold"
-          style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "var(--font-display)" }}
-        >
-          {user.initials}
-        </div>
-        <div className={`min-w-0 flex-1 ${drawer ? "" : "hidden lg:block"}`} style={{ lineHeight: 1.3 }}>
-          <div className="truncate text-[13px] font-semibold" style={{ color: "var(--tx)" }}>{user.name}</div>
-          <div className="text-[12px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</div>
-        </div>
+        {/* Con onAccount, avatar y nombre son UN botón (alto táctil 44px mínimo). */}
+        {(() => {
+          const contenido = (
+            <>
+              <span
+                className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[12px] font-bold"
+                style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "var(--font-display)" }}
+              >
+                {user.initials}
+              </span>
+              <span className={`min-w-0 flex-1 ${drawer ? "" : "hidden lg:block"}`} style={{ lineHeight: 1.3 }}>
+                <span className="block truncate text-[13px] font-semibold" style={{ color: "var(--tx)" }}>{user.name}</span>
+                <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
+              </span>
+            </>
+          )
+          const layout = drawer ? "flex-1" : "flex-col lg:flex-1 lg:flex-row"
+          return onAccount ? (
+            <button type="button" onClick={onAccount} aria-label="Mi cuenta" title="Mi cuenta" className={`flex min-h-[44px] min-w-[44px] cursor-pointer items-center gap-[11px] rounded-[var(--r-sm)] text-left ${layout}`}>
+              {contenido}
+            </button>
+          ) : (
+            <div className={`flex min-w-0 items-center gap-[11px] ${layout}`}>{contenido}</div>
+          )
+        })()}
         <button
           data-tour={help.dataTour}
           title="Ayuda"

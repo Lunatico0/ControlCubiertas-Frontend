@@ -25,7 +25,7 @@ import { idsCorregidos, fueCorregida, entradasVigentes, esTipoCorreccion, fueDes
 const TimelineBtn = ({ onClick, disabled, icon, label, hover }) => (
   <button
     type="button" onClick={onClick} disabled={disabled}
-    className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] px-[11px] py-[5px] text-[12px] font-semibold"
+    className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] px-[11px] py-[5px] pointer-coarse:min-h-11 text-[12px] font-semibold"
     style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-2)", fontFamily: "var(--font-sans)", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.5 : 1 }}
     onMouseEnter={(e) => { if (hover && !disabled) { e.currentTarget.style.borderColor = hover; e.currentTarget.style.color = hover } }}
     onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--bd-strong)"; e.currentTarget.style.color = "var(--tx-2)" }}
