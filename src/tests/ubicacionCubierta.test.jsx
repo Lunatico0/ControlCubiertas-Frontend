@@ -60,8 +60,8 @@ describe('t144 · el resto de las ubicaciones no cambia', () => {
     expect(r.color).toBe('var(--tx-4)')
   })
 
-  it('una cubierta a recapar sin vehículo también está en depósito: todavía existe', () => {
-    expect(ubicacionDe({ status: 'A recapar', vehicle: null }).label).toBe('En depósito')
+  it('Q2: una cubierta a recapar sin vehículo ya no figura en depósito: está por enviarse o en la recapadora', () => {
+    expect(ubicacionDe({ status: 'A recapar', vehicle: null }).label).toBe('A recapar')
   })
 
   it('no explota con una cubierta sin estado', () => {

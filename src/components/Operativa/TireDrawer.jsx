@@ -12,12 +12,14 @@ import UndoRoundedIcon from "@mui/icons-material/UndoRounded"
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded"
 import LocalPrintshopOutlinedIcon from "@mui/icons-material/LocalPrintshopOutlined"
 import { buildAssignPrintData, buildUnassignPrintData, buildFinishRecapPrintData, buildDiscardPrintData, buildUndoPrintData, buildCorrectionPrintData, buildEditTirePrintData } from "@utils/print-data"
-import { metaOf, tint, fmtKm, fmtDate, StateBadge, useStatusCatalog, ubicacionDe } from "./status"
+import { metaOf, tint, fmtKm, fmtDate, fmtDiaSuelto, fmtMoney, StateBadge, useStatusCatalog, ubicacionDe } from "./status"
 import SelectorPosicion from "./SelectorPosicion"
 import { OpActionBtn } from "./opActions"
 import Field from "@components/common/Field"
 import Drawer from "@components/common/Drawer"
 import FloatingField from "@components/common/FloatingField"
+import OrderNumberField from "@components/common/OrderNumberField"
+import { todayLocal } from "@utils/date"
 import { formatTireCode } from "@utils/tireCode"
 import { textoDeAutor } from "@utils/historialAutor"
 import { idsCorregidos, fueCorregida, entradasVigentes, esTipoCorreccion, fueDeshecha } from "@utils/historialCorregidas"
@@ -110,12 +112,26 @@ const histBits = (h) => {
 // movimiento y la fecha, y el operario no tenía forma de saber que iba a generar un movimiento
 // nuevo con fecha de hoy.
 const efectoDelUndo = (entry, tire) => {
-  const tipo = (entry?.type || "").replace(/^correcc[ií]on-/i, "")
+  const tipo = (entry?.type || "").replace(/^correcci[oó]n-/i, "")
   if (tipo === "Asignación") return `Se va a desmontar del vehículo ${entry?.vehicle?.mobile || "asignado"} y volver al depósito.`
   if (tipo === "Desasignación") return `Se va a volver a montar en ${entry?.vehicle?.mobile || "el vehículo anterior"}.`
   if (tipo === "Estado") return `El estado vuelve a ser el anterior a "${entry?.status || tire?.status}".`
   return "Se va a registrar el movimiento inverso."
 }
+
+// Campos que cada formulario de acción muestra: a ellos puede apuntar el `field` de un error.
+const CAMPOS_POR_ACCION = {
+  assign: ["vehicle", "kmAlta", "orderNumber"],
+  unassign: ["kmBaja", "orderNumber"],
+  recap: ["status", "reason", "costoReal", "orderNumber"],
+  sendRecap: ["proveedor", "enviadaEl", "costoEstimado", "orderNumber"],
+  edit: ["serialNumber", "code", "brand", "size", "pattern", "reason", "orderNumber"],
+  discard: ["orderNumber"],
+  undo: ["orderNumber"],
+  editHist: ["status", "vehicle", "kmAlta", "kmBaja", "reason", "orderNumber"],
+}
+
+const aMonto = (v) => (v === "" || v == null ? undefined : Number(v))
 
 const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose }) => {
   useStatusCatalog() // el stepper del ciclo de vida y los guards por rol dependen del catálogo
@@ -130,22 +146,28 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
   const [form, setForm] = useState({})
   const [errors, setErrors] = useState({}) // marcado de campos obligatorios faltantes por acción
   const [positions, setPositions] = useState(null) // posiciones del vehículo elegido al asignar (null = sin cargar)
+  // A6: el odómetro del móvil se precarga con el km del vehículo (editable): tipearlo de memoria
+  // es lo que chocaba con la validación D6 del backend.
+  const kmDeVehiculo = (id) => {
+    const km = vehicles.find((v) => String(v._id) === String(id))?.kilometers
+    return km == null ? "" : km
+  }
 
   // Acciones reales del ApiContext. tires.* (handlers) ya hacen replaceTireInList →
   // la LISTA se refresca sola. El `refresh` re-fetchea el drawer (historial fresco).
-  const assignAct = useTireAction({ apiCall: tires.assign, successMessage: "Cubierta asignada con éxito", printBuilder: buildAssignPrintData })
-  const unassignAct = useTireAction({ apiCall: tires.unassign, successMessage: "Cubierta desasignada", printBuilder: buildUnassignPrintData })
-  const recapAct = useTireAction({ apiCall: tires.updateStatus, successMessage: "Recapado registrado", printBuilder: buildFinishRecapPrintData })
-  const discardAct = useTireAction({ apiCall: tires.updateStatus, successMessage: "Cubierta descartada", printBuilder: buildDiscardPrintData })
+  const assignAct = useTireAction({ apiCall: tires.assign, errorContext: "No se pudo asignar", successMessage: "Cubierta asignada con éxito", printBuilder: buildAssignPrintData })
+  const unassignAct = useTireAction({ apiCall: tires.unassign, errorContext: "No se pudo desasignar", successMessage: "Cubierta desasignada", printBuilder: buildUnassignPrintData })
+  const recapAct = useTireAction({ apiCall: tires.updateStatus, errorContext: "No se pudo cambiar el estado", successMessage: "Recapado registrado", printBuilder: buildFinishRecapPrintData })
+  const discardAct = useTireAction({ apiCall: tires.updateStatus, errorContext: "No se pudo descartar", successMessage: "Cubierta descartada", printBuilder: buildDiscardPrintData })
   // Enviar a recapar: mismo endpoint de cambio de estado, destino = el estado de rol recap.
-  const sendRecapAct = useTireAction({ apiCall: tires.updateStatus, successMessage: "Cubierta enviada a recapar", printBuilder: buildFinishRecapPrintData })
+  const sendRecapAct = useTireAction({ apiCall: tires.updateStatus, errorContext: "No se pudo enviar a recapar", successMessage: "Cubierta enviada a recapar", printBuilder: buildFinishRecapPrintData })
   // Editar los datos de la cubierta reusa el endpoint de corrección de alta, que ya registra
   // los campos editados en el historial: la trazabilidad sale gratis.
-  const editAct = useTireAction({ apiCall: tires.correct, successMessage: "Datos corregidos", printBuilder: buildEditTirePrintData })
+  const editAct = useTireAction({ apiCall: tires.correct, errorContext: "No se pudo corregir", successMessage: "Datos corregidos", printBuilder: buildEditTirePrintData })
   // undo: firma (id, historyId, data) → el entry va por closure (actionEntry). editHist: firma
   // (id, data, entry) → calza con el branch `entry` de useTireAction.
-  const undoAct = useTireAction({ apiCall: (tireId, formData) => tires.undoHistory(tireId, actionEntry?._id, formData), successMessage: "Entrada deshecha", printBuilder: buildUndoPrintData })
-  const editHistAct = useTireAction({ apiCall: tires.updateHistory, successMessage: "Historial corregido", printBuilder: buildCorrectionPrintData })
+  const undoAct = useTireAction({ apiCall: (tireId, formData) => tires.undoHistory(tireId, actionEntry?._id, formData), errorContext: "No se pudo deshacer", successMessage: "Entrada deshecha", printBuilder: buildUndoPrintData })
+  const editHistAct = useTireAction({ apiCall: tires.updateHistory, errorContext: "No se pudo corregir", successMessage: "Historial corregido", printBuilder: buildCorrectionPrintData })
   const reprintAct = useReprint()
   const submitting = assignAct.isSubmitting || unassignAct.isSubmitting || recapAct.isSubmitting || sendRecapAct.isSubmitting || editAct.isSubmitting || discardAct.isSubmitting || undoAct.isSubmitting || editHistAct.isSubmitting
 
@@ -169,8 +191,10 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
   // el operario solo ingrese km + N° de orden y confirme (el resto ya viene fijado).
   useEffect(() => {
     if (initialAction === "assign" && initialAssign?.vehicleId) {
-      setForm((f) => ({ ...f, vehicle: initialAssign.vehicleId, position: initialAssign.position || "" }))
+      const km = kmDeVehiculo(initialAssign.vehicleId)
+      setForm((f) => ({ ...f, vehicle: initialAssign.vehicleId, position: initialAssign.position || "", ...(km !== "" && f.kmAlta == null ? { kmAlta: km } : {}) }))
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialAssign, initialAction])
 
   // Al elegir vehículo en la asignación, traer su esquema de posiciones (ejes + ocupación).
@@ -188,6 +212,8 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
   const openAction = (a) => {
     const inicial =
       a === "recap" && siguienteRecap ? { status: siguienteRecap }
+        : a === "unassign" ? { kmBaja: kmDeVehiculo(tire?.vehicle?._id ?? tire?.vehicle) !== "" ? kmDeVehiculo(tire?.vehicle?._id ?? tire?.vehicle) : (tire?.vehicle?.kilometers ?? "") }
+        : a === "sendRecap" ? { enviadaEl: todayLocal() }
         : a === "edit" ? { serialNumber: tire?.serialNumber || "", code: tire?.code ?? "", brand: tire?.brand || "", size: tire?.size || "", pattern: tire?.pattern || "", reason: "", orderNumber: "" }
           : {}
     setForm(inicial); setActionEntry(null); setErrors({}); setAction(a)
@@ -204,7 +230,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     setErrors((p) => (p[k] ? { ...p, [k]: false } : p))
   }
   // Tipo base de una entrada (sin el prefijo "corrección-"), para decidir qué campos corregir.
-  const editBaseType = (entry) => (entry?.type || "").replace(/^correcc[ií]on-/i, "")
+  const editBaseType = (entry) => (entry?.type || "").replace(/^correcci[oó]n-/i, "")
   // Abrir una acción sobre una entrada del historial (deshacer / corregir), prellenando el form.
   const openEntryAction = (a, entry) => {
     setActionEntry(entry)
@@ -217,6 +243,15 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
       : {})
     setAction(a)
   }
+
+  // Un 400/409 del backend con `field` se pinta en el campo SI ese campo existe en el formulario
+  // abierto; si no, devuelve false y el hook lo muestra como toast con el contexto de la acción.
+  const campoError = (field, message) => {
+    if (!message || !(CAMPOS_POR_ACCION[action] || []).includes(field)) return false
+    setErrors({ [field]: message })
+    return true
+  }
+  const ignorar = () => { /* el error ya se notificó (campo o toast) */ }
 
   const doAssign = () => {
     const e = {}
@@ -234,7 +269,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     assignAct.execute({
       tire,
       formData: { vehicle: form.vehicle, kmAlta: Number(form.kmAlta), orderNumber: form.orderNumber, position: form.position || null, getReceiptNumber: orders.getNextReceipt },
-      refresh: reload,
+      refresh: reload, onFieldError: campoError,
       close: initialAssign ? undefined : closeAction,
     }).then((updated) => { if (updated && initialAssign) onAssigned?.() }).catch(() => { /* error ya notificado */ })
   }
@@ -247,32 +282,52 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     unassignAct.execute({
       tire,
       formData: { kmBaja: Number(form.kmBaja), orderNumber: form.orderNumber, getReceiptNumber: orders.getNextReceipt },
-      refresh: reload,
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const doRecap = () => {
     const e = {}
     if (!form.status) e.status = true
     if (!form.orderNumber) e.orderNumber = true
+    if (saltaNiveles && !form.reason?.trim()) e.reason = true
     if (Object.keys(e).length) { setErrors(e); showToast("warning", "Completá los campos obligatorios"); return }
     setErrors({})
     recapAct.execute({
       tire,
-      formData: { status: form.status, orderNumber: form.orderNumber, getReceiptNumber: orders.getNextReceipt },
-      refresh: reload,
+      formData: {
+        status: form.status,
+        orderNumber: form.orderNumber,
+        // Q3: saltear niveles exige un motivo; sin salto no viaja `reason`.
+        ...(saltaNiveles ? { reason: form.reason.trim() } : {}),
+        // Q2: costo real opcional, solo si se completó.
+        ...(aMonto(form.costoReal) != null ? { costoReal: aMonto(form.costoReal) } : {}),
+        getReceiptNumber: orders.getNextReceipt,
+      },
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const doSendRecap = () => {
     if (!form.orderNumber) { setErrors({ orderNumber: true }); showToast("warning", "Completá los campos obligatorios"); return }
     setErrors({})
     sendRecapAct.execute({
       tire,
-      formData: { status: recapStatus, orderNumber: form.orderNumber, getReceiptNumber: orders.getNextReceipt },
-      refresh: reload,
+      formData: {
+        status: recapStatus,
+        orderNumber: form.orderNumber,
+        // Q2: proveedor, fecha de envío (día suelto 'YYYY-MM-DD') y costo estimado; los dos
+        // últimos opcionales.
+        recapado: {
+          ...(form.proveedor?.trim() ? { proveedor: form.proveedor.trim() } : {}),
+          enviadaEl: form.enviadaEl || todayLocal(),
+          ...(aMonto(form.costoEstimado) != null ? { costoEstimado: aMonto(form.costoEstimado) } : {}),
+        },
+        getReceiptNumber: orders.getNextReceipt,
+      },
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const doEdit = () => {
     const e = {}
@@ -297,9 +352,9 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
         },
         getReceiptNumber: orders.getNextReceipt,
       },
-      refresh: reload,
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const doDiscard = () => {
     if (!form.orderNumber) { setErrors({ orderNumber: true }); showToast("warning", "Completá los campos obligatorios"); return }
@@ -307,9 +362,9 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     discardAct.execute({
       tire,
       formData: { status: discardStatus, orderNumber: form.orderNumber, getReceiptNumber: orders.getNextReceipt },
-      refresh: reload,
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const doUndo = () => {
     if (!form.orderNumber) { setErrors({ orderNumber: true }); showToast("warning", "Completá los campos obligatorios"); return }
@@ -317,9 +372,9 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     undoAct.execute({
       tire,
       formData: { orderNumber: form.orderNumber, getReceiptNumber: orders.getNextReceipt },
-      refresh: reload,
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const doEditHist = () => {
     const base = editBaseType(actionEntry)
@@ -348,13 +403,14 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
         },
         getReceiptNumber: orders.getNextReceipt,
       },
-      refresh: reload,
+      refresh: reload, onFieldError: campoError,
       close: closeAction,
-    })
+    }).catch(ignorar)
   }
   const actionHandlers = { assign: doAssign, unassign: doUnassign, recap: doRecap, sendRecap: doSendRecap, edit: doEdit, discard: doDiscard, undo: doUndo, editHist: doEditHist }
 
-  const history = [...(tire?.history || [])].sort((a, b) => new Date(b.date) - new Date(a.date))
+  // S6: las entradas anuladas no se muestran.
+  const history = [...(tire?.history || [])].filter((h) => !h.anulada).sort((a, b) => new Date(b.date) - new Date(a.date))
   // S6: las entradas corregidas o deshechas siguen en el timeline (son movimientos que
   // existieron, con su comprobante) pero NO cuentan para nada que calcule el estado vigente.
   const corregidas = idsCorregidos(history)
@@ -384,6 +440,11 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     ...(tire.position ? [{ label: "Posición", value: tire.position, mono: true }] : []),
     { label: "Kilómetros", value: fmtKm(tire.kilometers), mono: true },
     { label: "Fecha de alta", value: fmtDate(tire.createdAt), mono: true },
+    // Q2: datos del envío a la recapadora, solo los que existen.
+    ...(tire.recapado?.proveedor ? [{ label: "Proveedor", value: tire.recapado.proveedor }] : []),
+    ...(tire.recapado?.enviadaEl ? [{ label: "Enviada a recapar", value: fmtDiaSuelto(tire.recapado.enviadaEl), mono: true }] : []),
+    ...(tire.recapado?.costoEstimado != null ? [{ label: "Costo estimado", value: fmtMoney(tire.recapado.costoEstimado), mono: true }] : []),
+    ...(tire.recapado?.costoReal != null ? [{ label: "Costo real", value: fmtMoney(tire.recapado.costoReal), mono: true }] : []),
   ] : []
   // Opciones de "recapado listo": los estados de la escalera con rol stock (los recapados).
   //
@@ -408,6 +469,8 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     .filter((s) => s.role === "stock")
     .map((s) => ({ name: s.name, nivel: metaOf(s.name).level ?? 0 }))
   const siguienteRecap = recapOptions.find((o) => o.nivel > nivelActual)?.name || ""
+  // Q3: elegir un nivel por encima del siguiente es saltear niveles y exige un motivo.
+  const saltaNiveles = action === "recap" && !!form.status && !!siguienteRecap && (metaOf(form.status).level ?? 0) > (metaOf(siguienteRecap).level ?? 0)
 
   // Preselecciona el siguiente recapado también cuando el drawer abre directo en esta acción
   // desde la tarjeta del inventario (initialAction), camino que no pasa por openAction.
@@ -421,6 +484,18 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
     const yaAlcanzado = elegido && (metaOf(elegido).level ?? 0) <= nivelActual
     if (!elegido || yaAlcanzado) setForm((f) => ({ ...f, status: siguienteRecap }))
   }, [action, siguienteRecap, form.status, nivelActual])
+
+  // S12: aviso (no bloqueante) si otra cubierta del MISMO eje que la posición elegida es de otra
+  // medida. Las posiciones traen el `size` de la cubierta montada; sin medida no se compara.
+  const ejeDe = (code) => /^E(\d+)-/.exec(code || "")?.[1]
+  const avisoEje = (() => {
+    if (action !== "assign" || !form.position || !positions) return ""
+    const eje = ejeDe(form.position)
+    if (!eje) return ""
+    const mia = String(tire?.size || "").trim()
+    const otra = positions.find((p) => p.code !== form.position && ejeDe(p.code) === eje && p.tire?.size && String(p.tire.size).trim() !== mia)
+    return otra ? `Ojo: en este eje hay una cubierta ${otra.tire.size}.` : ""
+  })()
 
   const ACTION_TITLES = { assign: "Asignar a vehículo", unassign: "Desasignar cubierta", recap: "Registrar recapado", sendRecap: "Enviar a recapar", edit: "Editar datos de la cubierta", discard: "Descartar cubierta", undo: "Deshacer entrada", editHist: "Corregir entrada de historial" }
 
@@ -461,7 +536,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                 <div className="flex flex-col gap-3.5">
                 {action === "assign" && (
                   <>
-                    <FloatingField as="select" label="Vehículo" required error={errors.vehicle} value={form.vehicle || ""} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, vehicle: v, position: "" })); setErrors((p) => (p.vehicle ? { ...p, vehicle: false } : p)) }}>
+                    <FloatingField as="select" label="Vehículo" required error={errors.vehicle} value={form.vehicle || ""} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, vehicle: v, position: "", kmAlta: v ? kmDeVehiculo(v) : "" })); setErrors((p) => (p.vehicle ? { ...p, vehicle: false } : p)) }}>
                       <option value="">Seleccionar vehículo…</option>
                       {vehicles.map((v) => (
                         <option key={v._id} value={v._id}>{v.mobile}{v.licensePlate ? ` · ${v.licensePlate}` : ""}</option>
@@ -484,7 +559,13 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                       )
                     )}
 
-                    <FloatingField label="Odómetro del móvil al montar (km)" type="number" min="0" required error={errors.kmAlta} value={form.kmAlta || ""} onChange={set("kmAlta")} />
+                    {avisoEje && (
+                      <div role="status" className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
+                        {avisoEje}
+                      </div>
+                    )}
+
+                    <FloatingField label="Odómetro del móvil al montar (km)" type="number" min="0" required error={errors.kmAlta} value={form.kmAlta ?? ""} onChange={set("kmAlta")} />
                   </>
                 )}
 
@@ -499,7 +580,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                         </div>
                       )}
                     </div>
-                    <FloatingField label="Odómetro del móvil al desmontar (km)" type="number" min="0" required error={errors.kmBaja} value={form.kmBaja || ""} onChange={set("kmBaja")} />
+                    <FloatingField label="Odómetro del móvil al desmontar (km)" type="number" min="0" required error={errors.kmBaja} value={form.kmBaja ?? ""} onChange={set("kmBaja")} />
                   </>
                 )}
 
@@ -518,6 +599,10 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                         Esta cubierta ya recorrió toda la escalera de recapados del tenant. El paso que sigue es descartarla.
                       </div>
                     )}
+                    {saltaNiveles && (
+                      <FloatingField label="Motivo del salto de nivel" required error={errors.reason} value={form.reason || ""} onChange={set("reason")} title="Ej.: ya venía con dos recapados de otra flota" />
+                    )}
+                    <FloatingField label="Costo real (opcional)" type="number" min="0" error={errors.costoReal} value={form.costoReal ?? ""} onChange={set("costoReal")} />
                   </>
                 )}
 
@@ -533,9 +618,16 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                 )}
 
                 {action === "sendRecap" && (
+                  <>
                   <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
                     Vas a marcar esta cubierta (#{formatTireCode(tire.code, data?.tireCodePrefix)}) como gastada: pasa a «{recapStatus}» y queda a la espera del recapado. Mientras tanto no se puede montar en un vehículo.
                   </div>
+                  <FloatingField label="Proveedor (opcional)" error={errors.proveedor} value={form.proveedor || ""} onChange={set("proveedor")} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <FloatingField label="Fecha de envío" type="date" max={todayLocal()} error={errors.enviadaEl} value={form.enviadaEl || ""} onChange={set("enviadaEl")} />
+                    <FloatingField label="Costo estimado (opcional)" type="number" min="0" error={errors.costoEstimado} value={form.costoEstimado ?? ""} onChange={set("costoEstimado")} />
+                  </div>
+                  </>
                 )}
 
                 {action === "discard" && (
@@ -588,7 +680,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                   </>
                 )}
 
-                <FloatingField label="N° de orden" required error={errors.orderNumber} value={form.orderNumber || ""} onChange={set("orderNumber")} />
+                <OrderNumberField label="N° de orden" required error={errors.orderNumber} value={form.orderNumber || ""} onChange={set("orderNumber")} />
                 </div>
 
                 <div className="mt-5 flex gap-3">
@@ -679,6 +771,11 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                               <span className="flex-none text-[12px]" style={{ color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>{fmtDate(h.date)}</span>
                             </div>
                             <div className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-4)" }}>{detalleDeEntrada(h, corregida)}</div>
+                            {h.saltoNivel && (
+                              <div className="mt-[2px] text-[12.5px]" style={{ color: "var(--ink-orange)" }}>
+                                Salteó niveles{h.reason ? `: ${h.reason}` : ""}
+                              </div>
+                            )}
                             <div className="mt-[2px] text-[12px]" style={{ color: "var(--tx-6)" }}>{textoDeAutor(h)}</div>
                             {histBits(h).length > 0 && (
                               <div className="mt-[9px] flex flex-wrap gap-[6px]">
@@ -698,7 +795,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                                   cubierta ya desmontada creaba una desasignación con fecha de hoy y 0 km,
                                   de un vehículo del que ya no estaba montada. Movimientos que nunca
                                   ocurrieron, en el historial que respalda cada operación. */}
-                              {!isCorr && !corregida && h.type !== "Alta" && String(h._id) === String(ultimaEntrada?._id) && (
+                              {!corregida && editBaseType(h) !== "Alta" && String(h._id) === String(ultimaEntrada?._id) && (
                                 <TimelineBtn onClick={() => openEntryAction("undo", h)} icon={<UndoRoundedIcon sx={{ fontSize: 13 }} />} label="Deshacer" hover="var(--ink-red)" />
                               )}
                             </div>

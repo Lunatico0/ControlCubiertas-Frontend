@@ -10,7 +10,7 @@ import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined
 import { metaOf, tint, fmtKm, useStatusCatalog } from "./status"
 import { usePagination } from "@hooks/usePagination"
 import Paginador from "@components/common/Paginador"
-import { formatPlate } from "@utils/plateFormat"
+import { formatPlate, normalizePlate } from "@utils/plateFormat"
 import { formatTireCode } from "@utils/tireCode"
 import { clickable } from "@utils/clickable"
 import { generatePositions } from "./axles"
@@ -103,7 +103,11 @@ const Vehiculos = () => {
     })
     let filtered = base
     if (fType) filtered = filtered.filter(({ v }) => v.type === fType)
-    if (q) filtered = filtered.filter(({ v }) => `${v.mobile} ${v.licensePlate} ${v.brand}`.toLowerCase().includes(q))
+    // S10: la patente se guarda canónica (AB123CD) y el operario la tipea como la ve ("ab 123 cd",
+    // "AB-123-CD"): se compara normalizada. Móvil y marca siguen con el texto crudo. Si el texto
+    // normaliza a vacío (solo símbolos) no se matchea por patente: "".includes() daría todo.
+    const qPlate = normalizePlate(query)
+    if (q) filtered = filtered.filter(({ v }) => `${v.mobile} ${v.licensePlate} ${v.brand}`.toLowerCase().includes(q) || (qPlate !== "" && normalizePlate(v.licensePlate).includes(qPlate)))
     return filtered.sort((a, b) => (a.v.mobile || "").localeCompare(b.v.mobile || "", "es", { numeric: true }))
   }, [vehicles, mountedByVeh, query, fType])
 

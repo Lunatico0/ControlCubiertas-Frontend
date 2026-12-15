@@ -26,6 +26,12 @@ describe('focus trap del Drawer', () => {
     expect(document.activeElement).toBe(screen.getByPlaceholderText('Código'))
   })
 
+  it('un campo dentro de [data-no-autofocus] no se lleva el foco al abrir', () => {
+    render(<Drawer onClose={vi.fn()}><button>Cerrar</button><div data-no-autofocus><input placeholder="Km" /></div></Drawer>)
+
+    expect(document.activeElement).toBe(screen.getByText('Cerrar'))
+  })
+
   it('Tab desde el último focusable vuelve al primero: el foco no se escapa al fondo', () => {
     render(<Drawer onClose={vi.fn()}><Contenido /></Drawer>)
 

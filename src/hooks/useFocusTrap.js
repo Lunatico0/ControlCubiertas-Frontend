@@ -24,7 +24,11 @@ const SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",")
 
+// Un campo marcado con [data-no-autofocus] (o adentro de uno) no se lleva el foco al abrir: es
+// para campos secundarios al pie de un panel de consulta, como "Registrar km" en el vehículo.
+// Sin esto, el drawer bajaba solo hasta ese campo y en la tablet abría el teclado.
 const esCampo = (el) => ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)
+const autoenfocable = (el) => !el.closest("[data-no-autofocus]")
 
 export function useFocusTrap(activo = true) {
   const ref = useRef(null)
@@ -39,7 +43,8 @@ export function useFocusTrap(activo = true) {
 
     const previo = document.activeElement
     const lista = focusables()
-    const destino = lista.find(esCampo) || lista[0] || cont
+    const candidatos = lista.filter(autoenfocable)
+    const destino = candidatos.find(esCampo) || candidatos[0] || cont
     destino.focus()
 
     const onKeyDown = (e) => {

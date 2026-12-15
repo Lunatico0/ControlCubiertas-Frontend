@@ -1,5 +1,6 @@
 import { renderComprobanteHTML } from "./receipt-template"
 import { formatTireCode } from "./tireCode"
+import { formatPlate } from "./plateFormat"
 
 // Genera el HTML del comprobante para imprimir, usando el MISMO generador que el preview
 // del editor (receipt-template) → lo impreso == lo previsualizado. Mapea el printData
@@ -25,12 +26,13 @@ export const generateReceiptHTML = (data, layoutMode, receiptDesign = null, comp
     },
     vehiculo: {
       heading: "Datos del vehículo",
-      rows: veh.mobile && veh.mobile !== "Sin asignar"
+      rows: (veh.mobile || veh.licensePlate) && veh.mobile !== "Sin asignar"
         ? [
-            { k: "Móvil", v: veh.mobile },
-            { k: "Patente", v: veh.licensePlate ?? "—" },
-            { k: "Marca", v: veh.brand ?? "—" },
-            { k: "Tipo", v: veh.type ?? "—" },
+            ...(veh.mobile ? [{ k: "Móvil", v: veh.mobile }] : []),
+            ...(veh.licensePlate ? [{ k: "Patente", v: formatPlate(veh.licensePlate, company?.plateSeparator) }] : []),
+            ...(veh.position ? [{ k: "Posición", v: veh.position }] : []),
+            ...(veh.brand ? [{ k: "Marca", v: veh.brand }] : []),
+            ...(veh.type ? [{ k: "Tipo", v: veh.type }] : []),
           ]
         : [],
     },

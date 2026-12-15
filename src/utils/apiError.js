@@ -47,6 +47,21 @@ export function mensajeDeError(error, contexto = "") {
   return `${contexto}: ${detalle}`
 }
 
+// S5: aviso para una acción de ESCRITURA que falló sin status HTTP (corte de red, timeout).
+// El servidor pudo haber llegado a guardar: decir "Sin conexión" invita a repetir y duplicar el
+// movimiento. Se manda al historial a verificar antes.
+export const SIN_RESPUESTA = "No sabemos si se guardó: revisá el historial antes de repetir."
+
+// ¿El error es de los que no dicen si el servidor llegó a procesar la acción?
+export const esErrorSinRespuesta = (error) => !error?.status
+
+// Mensaje de un toast de error para una acción de escritura: el contexto real ("No se pudo
+// asignar") más el detalle del backend, o el aviso de incertidumbre si no hubo respuesta HTTP.
+export function mensajeDeAccion(error, contexto = "") {
+  if (esErrorSinRespuesta(error)) return SIN_RESPUESTA
+  return mensajeDeError(error, contexto)
+}
+
 // Detalle técnico para el log / Sentry. Nunca va a la pantalla.
 export function detalleTecnico(error) {
   return [error?.status && `HTTP ${error.status}`, error?.field && `campo ${error.field}`, error?.message]
