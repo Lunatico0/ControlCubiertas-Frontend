@@ -41,3 +41,22 @@ describe('contraste AA de los tokens de texto', () => {
     for (const bg of [...fondos(oscuro), token(oscuro, '--toast')]) expect(razon(fg, bg)).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+describe('borde de los campos (no texto, WCAG 1.4.11: 3:1)', () => {
+  const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8')
+  const tok = (bloque, n) => bloque.match(new RegExp(String.raw`--${n}:\s*(#[0-9A-Fa-f]{6})`))[1]
+  const oscuro = css.slice(css.indexOf('[data-app-theme="dark"]'), css.indexOf('[data-app-theme="light"]'))
+  const claro = css.slice(css.indexOf('[data-app-theme="light"]'))
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+
+  it.each([['claro', claro], ['oscuro', oscuro]])('--bd-input llega a 3:1 sobre --input en el tema %s', (_, bloque) => {
+    expect(ratio(tok(bloque, 'bd-input'), tok(bloque, 'input'))).toBeGreaterThanOrEqual(3)
+  })
+  it('.ff-control usa --bd-input', () => {
+    expect(css).toMatch(/\.ff-control \{[^}]*border: 1px solid var\(--bd-input\)/)
+  })
+})
