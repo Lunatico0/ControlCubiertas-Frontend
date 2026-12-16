@@ -6,6 +6,10 @@ import path from 'path'
 
 // Detectar si el build es para Electron (via variable de entorno)
 const isElectron = process.env.BUILD_TARGET === 'electron';
+// Build para la app Android (Capacitor). Capacitor sirve la app en https://localhost, así que
+// base '/' y BrowserRouter funcionan igual que en la web (con fallback a index.html). Sale a
+// ../mobile/www, que es el webDir del proyecto nativo.
+const isAndroid = process.env.BUILD_TARGET === 'android';
 
 // Content-Security-Policy del build.
 //
@@ -21,13 +25,16 @@ const isElectron = process.env.BUILD_TARGET === 'electron';
 //   connect-src → sólo el backend y Sentry. `VITE_API_URL` entra acá para que un despliegue
 //                 contra otro backend no quede bloqueado en silencio.
 const apiUrl = process.env.VITE_API_URL || 'https://controlcubiertas-backend.vercel.app';
+// El actualizador propio de Android lee los releases de la API de GitHub (el de Electron lo hace
+// el proceso principal, que no pasa por la CSP), así que sólo ese target la necesita.
+const githubApi = isAndroid ? ' https://api.github.com' : '';
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiUrl} https://*.sentry.io https://*.ingest.sentry.io`,
+  `connect-src 'self' ${apiUrl} https://*.sentry.io https://*.ingest.sentry.io${githubApi}`,
   "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
@@ -53,7 +60,7 @@ export default defineConfig({
   // Electron carga por file:// (rutas relativas); web/Vercel sirve desde la raíz del dominio.
   base: isElectron ? './' : '/',
   build: {
-    outDir: isElectron ? '../desktop/build' : 'dist',
+    outDir: isElectron ? '../desktop/build' : isAndroid ? '../mobile/www' : 'dist',
     emptyOutDir: true,
   },
   resolve: {

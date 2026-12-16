@@ -1,15 +1,21 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { showToast } from "@utils/toast"
+import { isAndroidApp } from "@utils/platform"
+import { getAndroidUpdater } from "@/platform/androidUpdater"
 
-// Hook del auto-updater (solo desktop). Maneja estado + IPC con la capa Electron.
-// La API vive en window.electronAPI (inyectada por preload). En dev/web no existe;
+// Hook del auto-updater (desktop y app Android). Maneja estado + IPC con la capa Electron.
+// La API vive en window.electronAPI (inyectada por preload). En la app Android la misma forma
+// la da el actualizador propio (@/platform/androidUpdater). En dev/web no existe;
 // para poder ver el modal en el browser se puede inyectar window.__updaterMock y se
 // usa como si fuese electronAPI (mismo shape). NADA de SweetAlert.
 //
 // Decisión: electron-updater SIEMPRE instala la ÚLTIMA versión (no una intermedia).
 // Por eso listReleases() es informativo (changelog) y la descarga/instalación es una
 // sola (la de la última versión). El modal muestra el botón solo en esa fila.
-const getApi = () => (typeof window !== "undefined" ? window.electronAPI || window.__updaterMock : null)
+const getApi = () => {
+  if (typeof window === "undefined") return null
+  return window.electronAPI || (isAndroidApp() ? getAndroidUpdater() : null) || window.__updaterMock
+}
 
 export const useUpdater = () => {
   const api = getApi()
@@ -26,6 +32,9 @@ export const useUpdater = () => {
   // Espejo del estado de descarga para leerlo dentro de los listeners sin re-suscribir.
   const dlStRef = useRef(dl.st)
   dlStRef.current = dl.st
+  // Ídem para la fase: un error estando en "installing" tiene que sacar al modal de ahí.
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
 
   // Versión que electron-updater detectó como disponible (evento update:available). Fallback si
   // la API de GitHub (listReleases) falla o viene vacía: igual ofrecemos la descarga.
@@ -45,6 +54,9 @@ export const useUpdater = () => {
       const msg = typeof payload === "string" ? payload : payload?.message || "Error desconocido"
       showToast("error", `Error de actualización: ${msg}`)
       if (dlStRef.current === "downloading") setDl({ st: "idle", pct: 0 })
+      // Android: instalar puede pedir un permiso del sistema (llega como update:error). Sin esto
+      // el modal quedaba en "Instalando" para siempre; vuelve a la lista para tocar Instalar.
+      if (phaseRef.current === "installing") setPhase("list")
     }
 
     api.onUpdateAvailable?.(onAvailable)
