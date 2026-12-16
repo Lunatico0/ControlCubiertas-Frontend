@@ -154,7 +154,7 @@ const DialogHost = () => {
               {o.ack && (
                 <label style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "16px 22px 0 22px", padding: "12px 13px", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-md)", background: "var(--elev)", cursor: "pointer", userSelect: "none" }}>
                   <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} style={{ width: 16, height: 16, margin: "1px 0 0 0", accentColor: "var(--st-red)", cursor: "pointer" }} />
-                  <span style={{ fontSize: 12.5, color: "var(--tx-3)", lineHeight: 1.5 }}>{o.ack}</span>
+                  <span style={{ fontSize: 13, color: "var(--tx-3)", lineHeight: 1.5 }}>{o.ack}</span>
                 </label>
               )}
               <div style={{ padding: "18px 22px", display: "flex", gap: 10, justifyContent: "flex-end" }}>
@@ -190,7 +190,7 @@ const DialogHost = () => {
                 <span style={{ width: 38, height: 38, borderRadius: "var(--r-md)", background: "rgba(196,237,43,.13)", color: "var(--ink-lime)", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}><DlgIcon kind="printer" size={19} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--tx)" }}>{o.title || "Comprobante"}</div>
-                  <div style={{ fontSize: 12, color: "var(--tx-5)", marginTop: 1 }}>{o.subtitle || "Revisalo antes de confirmar el movimiento"}</div>
+                  <div style={{ fontSize: 13, color: "var(--tx-5)", marginTop: 1 }}>{o.subtitle || "Revisalo antes de confirmar el movimiento"}</div>
                 </div>
                 <button type="button" className="dlg-x" onClick={() => close(false)} aria-label="Cerrar" style={{ color: "var(--tx-5)", cursor: "pointer", display: "inline-flex", padding: 5, borderRadius: "var(--r-sm)", border: "none", background: "transparent" }}><DlgIcon kind="x" size={18} /></button>
               </div>
@@ -199,7 +199,7 @@ const DialogHost = () => {
                   ? o.receipt
                   : o.receiptHtml
                     ? <div style={{ maxWidth: 340, margin: "0 auto" }} dangerouslySetInnerHTML={{ __html: o.receiptHtml }} />
-                    : <div style={{ textAlign: "center", color: "var(--tx-6)", fontSize: 12.5, padding: "30px 0", fontFamily: "var(--font-mono)" }}>Vista previa del comprobante</div>}
+                    : <div style={{ textAlign: "center", color: "var(--tx-6)", fontSize: 13, padding: "30px 0", fontFamily: "var(--font-mono)" }}>Vista previa del comprobante</div>}
               </div>
               <div style={{ flex: "none", padding: "15px 22px", borderTop: "1px solid var(--bd-soft)", display: "flex", gap: 10, justifyContent: "flex-end" }}>
                 <button className="dlg-btn-neutral" onClick={() => close(false)} style={neutralBtn}>{o.cancelLabel || "Cancelar"}</button>
@@ -222,7 +222,7 @@ const DialogHost = () => {
               <span style={{ width: 30, height: 30, borderRadius: "var(--r-sm)", background: tv.bg, color: tv.color, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}><DlgIcon kind={tv.icon} size={17} /></span>
               <div style={{ lineHeight: 1.3, flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tx)" }}>{toast.title}</div>
-                {toast.sub && <div style={{ fontSize: 12, color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{toast.sub}</div>}
+                {toast.sub && <div style={{ fontSize: 13, color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{toast.sub}</div>}
               </div>
               {/* t136: sin esto, un toast persistente sería una trampa. Va en TODOS, así el
                   gesto de descartar es el mismo sin importar el tipo de aviso. */}

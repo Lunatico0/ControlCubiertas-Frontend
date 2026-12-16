@@ -34,7 +34,7 @@ const Alerta = ({ children }) => (
 
 const dato = (etiqueta, valor) => (
   <div className="min-w-0">
-    <dt className="text-[12px]" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".05em", color: "var(--tx-5)" }}>{etiqueta}</dt>
+    <dt className="text-[13px]" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".05em", color: "var(--tx-5)" }}>{etiqueta}</dt>
     <dd className="mt-1 break-words text-[14.5px] font-medium" style={{ color: "var(--tx)" }}>{valor}</dd>
   </div>
 )

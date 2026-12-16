@@ -52,9 +52,9 @@ const HistorialVehiculo = ({ vehicleId, reloadKey = 0 }) => {
   return (
     <section className="mt-7" aria-label="Historial del vehículo">
       <div className="mb-3 flex items-center justify-between">
-        <MonoLabel className="text-[12px] tracking-[.06em]" style={{ color: "var(--tx-6)" }}>HISTORIAL DEL VEHÍCULO</MonoLabel>
+        <MonoLabel className="text-[13px] tracking-[.06em]" style={{ color: "var(--tx-6)" }}>HISTORIAL DEL VEHÍCULO</MonoLabel>
         {!cargando && !error && (
-          <span className="rounded-full px-2.5 py-[3px] text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: "var(--bd-soft)", color: "var(--tx-4)" }}>{items.length}</span>
+          <span className="rounded-full px-2.5 py-[3px] text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: "var(--bd-soft)", color: "var(--tx-4)" }}>{items.length}</span>
         )}
       </div>
       {cargando ? (
@@ -79,13 +79,13 @@ const HistorialVehiculo = ({ vehicleId, reloadKey = 0 }) => {
                 <div className="min-w-0 flex-1 pb-[18px]">
                   <div className="flex items-baseline justify-between gap-2.5">
                     <span className="text-[14px] font-semibold" style={{ color, fontFamily: "var(--font-display)" }}>{h.type || "Movimiento"}</span>
-                    <span className="flex-none text-[12px]" style={{ color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>{fmtDate(h.date)}</span>
+                    <span className="flex-none text-[13px]" style={{ color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>{fmtDate(h.date)}</span>
                   </div>
                   {(h.changes || []).map((c, ci) => (
-                    <div key={ci} className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-4)" }}>{textoDeCambio(c)}</div>
+                    <div key={ci} className="mt-[3px] text-[13px]" style={{ color: "var(--tx-4)" }}>{textoDeCambio(c)}</div>
                   ))}
-                  {h.reason && <div className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-4)" }}>Motivo: {h.reason}</div>}
-                  <div className="mt-[2px] text-[12px]" style={{ color: "var(--tx-6)" }}>{textoDeAutor(h)}</div>
+                  {h.reason && <div className="mt-[3px] text-[13px]" style={{ color: "var(--tx-4)" }}>Motivo: {h.reason}</div>}
+                  <div className="mt-[2px] text-[13px]" style={{ color: "var(--tx-6)" }}>{textoDeAutor(h)}</div>
                 </div>
               </div>
             )

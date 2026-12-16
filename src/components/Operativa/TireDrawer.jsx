@@ -28,7 +28,7 @@ import { idsCorregidos, fueCorregida, entradasVigentes, esTipoCorreccion, fueDes
 const TimelineBtn = ({ onClick, disabled, icon, label, hover }) => (
   <button
     type="button" onClick={onClick} disabled={disabled}
-    className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] px-[11px] py-[5px] pointer-coarse:min-h-11 text-[12px] font-semibold"
+    className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] px-[11px] py-[5px] pointer-coarse:min-h-11 text-[13px] font-semibold"
     style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-2)", fontFamily: "var(--font-sans)", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.5 : 1 }}
     onMouseEnter={(e) => { if (hover && !disabled) { e.currentTarget.style.borderColor = hover; e.currentTarget.style.color = hover } }}
     onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--bd-strong)"; e.currentTarget.style.color = "var(--tx-2)" }}
@@ -516,7 +516,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                   </button>
                 )}
                 <div>
-                  <div className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{tire.serialNumber || "—"}</div>
+                  <div className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{tire.serialNumber || "—"}</div>
                   <div className="flex items-center gap-3">
                     <span className="text-[26px] font-bold leading-none" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>#{formatTireCode(tire.code, data?.tireCodePrefix)}</span>
                     <StateBadge status={tire.status} />
@@ -545,7 +545,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
 
                     {form.vehicle && positions && (
                       positions.length === 0 ? (
-                        <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: "var(--input)", border: "1px dashed var(--bd-strong)", color: "var(--tx-5)" }}>
+                        <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: "var(--input)", border: "1px dashed var(--bd-strong)", color: "var(--tx-5)" }}>
                           Este vehículo no tiene ejes configurados — se asignará sin posición.
                         </div>
                       ) : (
@@ -560,7 +560,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                     )}
 
                     {avisoEje && (
-                      <div role="status" className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
+                      <div role="status" className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
                         {avisoEje}
                       </div>
                     )}
@@ -571,7 +571,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
 
                 {action === "unassign" && (
                   <>
-                    <div className="rounded-[var(--r-md)] px-3.5 py-3 text-[12.5px]" style={{ background: tint("var(--ink-orange)", 8), border: `1px solid ${tint("var(--ink-orange)", 30)}`, color: "var(--tx-2)" }}>
+                    <div className="rounded-[var(--r-md)] px-3.5 py-3 text-[13px]" style={{ background: tint("var(--ink-orange)", 8), border: `1px solid ${tint("var(--ink-orange)", 30)}`, color: "var(--tx-2)" }}>
                       Bajando de <b style={{ color: "var(--tx)" }}>{tire.vehicle?.mobile || "el vehículo"}</b>
                       {tire.position && <> · posición <b style={{ color: "var(--tx)", fontFamily: "var(--font-mono)" }}>{tire.position}</b></>}
                       {odometroAlMontar != null && (
@@ -595,7 +595,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                       ))}
                     </FloatingField>
                     {!siguienteRecap && (
-                      <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
+                      <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
                         Esta cubierta ya recorrió toda la escalera de recapados del tenant. El paso que sigue es descartarla.
                       </div>
                     )}
@@ -619,7 +619,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
 
                 {action === "sendRecap" && (
                   <>
-                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
+                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: tint("var(--ink-orange)", 8), border: "1px solid " + tint("var(--ink-orange)", 35), color: "var(--ink-orange)" }}>
                     Vas a marcar esta cubierta (#{formatTireCode(tire.code, data?.tireCodePrefix)}) como gastada: pasa a «{recapStatus}» y queda a la espera del recapado. Mientras tanto no se puede montar en un vehículo.
                   </div>
                   <FloatingField label="Proveedor (opcional)" error={errors.proveedor} value={form.proveedor || ""} onChange={set("proveedor")} />
@@ -631,13 +631,13 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                 )}
 
                 {action === "discard" && (
-                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: tint("var(--ink-red)", 8), border: "1px solid " + tint("var(--ink-red)", 35), color: "var(--ink-red)" }}>
+                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: tint("var(--ink-red)", 8), border: "1px solid " + tint("var(--ink-red)", 35), color: "var(--ink-red)" }}>
                     Vas a dar de baja definitiva esta cubierta (#{formatTireCode(tire.code, data?.tireCodePrefix)}). Queda registrado en el historial con su comprobante.
                   </div>
                 )}
 
                 {action === "undo" && (
-                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: "var(--input)", border: "1px solid var(--bd-strong)", color: "var(--tx-4)" }}>
+                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: "var(--input)", border: "1px solid var(--bd-strong)", color: "var(--tx-4)" }}>
                     Vas a revertir el movimiento «<b style={{ color: "var(--tx-2)" }}>{actionEntry?.type}</b>» del {fmtDate(actionEntry?.date)}.
                     {" "}<b style={{ color: "var(--tx-2)" }}>{efectoDelUndo(actionEntry, tire)}</b>
                     {" "}La reversión queda registrada con su comprobante.
@@ -650,8 +650,8 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                         mostrar los valores originales, así que arreglar un odómetro mal
                         tipeado exponía a cambiar el estado sin querer. Acá está lo que dice
                         hoy el movimiento; lo que quede distinto abajo es lo que se corrige. */}
-                    <div className="rounded-[var(--r-md)] px-3.5 py-3 text-[12px]" style={{ background: "var(--input)", border: "1px solid var(--bd-strong)", color: "var(--tx-4)" }}>
-                      <div className="mb-1.5 text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>VALORES ACTUALES DEL MOVIMIENTO</div>
+                    <div className="rounded-[var(--r-md)] px-3.5 py-3 text-[13px]" style={{ background: "var(--input)", border: "1px solid var(--bd-strong)", color: "var(--tx-4)" }}>
+                      <div className="mb-1.5 text-[13px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>VALORES ACTUALES DEL MOVIMIENTO</div>
                       <div className="flex flex-wrap gap-x-4 gap-y-1">
                         {actionEntry?.status && <span>Estado: <b style={{ color: "var(--tx-2)" }}>{actionEntry.status}</b></span>}
                         {actionEntry?.vehicle?.mobile && <span>Vehículo: <b style={{ color: "var(--tx-2)" }}>{actionEntry.vehicle.mobile}</b></span>}
@@ -701,7 +701,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
               /* ---------- Vista de detalle · sidePanel (Claude Design) ---------- */
               <div className="flex-1 overflow-auto" style={{ padding: "22px 24px" }}>
                 {/* Lifecycle stepper */}
-                <div className="mb-4 text-[12px] tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>CICLO DE VIDA</div>
+                <div className="mb-4 text-[13px] tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>CICLO DE VIDA</div>
                 <div className="mb-6 flex items-start">
                   {steps.map((st, i) => {
                     const S = STEP_STYLE[st.kind]
@@ -716,7 +716,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                           </div>
                           <div style={{ height: 2, flex: 1, background: i === steps.length - 1 ? "transparent" : doneLine ? "var(--ink-teal)" : "var(--bd)" }} />
                         </div>
-                        <div className="mt-2 text-center text-[12px] font-semibold leading-tight" style={{ color: st.kind === "pending" ? "var(--tx-6)" : S.ring, whiteSpace: "nowrap" }}>{st.label}</div>
+                        <div className="mt-2 text-center text-[13px] font-semibold leading-tight" style={{ color: st.kind === "pending" ? "var(--tx-6)" : S.ring, whiteSpace: "nowrap" }}>{st.label}</div>
                       </div>
                     )
                   })}
@@ -726,7 +726,7 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                 <div className="mb-6 grid" style={{ gridTemplateColumns: "1fr 1fr", gap: "16px 18px", padding: "18px 19px", border: "1px solid var(--bd-soft)", borderRadius: "var(--r-md)", background: "var(--input)" }}>
                   {infoItems.map((it) => (
                     <div key={it.label}>
-                      <div className="mb-[3px] text-[12px] font-medium" style={{ color: "var(--tx-5)" }}>{it.label}</div>
+                      <div className="mb-[3px] text-[13px] font-medium" style={{ color: "var(--tx-5)" }}>{it.label}</div>
                       <div className="text-[14px] font-semibold" style={{ color: it.accent || "var(--tx)", fontFamily: it.mono ? "var(--font-mono)" : undefined }}>{it.value}</div>
                     </div>
                   ))}
@@ -745,8 +745,8 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
 
                 {/* Timeline del historial */}
                 <div className="mb-4 flex items-center justify-between">
-                  <div className="text-[12px] tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>HISTORIAL DE MOVIMIENTOS</div>
-                  <span className="rounded-full px-2.5 py-[3px] text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: "var(--bd-soft)", color: "var(--tx-4)" }}>{history.length}</span>
+                  <div className="text-[13px] tracking-[.06em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>HISTORIAL DE MOVIMIENTOS</div>
+                  <span className="rounded-full px-2.5 py-[3px] text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", background: "var(--bd-soft)", color: "var(--tx-4)" }}>{history.length}</span>
                 </div>
                 {history.length === 0 ? (
                   <p className="text-[13px]" style={{ color: "var(--tx-5)" }}>Esta cubierta todavía no tiene movimientos registrados.</p>
@@ -768,19 +768,19 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                           <div className="min-w-0 flex-1 pb-[18px]">
                             <div className="flex items-baseline justify-between gap-2.5">
                               <span className="text-[14px] font-semibold" style={{ color, fontFamily: "var(--font-display)" }}>{h.type || "Movimiento"}</span>
-                              <span className="flex-none text-[12px]" style={{ color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>{fmtDate(h.date)}</span>
+                              <span className="flex-none text-[13px]" style={{ color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>{fmtDate(h.date)}</span>
                             </div>
-                            <div className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-4)" }}>{detalleDeEntrada(h, corregida)}</div>
+                            <div className="mt-[3px] text-[13px]" style={{ color: "var(--tx-4)" }}>{detalleDeEntrada(h, corregida)}</div>
                             {h.saltoNivel && (
-                              <div className="mt-[2px] text-[12.5px]" style={{ color: "var(--ink-orange)" }}>
+                              <div className="mt-[2px] text-[13px]" style={{ color: "var(--ink-orange)" }}>
                                 Salteó niveles{h.reason ? `: ${h.reason}` : ""}
                               </div>
                             )}
-                            <div className="mt-[2px] text-[12px]" style={{ color: "var(--tx-6)" }}>{textoDeAutor(h)}</div>
+                            <div className="mt-[2px] text-[13px]" style={{ color: "var(--tx-6)" }}>{textoDeAutor(h)}</div>
                             {histBits(h).length > 0 && (
                               <div className="mt-[9px] flex flex-wrap gap-[6px]">
                                 {histBits(h).map((bit, bi) => (
-                                  <span key={bi} className="rounded-[var(--r-sm)] px-[9px] py-[2px] text-[12px]" style={{ background: "var(--hover)", border: "1px solid var(--bd)" }}>
+                                  <span key={bi} className="rounded-[var(--r-sm)] px-[9px] py-[2px] text-[13px]" style={{ background: "var(--hover)", border: "1px solid var(--bd)" }}>
                                     <span style={{ color: "var(--tx-6)" }}>{bit.k} </span>
                                     <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, color: "var(--tx-2)" }}>{bit.val}</span>
                                   </span>

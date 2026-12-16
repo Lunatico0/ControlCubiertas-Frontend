@@ -22,7 +22,7 @@ const StatCard = ({ icon, tint, value, label, sublabel, variant = "stacked", cla
         </div>
         <div>
           <div className="text-[26px] font-bold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{value}</div>
-          {sublabel && <div className="mt-0.5 text-[12px]" style={{ color: "var(--tx-6)" }}>{sublabel}</div>}
+          {sublabel && <div className="mt-0.5 text-[13px]" style={{ color: "var(--tx-6)" }}>{sublabel}</div>}
         </div>
       </div>
     )

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { fmtKm } from "@utils/formatNumber"
 
 // Helpers compartidos de la operativa: catálogo de estados (color + nivel + rol),
 // badge, pips y formateadores. Los estados son CONFIGURABLES por tenant: el catálogo se
@@ -93,7 +94,7 @@ export const enDeposito = (tire) => !tire?.vehicle && metaOf(tire?.status).role 
 
 export const fmtMoney = (n) => `$ ${Number(n).toLocaleString("es-AR")}`
 export const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`
-export const fmtKm = (n) => `${(n ?? 0).toLocaleString("es-AR")} km`
+export { fmtKm }
 export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("es-AR") : "—")
 
 export const StateBadge = ({ status, small, truncate }) => {
@@ -102,7 +103,7 @@ export const StateBadge = ({ status, small, truncate }) => {
   return (
     <span
       className="inline-flex max-w-full items-center gap-1.5 rounded-full font-semibold"
-      style={{ color: m.color, background: tint(m.color, 14), padding: small ? "3px 10px" : "4px 10px", fontSize: "12px" }}
+      style={{ color: m.color, background: tint(m.color, 14), padding: small ? "3px 10px" : "4px 10px", fontSize: "13px" }}
       title={truncate ? status : undefined}
     >
       <span className="rounded-full" style={{ width: 6, height: 6, background: m.color, flex: "none" }} />
