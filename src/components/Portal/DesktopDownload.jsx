@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import isElectron from "@utils/isElectron"
+import { isAndroidApp } from "@utils/platform"
 import DesktopWindowsOutlinedIcon from "@mui/icons-material/DesktopWindowsOutlined"
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded"
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded"
@@ -28,7 +29,7 @@ const DesktopDownload = () => {
   const [state, setState] = useState({ loading: true, asset: null, tag: null })
 
   useEffect(() => {
-    if (isElectron()) return
+    if (isElectron() || isAndroidApp()) return
     let cancelled = false
     fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
       headers: { Accept: "application/vnd.github+json" },
@@ -47,7 +48,8 @@ const DesktopDownload = () => {
     }
   }, [])
 
-  if (isElectron()) return null
+  // Ni en Electron ni en la app Android tiene sentido ofrecer el instalador de Windows.
+  if (isElectron() || isAndroidApp()) return null
 
   const { loading, asset, tag } = state
   const meta = loading

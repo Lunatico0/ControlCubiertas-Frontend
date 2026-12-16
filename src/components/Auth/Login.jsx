@@ -7,6 +7,8 @@ import Pill from "@components/common/Pill"
 import { entroPorLaDemo } from "@utils/demoEntry"
 import tireOpsDark from "@/assets/TireOpsDark.svg"
 import isElectron from "@utils/isElectron"
+import { isAndroidApp } from "@utils/platform"
+import { getAndroidUpdater } from "@/platform/androidUpdater"
 import { useTheme } from "@context/ThemeContext"
 
 // Login del rediseño (Claude Design). Dos paneles con temas distintos, a propósito:
@@ -70,7 +72,8 @@ const Login = () => {
   const [ver, setVer] = useState("")
 
   useEffect(() => {
-    window.electronAPI?.getVersion?.().then((v) => setVer(v || "")).catch(() => {})
+    const api = window.electronAPI || (isAndroidApp() ? getAndroidUpdater() : null)
+    api?.getVersion?.().then((v) => setVer(v || "")).catch(() => {})
   }, [])
 
   if (isAuthenticated) return <Navigate to={mustChangePassword ? "/cambiar-password" : from} replace />
@@ -112,7 +115,7 @@ const Login = () => {
             ))}
           </div>
         </div>
-        {isElectron() && <div style={{ position: "relative", zIndex: 1, fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--tx-7)" }}>{ver ? `v${ver} · ` : ""}TireOps</div>}
+        {(isElectron() || isAndroidApp()) && <div style={{ position: "relative", zIndex: 1, fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--tx-7)" }}>{ver ? `v${ver} · ` : ""}TireOps</div>}
       </div>
 
       {/* Panel de formulario */}
