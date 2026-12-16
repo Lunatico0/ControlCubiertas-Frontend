@@ -37,7 +37,7 @@ const Paginador = ({ currentPage, totalPages, goToPage, nextPage, prevPage, tota
   return (
     <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
       {total != null && (
-        <span className="mr-2 text-[13px]" style={{ color: "var(--tx-5)" }}>
+        <span className="mr-2 text-[12.5px]" style={{ color: "var(--tx-5)" }}>
           {mostrados} de {total}
         </span>
       )}

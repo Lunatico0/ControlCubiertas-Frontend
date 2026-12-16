@@ -40,7 +40,7 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
     if (dl.st === "downloading") {
       return (
         <div className="w-full">
-          <div className="mb-1.5 flex items-center justify-between text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-4)" }}>
+          <div className="mb-1.5 flex items-center justify-between text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-4)" }}>
             <span>Descargando…</span>
             <span>{Math.round(dl.pct)} %</span>
           </div>
@@ -53,10 +53,10 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
     if (dl.st === "downloaded") {
       return (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onInstallNow(version)} className="rounded-[var(--r-sm)] px-3.5 py-2 text-[13px] font-bold" style={{ background: LIME, color: INK }}>
+          <button type="button" onClick={() => onInstallNow(version)} className="rounded-[var(--r-sm)] px-3.5 py-2 text-[12.5px] font-bold" style={{ background: LIME, color: INK }}>
             Instalar y reiniciar
           </button>
-          <button type="button" onClick={() => onInstallLater(version)} className="rounded-[var(--r-sm)] px-3.5 py-2 text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>
+          <button type="button" onClick={() => onInstallLater(version)} className="rounded-[var(--r-sm)] px-3.5 py-2 text-[12.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>
             Instalar en el siguiente inicio
           </button>
         </div>
@@ -64,14 +64,14 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
     }
     if (dl.st === "scheduled") {
       return (
-        <span className="text-[13px] font-medium" style={{ color: "var(--ink-teal)" }}>
+        <span className="text-[12.5px] font-medium" style={{ color: "var(--ink-teal)" }}>
           Se instalará al reiniciar
         </span>
       )
     }
     // idle
     return (
-      <button type="button" onClick={onDownload} className="rounded-[var(--r-sm)] px-4 py-2 text-[13px] font-bold" style={{ background: LIME, color: INK }}>
+      <button type="button" onClick={onDownload} className="rounded-[var(--r-sm)] px-4 py-2 text-[12.5px] font-bold" style={{ background: LIME, color: INK }}>
         Descargar
       </button>
     )
@@ -98,7 +98,7 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
           <div className="text-[16px] font-semibold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>
             Estás al día
           </div>
-          <div className="text-[13px]" style={{ color: "var(--tx-4)" }}>
+          <div className="text-[12.5px]" style={{ color: "var(--tx-4)" }}>
             Estás usando la versión más actual (v{current}).
           </div>
           <button type="button" onClick={onRecheck} className="mt-1 rounded-[var(--r-md)] px-4 py-2.5 text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>
@@ -137,11 +137,11 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
                     v{rel.version}
                   </span>
                   {isLatest && (
-                    <span className="rounded-full px-2 py-[3px] text-[13px] font-bold tracking-wide" style={{ fontFamily: "var(--font-mono)", background: LIME, color: INK }}>
+                    <span className="rounded-full px-2 py-[3px] text-[12.5px] font-bold tracking-wide" style={{ fontFamily: "var(--font-mono)", background: LIME, color: INK }}>
                       Última
                     </span>
                   )}
-                  <span className="ml-auto flex items-center gap-2.5 text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+                  <span className="ml-auto flex items-center gap-2.5 text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
                     {rel.date && <span>{fmtDate(rel.date)}</span>}
                     {rel.size ? <span>{fmtSize(rel.size)}</span> : null}
                   </span>
@@ -152,7 +152,7 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
                   <button
                     type="button"
                     onClick={() => setInfoVer(openInfo ? null : rel.version)}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 py-[7px] text-[13px] font-medium"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 py-[7px] text-[12.5px] font-medium"
                     style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -169,7 +169,7 @@ const UpdaterModal = ({ current, phase, list, dl, installingV, onClose, onRechec
                     {notes ? (
                       <Markdown>{notes}</Markdown>
                     ) : (
-                      <div className="text-[13px]" style={{ color: "var(--tx-5)" }}>
+                      <div className="text-[12.5px]" style={{ color: "var(--tx-5)" }}>
                         Sin notas para esta versión.
                       </div>
                     )}

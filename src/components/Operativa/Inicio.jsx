@@ -192,7 +192,7 @@ const Inicio = () => {
         />
         {/* El atajo solo se anuncia donde hay teclado que lo dispare: en un teléfono ocuparía el lugar del texto que se tipea. */}
         {!isCompact && (
-          <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 pointer-coarse:hidden! rounded-[var(--r-sm)] px-2 py-1 text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
+          <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 pointer-coarse:hidden! rounded-[var(--r-sm)] px-2 py-1 text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>Ctrl K</span>
         )}
 
         {desplegado && (
@@ -249,14 +249,14 @@ const Inicio = () => {
             </span>
             <span>
               <span className="block text-[16px] font-bold" style={{ fontFamily: "var(--font-display)" }}>{t.title}</span>
-              <span className="mt-0.5 block text-[13px]" style={{ color: t.primary ? "rgba(10,12,13,.7)" : "var(--tx-4)" }}>{t.sub}</span>
+              <span className="mt-0.5 block text-[12.5px]" style={{ color: t.primary ? "rgba(10,12,13,.7)" : "var(--tx-4)" }}>{t.sub}</span>
             </span>
           </button>
         ))}
       </div>
 
       {/* Para hoy: cubiertas/vehículos que requieren acción */}
-      <div className="mb-3 mt-[30px] text-[13px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>PARA HOY</div>
+      <div className="mb-3 mt-[30px] text-[12.5px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>PARA HOY</div>
       {loading ? (
         <SkeletonList count={3} label="Cargando lo pendiente para hoy…" />
       ) : hoyItems.length === 0 ? (
@@ -266,7 +266,7 @@ const Inicio = () => {
           </span>
           <div>
             <div className="text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Todo en orden</div>
-            <div className="mt-0.5 text-[13px]" style={{ color: "var(--tx-4)" }}>No hay cubiertas ni posiciones pendientes de acción.</div>
+            <div className="mt-0.5 text-[12.5px]" style={{ color: "var(--tx-4)" }}>No hay cubiertas ni posiciones pendientes de acción.</div>
           </div>
         </div>
       ) : (
@@ -283,9 +283,9 @@ const Inicio = () => {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{h.title}</span>
-                <span className="mt-px block text-[13px]" style={{ color: "var(--tx-4)" }}>{h.desc}</span>
+                <span className="mt-px block text-[12.5px]" style={{ color: "var(--tx-4)" }}>{h.desc}</span>
               </span>
-              <span className="inline-flex flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[13px] font-semibold" style={{ height: 32, border: "1px solid var(--bd-strong)", background: "var(--elev)", color: h.color }}>
+              <span className="inline-flex flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12.5px] font-semibold" style={{ height: 32, border: "1px solid var(--bd-strong)", background: "var(--elev)", color: h.color }}>
                 {h.btn}
                 <ChevronRightRoundedIcon sx={{ fontSize: 15 }} />
               </span>
@@ -295,7 +295,7 @@ const Inicio = () => {
       )}
 
       {/* Accesos rápidos por estado */}
-      <div className="mb-3 mt-[30px] text-[13px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
+      <div className="mb-3 mt-[30px] text-[12.5px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
       <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {ACCESS.map((a) => (
           <button

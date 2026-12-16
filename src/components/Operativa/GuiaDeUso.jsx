@@ -67,7 +67,7 @@ const GuiaDeUso = () => (
     <div className="mt-3.5 flex flex-col gap-2">
       {ESTADOS.map((e) => (
         <div key={e.label} className="flex flex-col gap-2 rounded-[var(--r-md)] px-3.5 py-[11px] sm:flex-row sm:items-center sm:gap-[13px]" style={{ border: "1px solid var(--bd)", borderLeft: `4px solid ${e.dot}`, background: "var(--card)" }}>
-          <span className="inline-flex w-fit flex-none items-center gap-[7px] rounded-full px-[11px] py-[3px] text-[13px] font-semibold sm:min-w-[120px]" style={{ color: e.color, background: e.bg }}>
+          <span className="inline-flex w-fit flex-none items-center gap-[7px] rounded-full px-[11px] py-[3px] text-[12.5px] font-semibold sm:min-w-[120px]" style={{ color: e.color, background: e.bg }}>
             <span className="rounded-full" style={{ width: 7, height: 7, background: e.dot }} />{e.label}
           </span>
           <span className="text-[13.5px]" style={{ color: "var(--tx-2)", lineHeight: 1.5 }}>{e.desc}</span>

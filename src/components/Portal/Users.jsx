@@ -127,7 +127,7 @@ const Users = () => {
       ) : (
         <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
           {!isMobile && (
-            <div className="grid gap-3 px-5 py-3 text-[13px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+            <div className="grid gap-3 px-5 py-3 text-[12.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
               <div>Usuario</div><div>Rol</div><div>Estado</div><div className="text-right">Acciones</div>
             </div>
           )}
@@ -144,7 +144,7 @@ const Users = () => {
                     {u.name || "—"}
                     {isYou && <Pill size="tag" style={{ color: "var(--ink-lime)", background: "color-mix(in srgb, var(--ink-lime) 13%, transparent)" }}>VOS</Pill>}
                   </div>
-                  <div className="truncate text-[13px]" style={{ color: "var(--tx-5)" }}>{u.email}</div>
+                  <div className="truncate text-[12.5px]" style={{ color: "var(--tx-5)" }}>{u.email}</div>
                 </div>
               </div>
             )
@@ -152,7 +152,7 @@ const Users = () => {
               <Pill style={{ color: isAdmin ? "var(--ink-lime)" : "var(--tx-2)", background: isAdmin ? "color-mix(in srgb, var(--ink-lime) 13%, transparent)" : "var(--bd-strong)" }}>{etiquetaDeRol(u.role)}</Pill>
             )
             const badgeEstado = (
-              <span className="inline-flex flex-none items-center gap-[7px] text-[13px] font-medium" style={{ color: active ? "var(--ink-teal)" : "var(--tx-5)" }}>
+              <span className="inline-flex flex-none items-center gap-[7px] text-[12.5px] font-medium" style={{ color: active ? "var(--ink-teal)" : "var(--tx-5)" }}>
                 <span className="rounded-full" style={{ width: 7, height: 7, background: active ? "var(--ink-teal)" : "var(--tx-6)" }} />
                 {active ? "Activo" : "Inactivo"}
               </span>
@@ -171,7 +171,7 @@ const Users = () => {
                   <LockResetOutlinedIcon sx={{ fontSize: 16 }} />
                 </button>
                 <button onClick={() => toggleStatus(u)} disabled={isYou} title={isYou ? "No podés cambiar tu propio estado" : ""}
-                  className="inline-flex h-[var(--h-control)] items-center rounded-[var(--r-md)] px-3 text-[13px] font-semibold pointer-fine:h-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: active ? "var(--ink-red)" : "var(--ink-teal)", opacity: isYou ? 0.4 : 1, cursor: isYou ? "not-allowed" : "pointer" }}>
+                  className="inline-flex h-[var(--h-control)] items-center rounded-[var(--r-md)] px-3 text-[12.5px] font-semibold pointer-fine:h-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: active ? "var(--ink-red)" : "var(--ink-teal)", opacity: isYou ? 0.4 : 1, cursor: isYou ? "not-allowed" : "pointer" }}>
                   {active ? "Desactivar" : "Activar"}
                 </button>
               </>

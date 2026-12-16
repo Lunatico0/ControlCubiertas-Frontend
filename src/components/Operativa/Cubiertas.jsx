@@ -219,7 +219,7 @@ const Cubiertas = () => {
                 <button key={f.key} onClick={() => setTab(f.key)} title={f.hint} className="inline-flex h-[var(--h-control)] flex-none items-center gap-2 rounded-[var(--r-md)] px-[15px] text-[13.5px] font-semibold"
                   style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--card)", color: on ? "var(--tx)" : "var(--tx-3)" }}>
                   {f.label}
-                  <Pill className="px-[7px] py-px text-[13px]" style={{ fontFamily: "var(--font-mono)", background: "var(--elev)", color: "var(--tx-5)" }}>{counts[f.key]}</Pill>
+                  <Pill className="px-[7px] py-px text-[12.5px]" style={{ fontFamily: "var(--font-mono)", background: "var(--elev)", color: "var(--tx-5)" }}>{counts[f.key]}</Pill>
                 </button>
               )
             })}
@@ -228,36 +228,36 @@ const Cubiertas = () => {
             style={{ border: `1px solid ${showFilters || activeFilters ? "var(--ink-lime)" : "var(--bd)"}`, background: showFilters || activeFilters ? tint("var(--ink-lime)", 12) : "var(--card)", color: showFilters || activeFilters ? "var(--tx)" : "var(--tx-3)" }}>
             <TuneRoundedIcon sx={{ fontSize: 16 }} />
             <span className="hidden sm:inline">Filtros</span>
-            {activeFilters > 0 && <Pill className="px-[7px] py-px text-[13px]" style={{ fontFamily: "var(--font-mono)", background: "var(--ink-lime)", color: "var(--bg)" }}>{activeFilters}</Pill>}
+            {activeFilters > 0 && <Pill className="px-[7px] py-px text-[12.5px]" style={{ fontFamily: "var(--font-mono)", background: "var(--ink-lime)", color: "var(--bg)" }}>{activeFilters}</Pill>}
           </button>
         </div>
 
         {showFilters && (
           <div className="mt-3 flex flex-wrap items-end gap-3.5 rounded-[var(--r-md)] p-3.5" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold" style={{ color: "var(--tx-4)" }}>Marca</span>
+              <span className="text-[12.5px] font-semibold" style={{ color: "var(--tx-4)" }}>Marca</span>
               <select value={fBrand} onChange={(e) => setFBrand(e.target.value)} className="h-[var(--h-control)] min-w-[150px] rounded-[var(--r-md)] px-2.5 text-[13px] outline-none" style={inputStyle}>
                 <option value="">Todas</option>
                 {brands.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold" style={{ color: "var(--tx-4)" }}>Estado</span>
+              <span className="text-[12.5px] font-semibold" style={{ color: "var(--tx-4)" }}>Estado</span>
               <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} className="h-[var(--h-control)] min-w-[150px] rounded-[var(--r-md)] px-2.5 text-[13px] outline-none" style={inputStyle}>
                 <option value="">Todos</option>
                 {(data?.stateOrder || []).map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold" style={{ color: "var(--tx-4)" }}>Km desde</span>
+              <span className="text-[12.5px] font-semibold" style={{ color: "var(--tx-4)" }}>Km desde</span>
               <input type="number" min="0" value={fKmMin} onChange={(e) => setFKmMin(e.target.value)} placeholder="0" className="h-[var(--h-control)] w-[120px] rounded-[var(--r-md)] px-2.5 text-[13px] outline-none" style={{ ...inputStyle, fontFamily: "var(--font-mono)" }} />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold" style={{ color: "var(--tx-4)" }}>Km hasta</span>
+              <span className="text-[12.5px] font-semibold" style={{ color: "var(--tx-4)" }}>Km hasta</span>
               <input type="number" min="0" value={fKmMax} onChange={(e) => setFKmMax(e.target.value)} placeholder="—" className="h-[var(--h-control)] w-[120px] rounded-[var(--r-md)] px-2.5 text-[13px] outline-none" style={{ ...inputStyle, fontFamily: "var(--font-mono)" }} />
             </label>
             {activeFilters > 0 && (
-              <button onClick={clearFilters} className="inline-flex h-[var(--h-control)] items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+              <button onClick={clearFilters} className="inline-flex h-[var(--h-control)] items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                 <CloseRoundedIcon sx={{ fontSize: 15 }} /> Limpiar
               </button>
             )}
@@ -272,7 +272,7 @@ const Cubiertas = () => {
             <span className="flex-1 text-[13px]" style={{ color: "var(--tx-2)" }}>
               Montando en <b style={{ color: "var(--tx)" }}>{assignTo.mobile}</b> · posición <b style={{ color: "var(--tx)", fontFamily: "var(--font-mono)" }}>{assignTo.position}</b> — elegí una cubierta disponible y tocá <b>Asignar</b>.
             </span>
-            <button onClick={() => setAssignTo(null)} className="inline-flex h-[var(--h-control)] flex-none items-center gap-1 rounded-[var(--r-md)] px-2.5 text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
+            <button onClick={() => setAssignTo(null)} className="inline-flex h-[var(--h-control)] flex-none items-center gap-1 rounded-[var(--r-md)] px-2.5 text-[12.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
               <CloseRoundedIcon sx={{ fontSize: 14 }} /> Cancelar montaje
             </button>
           </div>
@@ -313,16 +313,16 @@ const Cubiertas = () => {
                 <div key={t._id} {...clickable(openDrawer(t._id))} aria-label={`Cubierta ${formatTireCode(t.code, tireCodePrefix)}`} className="flex cursor-pointer flex-col gap-[13px] rounded-[var(--r-lg)] p-4" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
                   <div className="flex items-start justify-between gap-2.5">
                     <div>
-                      <div className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{t.serialNumber || "—"}</div>
+                      <div className="text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{t.serialNumber || "—"}</div>
                       <div className="text-[22px] font-bold leading-[1.05]" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>#{formatTireCode(t.code, tireCodePrefix)}</div>
                     </div>
                     <StateBadge status={t.status} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] tracking-wider" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>RECAPADOS</span>
+                    <span className="text-[12.5px] tracking-wider" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>RECAPADOS</span>
                     <Pips level={t.recapLevel ?? m.level} />
                   </div>
-                  <div className="flex flex-col gap-[5px] text-[13px]">
+                  <div className="flex flex-col gap-[5px] text-[12.5px]">
                     <Row label="Marca" value={t.brand} />
                     <Row label="Rodado" value={t.size} mono />
                     <Row label="Ubicación" value={ubicacionDe(t).label} valueColor={ubicacionDe(t).color} />
@@ -342,7 +342,7 @@ const Cubiertas = () => {
         ) : (
           /* ---------- TABLA ---------- */
           <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
-            <div className="grid gap-3 px-[18px] py-3 text-[13px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: GRID_COLS, fontFamily: "var(--font-mono)", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
+            <div className="grid gap-3 px-[18px] py-3 text-[12.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: GRID_COLS, fontFamily: "var(--font-mono)", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
               {COLUMNS.map((c) => {
                 const active = sortBy === c.key
                 return (
@@ -366,16 +366,16 @@ const Cubiertas = () => {
                 <div key={t._id} className="grid items-center gap-3 py-3 pl-[14px] pr-[18px]" style={{ gridTemplateColumns: GRID_COLS, borderLeft: `4px solid ${m.color}`, borderBottom: "1px solid var(--bd-faint)" }}>
                   <div className="cursor-pointer" {...clickable(openDrawer(t._id))} aria-label={`Cubierta ${formatTireCode(t.code, tireCodePrefix)}`}>
                     <div className="text-[15px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>#{formatTireCode(t.code, tireCodePrefix)}</div>
-                    <div className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{t.serialNumber || "—"}</div>
+                    <div className="text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{t.serialNumber || "—"}</div>
                   </div>
                   <div className="min-w-0"><StateBadge status={t.status} small truncate /></div>
                   <div className="min-w-0">
                     <div className="text-[13px] font-medium" style={{ color: "var(--tx-2)" }}>{t.brand}</div>
-                    <div className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{t.size}{t.pattern ? ` · ${t.pattern}` : ""}</div>
+                    <div className="text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{t.size}{t.pattern ? ` · ${t.pattern}` : ""}</div>
                   </div>
-                  <div className="text-[13px] font-medium" style={{ color: ubicacionDe(t).color }}>{ubicacionDe(t).label}</div>
+                  <div className="text-[12.5px] font-medium" style={{ color: ubicacionDe(t).color }}>{ubicacionDe(t).label}</div>
                   <div className="text-right text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{fmtKm(t.kilometers)}</div>
-                  <div className="text-right text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{fmtDate(t.updatedAt)}</div>
+                  <div className="text-right text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{fmtDate(t.updatedAt)}</div>
                   <div className="flex items-center justify-end gap-1.5">
                     {!t.vehicle && !["discard", "recap"].includes(metaOf(t.status).role) && <OpActionBtn type="assign" square size={36} onClick={openDrawer(t._id, "assign")} />}
                     {t.vehicle && <OpActionBtn type="unassign" square size={36} onClick={openDrawer(t._id, "unassign")} />}

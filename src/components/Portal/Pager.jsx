@@ -34,7 +34,7 @@ const Pager = ({ page, totalPages, onChange }) => {
           <span key={`e${i}`} style={{ width: 22, textAlign: "center", color: "var(--tx-6)", fontFamily: "var(--font-mono)", fontSize: 13 }}>…</span>
         ) : (
           <button key={p} onClick={() => go(p)}
-            style={{ minWidth: "var(--h-control)", height: "var(--h-control)", padding: "0 8px", borderRadius: "var(--r-sm)", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer",
+            style={{ minWidth: "var(--h-control)", height: "var(--h-control)", padding: "0 8px", borderRadius: "var(--r-sm)", fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font-sans)", cursor: "pointer",
               border: `1px solid ${p === page ? "var(--tx)" : "var(--bd)"}`,
               background: p === page ? "var(--tx)" : "var(--card)",
               color: p === page ? "var(--bg)" : "var(--tx-3)" }}>{p}</button>
