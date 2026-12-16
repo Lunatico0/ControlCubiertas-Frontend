@@ -66,7 +66,7 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
               </span>
               <span className="min-w-0 flex-1" style={{ lineHeight: 1.3 }}>
                 <span className="block truncate text-[14px] font-semibold" style={{ color: "var(--tx)" }}>{user.name}</span>
-                <span className="block text-[13px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
+                <span className="block text-[12.5px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
               </span>
             </div>
 
@@ -106,7 +106,7 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
             style={{ color: item.active ? "var(--ink-lime)" : "var(--tx-5)" }}
           >
             <span className="inline-flex h-6 w-6 items-center justify-center">{item.icon}</span>
-            <span className="text-[13px]" style={{ fontWeight: item.active ? 600 : 500 }}>{item.label}</span>
+            <span className="text-[12.5px]" style={{ fontWeight: item.active ? 600 : 500 }}>{item.label}</span>
           </button>
         ))}
         <button
@@ -118,7 +118,7 @@ const MobileNav = ({ items, user, extra, help, onLogout }) => {
           style={{ color: masActivo ? "var(--ink-lime)" : "var(--tx-5)" }}
         >
           <span className="inline-flex h-6 w-6 items-center justify-center"><MoreHorizOutlinedIcon sx={{ fontSize: 22 }} /></span>
-          <span className="text-[13px]" style={{ fontWeight: masActivo ? 600 : 500 }}>Más</span>
+          <span className="text-[12.5px]" style={{ fontWeight: masActivo ? 600 : 500 }}>Más</span>
         </button>
       </nav>
     </>

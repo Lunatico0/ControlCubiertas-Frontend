@@ -11,8 +11,8 @@
 // El color va por `style` (color/background). Un `className` propio reemplaza el tamaño, para
 // los casos que ya lo venían pisando (no hay tailwind-merge, así que no se pueden mezclar).
 const TAMANOS = {
-  default: "px-2.5 py-[3px] text-[13px] font-semibold",
-  tag: "px-2 py-[2px] text-[13px] font-semibold tracking-[.06em]",
+  default: "px-2.5 py-[3px] text-[12.5px] font-semibold",
+  tag: "px-2 py-[2px] text-[12.5px] font-semibold tracking-[.06em]",
 }
 
 const Pill = ({ children, size = "default", className, style, ...rest }) => (

@@ -328,7 +328,7 @@ textarea.ff-control ~ .ff-label { top: 12px; transform: none; }
 .ff-control:focus ~ .ff-label,
 .ff-control:not(:placeholder-shown) ~ .ff-label,
 .ff[data-float-up="true"] .ff-label {
-  top: 0; transform: translateY(-50%); font-size: 13px; font-weight: 600;
+  top: 0; transform: translateY(-50%); font-size: 12.5px; font-weight: 600;
   color: var(--tx-3); background: var(--input);
 }
 .ff-control:focus ~ .ff-label { color: var(--ink-lime); }
@@ -337,7 +337,7 @@ textarea.ff-control ~ .ff-label { top: 12px; transform: none; }
 .ff[data-error="true"] .ff-label,
 .ff[data-error="true"] .ff-control:focus ~ .ff-label { color: var(--ink-red); }
 .ff-req { color: var(--ink-red); margin-left: 2px; font-weight: 700; }
-.ff-error-msg { margin-top: 5px; font-size: 13px; color: var(--ink-red); }
+.ff-error-msg { margin-top: 5px; font-size: 12.5px; color: var(--ink-red); }
 
 /* Sin spinners en los inputs numéricos: las flechitas de subir/bajar (webkit en hover,
    Firefox siempre visibles) ensucian el diseño. Se sube/baja tipeando. Global a toda la app. */

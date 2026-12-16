@@ -140,7 +140,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
                 <p className="mt-1 text-[13px]" style={{ color: "var(--tx-4)" }}>Vehículos sin esquema de ejes. Definí su configuración para habilitar el montaje de cubiertas.</p>
               </div>
               {pending.length > 0 && (
-                <div className="ml-auto inline-flex items-center gap-2 rounded-[var(--r-md)] px-[13px] py-[7px] text-[13px] font-semibold" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 10), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
+                <div className="ml-auto inline-flex items-center gap-2 rounded-[var(--r-md)] px-[13px] py-[7px] text-[12.5px] font-semibold" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 10), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
                   <ReportProblemOutlinedIcon sx={{ fontSize: 15 }} /> {pending.length} {pending.length === 1 ? "pendiente" : "pendientes"}
                 </div>
               )}
@@ -164,17 +164,17 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
                       <span className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ background: tint("var(--ink-blue)", 16), color: "var(--ink-blue)" }}><LocalShippingOutlinedIcon sx={{ fontSize: 22 }} /></span>
                       <div className="min-w-0 flex-1">
                         <div className="text-[18px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{v.mobile || "—"}</div>
-                        <div className="mt-0.5 text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{v.licensePlate || "—"} · {v.brand || "—"}</div>
+                        <div className="mt-0.5 text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{v.licensePlate || "—"} · {v.brand || "—"}</div>
                       </div>
                     </div>
                     <Callout Icon={ReportProblemOutlinedIcon} tone="var(--ink-orange)" dashed className="">
                       Ejes sin configurar: definí el esquema del vehículo.
                     </Callout>
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="inline-flex items-center gap-[7px] text-[13px] font-semibold" style={{ color: v.cubiertas === 0 ? "var(--ink-orange)" : "var(--ink-teal)" }}>
+                      <span className="inline-flex items-center gap-[7px] text-[12.5px] font-semibold" style={{ color: v.cubiertas === 0 ? "var(--ink-orange)" : "var(--ink-teal)" }}>
                         <TripOriginOutlinedIcon sx={{ fontSize: 15 }} />{v.cubiertas} {v.cubiertas === 1 ? "cubierta" : "cubiertas"}
                       </span>
-                      <span className="text-[13px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{fmtKm(v.kilometers)}</span>
+                      <span className="text-[12.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{fmtKm(v.kilometers)}</span>
                       <Button variant="lime" onClick={() => openEditor(v)} className="ml-auto text-[13.5px]" style={{ background: "var(--brand)", color: "var(--brand-ink)" }}>
                         Configurar ejes <ArrowForwardRoundedIcon sx={{ fontSize: 15 }} />
                       </Button>
@@ -194,7 +194,7 @@ const ConfigurarEjes = ({ onClose, vehicle }) => {
             </button>
             <div style={{ lineHeight: 1.2 }}>
               <div className="text-[17px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Configurar ejes · {sel?.mobile}</div>
-              <div className="text-[13px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{sel?.licensePlate} · {sel?.brand}</div>
+              <div className="text-[12.5px]" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{sel?.licensePlate} · {sel?.brand}</div>
             </div>
             <div className="ml-auto flex items-center gap-2.5">
               <button onClick={backToList} className="h-[var(--h-control)] rounded-[var(--r-md)] px-[15px] text-[13.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx)" }}>Cancelar</button>

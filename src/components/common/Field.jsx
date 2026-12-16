@@ -12,7 +12,7 @@ const Field = ({ label, children }) => {
   const id = useId()
   return (
     <div className="mb-3">
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium" style={{ color: "var(--tx-3)" }}>{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-[12.5px] font-medium" style={{ color: "var(--tx-3)" }}>{label}</label>
       {typeof children === "function" ? children(id) : children}
     </div>
   )

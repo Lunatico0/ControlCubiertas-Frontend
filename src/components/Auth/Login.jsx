@@ -106,13 +106,13 @@ const Login = () => {
           <div style={{ fontSize: "14.5px", color: "var(--tx-4)", lineHeight: 1.6, marginTop: 12 }}>Trazabilidad completa del ciclo de vida: alta, montaje, recapados y descarte, con comprobante de cada movimiento.</div>
           <div style={{ display: "flex", gap: 18, marginTop: 26 }}>
             {[["Inventario vivo", "var(--brand)"], ["Recapados", "var(--st-teal)"], ["Flota completa", "var(--st-blue)"]].map(([label, dot]) => (
-              <div key={label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "13px", color: "var(--tx-5)" }}>
+              <div key={label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "12.5px", color: "var(--tx-5)" }}>
                 <span style={{ width: 7, height: 7, borderRadius: "50%", background: dot }} />{label}
               </div>
             ))}
           </div>
         </div>
-        {isElectron() && <div style={{ position: "relative", zIndex: 1, fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--tx-7)" }}>{ver ? `v${ver} · ` : ""}TireOps</div>}
+        {isElectron() && <div style={{ position: "relative", zIndex: 1, fontFamily: "var(--font-mono)", fontSize: 12.5, color: "var(--tx-7)" }}>{ver ? `v${ver} · ` : ""}TireOps</div>}
       </div>
 
       {/* Panel de formulario */}
@@ -129,7 +129,7 @@ const Login = () => {
                   <span style={{ color: BAD, flex: "none", marginTop: 1 }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><circle cx="12" cy="12" r="9.2" /><path d="M12 8v5M12 16h.01" /></svg>
                   </span>
-                  <span style={{ fontSize: "13px", color: "var(--ink-red)", lineHeight: 1.5 }}>{credErr || logoutMsg}</span>
+                  <span style={{ fontSize: "12.5px", color: "var(--ink-red)", lineHeight: 1.5 }}>{credErr || logoutMsg}</span>
                 </div>
               )}
 
@@ -164,7 +164,7 @@ const Login = () => {
                       </button>
                     }
                   />
-                  {err.pwd && <div style={{ marginTop: 6, fontSize: 13, color: BAD }}>{err.pwd}</div>}
+                  {err.pwd && <div style={{ marginTop: 6, fontSize: 12.5, color: BAD }}>{err.pwd}</div>}
                   <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 7 }}>
                     <Link to="/recuperar" style={{ display: "inline-flex", alignItems: "center", fontSize: 13, color: LIME_TEXTO, textDecoration: "none", padding: "0 4px", minHeight: 44, fontFamily: "inherit" }}>¿Olvidaste tu contraseña?</Link>
                   </div>
@@ -178,7 +178,7 @@ const Login = () => {
                 {mostrarDemo && (
                   <div
                     data-testid="demo-box"
-                    style={{ marginTop: 20, padding: "13px 15px", border: "1px dashed var(--bd-strong)", borderRadius: "var(--r-lg)", fontSize: 13, color: "var(--tx-5)", lineHeight: 1.6 }}
+                    style={{ marginTop: 20, padding: "13px 15px", border: "1px dashed var(--bd-strong)", borderRadius: "var(--r-lg)", fontSize: 12.5, color: "var(--tx-5)", lineHeight: 1.6 }}
                   >
                     <div>
                       <Pill size="tag" style={{ color: "var(--ink-purple)", background: "color-mix(in srgb, var(--ink-purple) 16%, transparent)", marginRight: 8 }}>DEMO · ANDES CARGO</Pill>

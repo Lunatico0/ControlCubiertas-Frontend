@@ -12,7 +12,7 @@ import MonoLabel from "@components/common/MonoLabel"
 const Wheel = ({ label }) => (
   <div className="relative" style={{ width: 17, height: 34 }}>
     <div className="h-[34px] w-[17px] rounded-[var(--r-sm)]" style={{ border: "2px solid var(--bd-hover)", background: "var(--elev)" }} />
-    {label && <span className="absolute left-1/2 -translate-x-1/2 text-[13px]" style={{ top: 38, fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{label}</span>}
+    {label && <span className="absolute left-1/2 -translate-x-1/2 text-[12.5px]" style={{ top: 38, fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{label}</span>}
   </div>
 )
 
@@ -28,14 +28,14 @@ const TruckDiagram = ({
   positionsLabel,
 }) => (
   <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 py-[30px]" style={{ background: "var(--hover)" }}>
-    <MonoLabel className="mb-1.5 flex items-center gap-2 self-start text-[13px]" style={{ color: "var(--tx-5)" }}>
+    <MonoLabel className="mb-1.5 flex items-center gap-2 self-start text-[12.5px]" style={{ color: "var(--tx-5)" }}>
       <span className="h-[7px] w-[7px] rounded-full" style={{ background: "var(--ink-lime)" }} />ESQUEMA · {isCustom ? "Personalizado" : typeName}
     </MonoLabel>
-    <div className="mb-[22px] self-start text-[13px]" style={{ color: "var(--tx-6)" }}>{subtitle}</div>
+    <div className="mb-[22px] self-start text-[12.5px]" style={{ color: "var(--tx-6)" }}>{subtitle}</div>
 
     {/* FRENTE */}
     <div className="mb-2 flex flex-col items-center gap-1.5">
-      <MonoLabel as="span" className="text-[13px] tracking-widest" style={{ color: "var(--tx-6)" }}>FRENTE</MonoLabel>
+      <MonoLabel as="span" className="text-[12.5px] tracking-widest" style={{ color: "var(--tx-6)" }}>FRENTE</MonoLabel>
       <span style={{ color: "var(--tx-7)" }} className="inline-flex"><ArrowUpwardRoundedIcon sx={{ fontSize: 16 }} /></span>
     </div>
 
@@ -71,12 +71,12 @@ const TruckDiagram = ({
       <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ background: tint("var(--ink-lime)", 13), color: "var(--ink-lime)" }}><TripOriginOutlinedIcon sx={{ fontSize: 17 }} /></span>
       <div style={{ lineHeight: 1.2 }}>
         <div className="text-[18px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{total}</div>
-        <div className="text-[13px]" style={{ color: "var(--tx-4)" }}>{positionsLabel}</div>
+        <div className="text-[12.5px]" style={{ color: "var(--tx-4)" }}>{positionsLabel}</div>
       </div>
       <div className="mx-1 h-[30px] w-px" style={{ background: "var(--bd)" }} />
       <div style={{ lineHeight: 1.2 }}>
         <div className="text-[18px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{axles.length}</div>
-        <div className="text-[13px]" style={{ color: "var(--tx-4)" }}>ejes</div>
+        <div className="text-[12.5px]" style={{ color: "var(--tx-4)" }}>ejes</div>
       </div>
     </div>
   </div>

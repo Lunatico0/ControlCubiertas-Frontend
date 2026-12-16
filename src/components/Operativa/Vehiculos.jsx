@@ -153,7 +153,7 @@ const Vehiculos = () => {
             {["", ...types].map((t) => {
               const on = fType === t
               return (
-                <button key={t || "all"} onClick={() => setFType(t)} className="inline-flex h-[var(--h-control)] flex-none items-center rounded-[var(--r-md)] px-[13px] text-[13px] font-semibold"
+                <button key={t || "all"} onClick={() => setFType(t)} className="inline-flex h-[var(--h-control)] flex-none items-center rounded-[var(--r-md)] px-[13px] text-[12.5px] font-semibold"
                   style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--card)", color: on ? "var(--tx)" : "var(--tx-4)" }}>
                   {t || "Todos"}
                 </button>
@@ -189,7 +189,7 @@ const Vehiculos = () => {
         ) : vistaVeh === "table" ? (
           /* ===== TABLA ===== */
           <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ border: "1px solid var(--bd)", background: "var(--card)" }}>
-            <div className="grid gap-3 px-[18px] py-3 text-[13px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: TABLE_COLS, fontFamily: "var(--font-mono)", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
+            <div className="grid gap-3 px-[18px] py-3 text-[12.5px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: TABLE_COLS, fontFamily: "var(--font-mono)", background: "var(--elev)", borderBottom: "1px solid var(--bd)", color: "var(--tx-6)" }}>
               <div>Móvil</div><div>Patente</div><div>Tipo</div><div>Cubiertas</div><div className="text-right">Km</div>
             </div>
             {pag.currentItems.map(({ v, countLabel, countColor, tipoColor, tipoBg, kmLabel }) => (
@@ -222,9 +222,9 @@ const Vehiculos = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[18px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{v.mobile || "—"}</span>
-                      {v.type && <Pill className="px-[9px] py-[2px] text-[13px] font-semibold" style={{ color: tipoColor, background: tipoBg }}>{v.type}</Pill>}
+                      {v.type && <Pill className="px-[9px] py-[2px] text-[12.5px] font-semibold" style={{ color: tipoColor, background: tipoBg }}>{v.type}</Pill>}
                     </div>
-                    <div className="mt-0.5 text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{formatPlate(v.licensePlate, data.plateSep) || "—"} · {v.brand || "—"}</div>
+                    <div className="mt-0.5 text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{formatPlate(v.licensePlate, data.plateSep) || "—"} · {v.brand || "—"}</div>
                   </div>
                   <span className="inline-flex flex-none" style={{ color: "var(--tx-6)" }}><ChevronRightRoundedIcon sx={{ fontSize: 18 }} /></span>
                 </div>
@@ -237,18 +237,18 @@ const Vehiculos = () => {
                         <div className="flex h-[30px] w-full items-center justify-center rounded-[var(--r-sm)]" style={{ background: p.empty ? "var(--input)" : p.bg, border: p.empty ? "1.5px dashed var(--bd-strong)" : "1.5px solid transparent" }}>
                           <span className="rounded-full" style={{ width: 9, height: 9, background: p.empty ? "transparent" : p.dot, border: p.empty ? "1.5px solid var(--bd-strong)" : "none" }} />
                         </div>
-                        <span className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.label}</span>
+                        <span className="text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.label}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[13px]" style={{ background: "var(--input)", border: "1px dashed var(--bd-strong)", color: "var(--tx-5)" }}>
+                  <div className="rounded-[var(--r-md)] px-3 py-2.5 text-[12.5px]" style={{ background: "var(--input)", border: "1px dashed var(--bd-strong)", color: "var(--tx-5)" }}>
                     Ejes sin configurar: abrí el detalle para configurarlos.
                   </div>
                 )}
 
                 {/* footer — pineado al fondo (mt-auto): el espacio sobrante queda entre las cubiertas y el divider */}
-                <div className="mt-auto flex items-center gap-[14px] border-t pt-[13px] text-[13px]" style={{ borderColor: "var(--bd-soft)" }}>
+                <div className="mt-auto flex items-center gap-[14px] border-t pt-[13px] text-[12.5px]" style={{ borderColor: "var(--bd-soft)" }}>
                   <span className="inline-flex items-center gap-[7px] font-semibold" style={{ color: countColor }}><TripOriginOutlinedIcon sx={{ fontSize: 15 }} />{countLabel}</span>
                   <span className="ml-auto" style={{ color: "var(--tx-5)", fontFamily: "var(--font-mono)" }}>{kmLabel}</span>
                 </div>
