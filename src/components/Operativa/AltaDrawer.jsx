@@ -1,5 +1,6 @@
 import { useState, useContext, useRef } from "react"
 import ApiContext from "@context/apiContext"
+import { fmtKm } from "@utils/formatNumber"
 import { showToast } from "@utils/toast"
 import { buildCreateTirePrintData } from "@utils/print-data"
 import usePrint from "@hooks/usePrint"
@@ -75,7 +76,7 @@ const AltaDrawer = ({ onClose, onCreated }) => {
     // cálculos de rendimiento.
     const km = Number(form.kilometers || 0)
     if (!Number.isFinite(km) || km < 0) { setErrors({ kilometers: true }); showToast("warning", "El kilometraje no puede ser negativo"); return }
-    if (km > KM_MAX) { setErrors({ kilometers: true }); showToast("warning", `El kilometraje no puede superar los ${KM_MAX.toLocaleString("es-AR")} km`); return }
+    if (km > KM_MAX) { setErrors({ kilometers: true }); showToast("warning", `El kilometraje no puede superar los ${fmtKm(KM_MAX)}`); return }
     if (form.createdAt > todayLocal()) { setErrors({ createdAt: true }); showToast("warning", "La fecha de alta no puede ser futura"); return }
 
     setErrors({})

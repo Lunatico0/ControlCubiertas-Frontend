@@ -217,7 +217,7 @@
    toda la app (etiquetas, metadatos, encabezados de tabla), asi que pasaron a ser AA (>= 4.5:1
    sobre el peor fondo) en los dos temas. Pierden diferencia entre si: la jerarquia se apoya en
    tamano y peso. --tx-7 sigue siendo solo decorativo. */
-  --tx:#FFFFFF; --tx-2:#D6D9D5; --tx-3:#9AA0A4; --tx-4:#8B9197; --tx-5:#868C91; --tx-6:#868C91; --tx-7:#5E646A;
+  --tx:#FFFFFF; --tx-2:#D6D9D5; --tx-3:#B4BABE; --tx-4:#A9AFB3; --tx-5:#A0A6AA; --tx-6:#A0A6AA; --tx-7:#5E646A;
   --ink-lime:#C4ED2B; --ink-teal:#3FD9BE; --ink-orange:#F0A85A; --ink-blue:#6E97F5; --ink-purple:#9D90F5; --ink-red:#F0716A;
   --st-lime:#C4ED2B; --st-teal:#1FD0B4; --st-blue:#6E97F5; --st-purple:#B39CF7; --st-orange:#F0851F; --st-red:#F0564A;
   --st-magenta:#F06AC0; --st-amber:#D9B23A;
@@ -229,7 +229,7 @@
   --elev-1:0 8px 24px rgba(21,23,15,.09);
   --elev-2:0 16px 40px rgba(21,23,15,.12);
   --elev-3:0 24px 64px rgba(21,23,15,.16);
-  --tx:#15170F; --tx-2:#3C4234; --tx-3:#5C6353; --tx-4:#676D5E; --tx-5:#656B5C; --tx-6:#656B5C; --tx-7:#A7AE9A;
+  --tx:#15170F; --tx-2:#3C4234; --tx-3:#4E5445; --tx-4:#545A4B; --tx-5:#575D4E; --tx-6:#575D4E; --tx-7:#A7AE9A;
   --ink-lime:#477307; --ink-teal:#09755E; --ink-orange:#A74D0C; --ink-blue:#2350D8; --ink-purple:#7B3FD6; --ink-red:#C92316;
   /* Paleta de estado en tema CLARO. lime/teal/orange se alinearon con sus --ink-* equivalentes
      porque los valores anteriores (#6FAF0A, #06AE8C, #E86A0C) no llegaban al 3:1 que WCAG pide
@@ -328,7 +328,7 @@ textarea.ff-control ~ .ff-label { top: 12px; transform: none; }
 .ff-control:focus ~ .ff-label,
 .ff-control:not(:placeholder-shown) ~ .ff-label,
 .ff[data-float-up="true"] .ff-label {
-  top: 0; transform: translateY(-50%); font-size: 12px; font-weight: 600;
+  top: 0; transform: translateY(-50%); font-size: 13px; font-weight: 600;
   color: var(--tx-3); background: var(--input);
 }
 .ff-control:focus ~ .ff-label { color: var(--ink-lime); }
@@ -337,7 +337,7 @@ textarea.ff-control ~ .ff-label { top: 12px; transform: none; }
 .ff[data-error="true"] .ff-label,
 .ff[data-error="true"] .ff-control:focus ~ .ff-label { color: var(--ink-red); }
 .ff-req { color: var(--ink-red); margin-left: 2px; font-weight: 700; }
-.ff-error-msg { margin-top: 5px; font-size: 12px; color: var(--ink-red); }
+.ff-error-msg { margin-top: 5px; font-size: 13px; color: var(--ink-red); }
 
 /* Sin spinners en los inputs numéricos: las flechitas de subir/bajar (webkit en hover,
    Firefox siempre visibles) ensucian el diseño. Se sube/baja tipeando. Global a toda la app. */

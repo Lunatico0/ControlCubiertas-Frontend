@@ -5,6 +5,7 @@ import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded"
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded"
 import { getReceipts } from "@api/admin"
 import { getCompanyCached } from "@api/company"
+import { fmtKm } from "@utils/formatNumber"
 import { generateReceiptHTML } from "@utils/receipt-html"
 import { buildReprintData, vehiculoDeComprobante, COMPROBANTES_CSV_HEAD, comprobanteCsvRow } from "@utils/print-data"
 import { formatPlate } from "@utils/plateFormat"
@@ -54,7 +55,7 @@ const detalle = (c, plateSep = "") => {
   if (v?.mobile) parts.push(`Móvil ${v.mobile}`)
   if (v?.licensePlate) parts.push(formatPlate(v.licensePlate, plateSep))
   if (c.position) parts.push(c.position)
-  if (c.km != null) parts.push(`${Number(c.km).toLocaleString("es-AR")} km`)
+  if (c.km != null) parts.push(fmtKm(c.km))
   if (c.status) parts.push(c.status)
   return parts.join(" · ") || "—"
 }
@@ -161,7 +162,7 @@ const Comprobantes = () => {
           {FILTERS.map((f) => {
             const on = type === f.value
             return (
-              <button key={f.value} onClick={() => onFilter(f.value)} className="h-[var(--h-control)] flex-none rounded-[var(--r-md)] px-[14px] text-[12px] font-semibold"
+              <button key={f.value} onClick={() => onFilter(f.value)} className="h-[var(--h-control)] flex-none rounded-[var(--r-md)] px-[14px] text-[13px] font-semibold"
                 style={{ border: `1px solid ${on ? "var(--ink-lime)" : "var(--bd)"}`, background: on ? tint("var(--ink-lime)", 12) : "var(--elev)", color: on ? "var(--ink-lime)" : "var(--tx-4)" }}>
                 {f.label}
               </button>
@@ -173,7 +174,7 @@ const Comprobantes = () => {
       {/* Tabla */}
       <div className="overflow-hidden rounded-[var(--r-lg)]" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
         {!isMobile && (
-          <div className="grid gap-3 px-5 py-3 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+          <div className="grid gap-3 px-5 py-3 text-[13px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: COLS, background: "var(--elev)", borderBottom: "1px solid var(--bd)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
             <div>N° / Fecha</div><div>Tipo</div><div>Cubierta</div><div>Detalle</div><div>Usuario</div><div className="text-right">Acción</div>
           </div>
         )}
@@ -198,7 +199,7 @@ const Comprobantes = () => {
               </>
             )
             const badgeTipo = (
-              <span className="inline-flex flex-none items-center gap-[6px] rounded-full px-[10px] py-[3px] text-[12px] font-semibold" style={{ color: col, background: tint(col, 14) }}>
+              <span className="inline-flex flex-none items-center gap-[6px] rounded-full px-[10px] py-[3px] text-[13px] font-semibold" style={{ color: col, background: tint(col, 14) }}>
                 <span className="rounded-full" style={{ width: 6, height: 6, background: col }} />{c.tipo}
               </span>
             )
@@ -210,17 +211,17 @@ const Comprobantes = () => {
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
-                      <div className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
+                      <div className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
                     </div>
                     {badgeTipo}
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-3)" }}>{detalle(c, plateSep)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: "var(--tx-3)" }}>{detalle(c, plateSep)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
+                    <span className="flex flex-none items-center justify-center rounded-full text-[13px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
                     <div className="flex flex-none items-center gap-1.5">{acciones}</div>
                   </div>
                 </div>
@@ -231,14 +232,14 @@ const Comprobantes = () => {
               <div key={c.id} className="grid items-center gap-3 px-5 py-[13px]" style={{ gridTemplateColumns: COLS, borderBottom: "1px solid var(--bd-faint)" }}>
                 <div>
                   <div className="text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
-                  <div className="text-[12px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
+                  <div className="text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
                 </div>
                 <div>{badgeTipo}</div>
                 <div className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</div>
-                <div className="truncate text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c, plateSep)}>{detalle(c, plateSep)}</div>
+                <div className="truncate text-[13px]" style={{ color: "var(--tx-3)" }} title={detalle(c, plateSep)}>{detalle(c, plateSep)}</div>
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
-                  <span className="truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
+                  <span className="flex flex-none items-center justify-center rounded-full text-[13px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
+                  <span className="truncate text-[13px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
                 </div>
                 <div className="flex items-center justify-end gap-1.5">{acciones}</div>
               </div>
@@ -249,7 +250,7 @@ const Comprobantes = () => {
         {/* Footer / paginación */}
         {!loading && total > 0 && (
           <div className="flex flex-col items-center justify-between gap-3 px-4 py-3 sm:flex-row md:px-5 md:py-[13px]" style={{ background: "var(--elev)" }}>
-            <span className="text-[12px]" style={{ color: "var(--tx-6)" }}>Mostrando {desde}–{hasta} de {total}</span>
+            <span className="text-[13px]" style={{ color: "var(--tx-6)" }}>Mostrando {desde}–{hasta} de {total}</span>
             <Pager page={page} totalPages={totalPages} onChange={setPage} />
           </div>
         )}

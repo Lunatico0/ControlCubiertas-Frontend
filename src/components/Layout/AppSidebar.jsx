@@ -150,14 +150,14 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
           const contenido = (
             <>
               <span
-                className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[12px] font-bold"
+                className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[13px] font-bold"
                 style={{ background: user.avatarBg, color: user.avatarColor, fontFamily: "var(--font-display)" }}
               >
                 {user.initials}
               </span>
               <span className={`min-w-0 flex-1 ${drawer ? "" : "hidden lg:block"}`} style={{ lineHeight: 1.3 }}>
                 <span className="block truncate text-[13px] font-semibold" style={{ color: "var(--tx)" }}>{user.name}</span>
-                <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
+                <span className="block text-[13px]" style={{ color: "var(--tx-5)" }}>{user.roleLabel}</span>
               </span>
             </>
           )
@@ -201,19 +201,19 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
                 columna de 64px quedaria de 40px de ancho y el texto ilegible. Desde lg (y en el
                 drawer) va anclado a los bordes, como siempre. */}
             <div className={`absolute z-40 overflow-hidden rounded-[var(--r-lg)] ${drawer ? "bottom-[58px] left-3 right-3" : "bottom-2 left-[calc(100%+8px)] w-[260px] lg:bottom-[58px] lg:left-3 lg:right-3 lg:w-auto"}`} style={{ background: "var(--card)", border: "1px solid var(--bd-strong)", boxShadow: "var(--elev-1)" }}>
-              <div className="px-3.5 py-[11px] text-[12px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)", borderBottom: "1px solid var(--bd-soft)" }}>AYUDA</div>
+              <div className="px-3.5 py-[11px] text-[13px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)", borderBottom: "1px solid var(--bd-soft)" }}>AYUDA</div>
               <button onClick={() => { setHelpMenu(false); help.onStartTour() }} className="flex w-full items-center gap-[11px] px-3.5 py-3 text-left">
                 <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ background: "color-mix(in srgb, var(--ink-lime) 13%, transparent)", color: "var(--ink-lime)" }}><PlayArrowOutlinedIcon sx={{ fontSize: 16 }} /></span>
                 <span style={{ lineHeight: 1.25 }}>
                   <span className="block text-[13px] font-semibold" style={{ color: "var(--tx)" }}>Ver guía interactiva</span>
-                  <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>Tour rápido por la app</span>
+                  <span className="block text-[13px]" style={{ color: "var(--tx-5)" }}>Tour rápido por la app</span>
                 </span>
               </button>
               <a {...externalPageProps(help.guideHref)} onClick={() => setHelpMenu(false)} className="flex items-center gap-[11px] px-3.5 py-3" style={{ textDecoration: "none", borderTop: "1px solid var(--bd-soft)" }}>
                 <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-[var(--r-md)]" style={{ background: "color-mix(in srgb, var(--ink-blue) 16%, transparent)", color: "var(--ink-blue)" }}><MenuBookOutlinedIcon sx={{ fontSize: 16 }} /></span>
                 <span style={{ lineHeight: 1.25 }}>
                   <span className="block text-[13px] font-semibold" style={{ color: "var(--tx)" }}>{help.guideLabel}</span>
-                  <span className="block text-[12px]" style={{ color: "var(--tx-5)" }}>{help.guideSubtitle}</span>
+                  <span className="block text-[13px]" style={{ color: "var(--tx-5)" }}>{help.guideSubtitle}</span>
                 </span>
               </a>
             </div>

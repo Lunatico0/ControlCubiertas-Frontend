@@ -73,7 +73,7 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
       {showShortcut && (
         // El badge del atajo se esconde por debajo de lg: ahí la barra ya está apretada y no hay
         // teclado físico en touch. El atajo sigue funcionando, sólo deja de anunciarse.
-        <span className="absolute right-[13px] top-1/2 hidden -translate-y-1/2 rounded-[var(--r-sm)] px-[7px] py-[3px] text-[12px] lg:inline-block pointer-coarse:hidden!" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>
+        <span className="absolute right-[13px] top-1/2 hidden -translate-y-1/2 rounded-[var(--r-sm)] px-[7px] py-[3px] text-[13px] lg:inline-block pointer-coarse:hidden!" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)", border: "1px solid var(--bd-strong)" }}>
           {SHORTCUT_LABEL}
         </span>
       )}
@@ -85,7 +85,7 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
       <div className="flex items-center gap-3 md:gap-4">
         <h1 className="min-w-0 flex-none text-[21px] font-bold tracking-[-.02em] md:text-[24px]" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{title}</h1>
         {count != null && !isMobile && (
-          <span className="flex-none text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
+          <span className="flex-none text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
             {count} resultado{count === 1 ? "" : "s"}
           </span>
         )}
@@ -121,7 +121,7 @@ const ScreenHeader = ({ title, count, search, primaryAction, secondaryAction, vi
       {buscadorAbajo && buscador && <div className="mt-3">{buscador}</div>}
       {/* Conteo en mobile: bajo el buscador, para que no compita con título y acción en la fila 1. */}
       {isMobile && count != null && (
-        <div className="mt-2 text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
+        <div className="mt-2 text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>
           {count} resultado{count === 1 ? "" : "s"}
         </div>
       )}

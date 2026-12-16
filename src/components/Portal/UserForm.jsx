@@ -45,7 +45,7 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
     }
   }
 
-  const labelCls = "mb-[7px] block text-[12px] font-semibold"
+  const labelCls = "mb-[7px] block text-[13px] font-semibold"
 
   // El pie usa los MISMOS botones que los diálogos de DialogHost (overlayTokens): antes Cancelar
   // media 43px con radio 9 y el primario 40px con radio 10, pegados uno al lado del otro.
@@ -95,7 +95,7 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
                 style={{ border: `1.5px solid ${on ? "var(--ink-lime)" : "var(--bd-strong)"}`, background: on ? "rgba(196,237,43,.08)" : "var(--input)" }}
               >
                 <div className="text-[13.5px] font-semibold" style={{ color: on ? "var(--ink-lime)" : "var(--tx)" }}>{r.title}</div>
-                <div className="mt-0.5 text-[12px]" style={{ color: on ? "var(--tx-4)" : "var(--tx-5)" }}>{r.desc}</div>
+                <div className="mt-0.5 text-[13px]" style={{ color: on ? "var(--tx-4)" : "var(--tx-5)" }}>{r.desc}</div>
               </button>
             )
           })}

@@ -65,7 +65,7 @@ const ChangePassword = () => {
           {codigo ? (
             <RecoveryCodeNotice code={codigo.code} onConfirm={() => seguir(codigo.primerIngreso)} confirmLabel={codigo.primerIngreso ? "Continuar" : "Listo"} />
           ) : (<>
-          <div className="mb-[15px] inline-flex items-center gap-[7px] rounded-[var(--r-sm)] px-2.5 py-1 text-[12px] font-semibold" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".05em", color: "var(--ink-lime)", background: "color-mix(in srgb, var(--ink-lime) 12%, transparent)" }}>
+          <div className="mb-[15px] inline-flex items-center gap-[7px] rounded-[var(--r-sm)] px-2.5 py-1 text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", letterSpacing: ".05em", color: "var(--ink-lime)", background: "color-mix(in srgb, var(--ink-lime) 12%, transparent)" }}>
             <KeyIcon /> {mustChangePassword ? "PRIMER INGRESO" : "SEGURIDAD"}
           </div>
           <h1 className="text-[21px] font-semibold" style={{ fontFamily: "var(--font-display)", letterSpacing: "-.01em", color: "var(--tx)" }}>

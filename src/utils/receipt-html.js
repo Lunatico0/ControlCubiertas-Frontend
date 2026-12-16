@@ -1,3 +1,4 @@
+import { fmtKm } from "./formatNumber"
 import { renderComprobanteHTML } from "./receipt-template"
 import { formatTireCode } from "./tireCode"
 import { formatPlate } from "./plateFormat"
@@ -9,7 +10,7 @@ export const generateReceiptHTML = (data, layoutMode, receiptDesign = null, comp
   const tire = data?.tire || {}
   const veh = data?.vehicle || {}
   const estado = tire.status || tire.newStatus || ""
-  const km = (n) => `${Number(n).toLocaleString("es-AR")} km`
+  const km = fmtKm
 
   const sectionData = {
     cubierta: {

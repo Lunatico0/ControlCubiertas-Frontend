@@ -65,12 +65,12 @@ describe('t115 · la identidad del usuario aparece una sola vez', () => {
 })
 
 describe('t116 · un solo componente para los badges', () => {
-  it('Pill tiene dos variantes (normal y tag mono), ambas de 12px', () => {
+  it('Pill tiene dos variantes (normal y tag mono), ambas de 13px', () => {
     const { container } = render(<><Pill>Administrador</Pill><Pill size="tag">VOS</Pill></>)
     const [normal, tag] = [...container.querySelectorAll('span')]
 
-    expect(normal.className).toMatch(/text-\[12px\]/)
-    expect(tag.className).toMatch(/text-\[12px\]/)
+    expect(normal.className).toMatch(/text-\[13px\]/)
+    expect(tag.className).toMatch(/text-\[13px\]/)
     expect(tag).toHaveStyle({ fontFamily: 'var(--font-mono)' })
   })
 

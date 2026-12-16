@@ -6,6 +6,7 @@ import StyleOutlinedIcon from "@mui/icons-material/StyleOutlined"
 import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded"
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined"
 import { getReports, getVehicleReports, getVehicleWearCached } from "@api/admin"
+import { fmtKm, fmtMiles } from "@utils/formatNumber"
 import { showToast } from "@utils/toast"
 import { downloadCSV } from "@utils/csv"
 import Callout from "@components/common/Callout"
@@ -41,13 +42,12 @@ const STAGE_ROTATION = ["var(--st-lime)", "var(--st-teal)", "var(--st-blue)", "v
 const heatColor = (pct) => (pct >= 70 ? "var(--st-red)" : pct >= 40 ? "var(--st-orange)" : "var(--st-lime)")
 
 const tint = (c, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
-const fmtKm = (n) => `${Number(n || 0).toLocaleString("es-AR")} km`
 const fmtKmShort = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${Math.round(n || 0)}`)
 
 // Estilos de chart compartidos (temeados a los tokens).
-const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 12, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
+const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 13, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
 const TOOLTIP = {
-  contentStyle: { background: "var(--card)", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-md)", fontSize: 12.5, fontFamily: "var(--font-sans)", boxShadow: "var(--elev-1)" },
+  contentStyle: { background: "var(--card)", border: "1px solid var(--bd-strong)", borderRadius: "var(--r-md)", fontSize: 13, fontFamily: "var(--font-sans)", boxShadow: "var(--elev-1)" },
   itemStyle: { color: "var(--tx-2)" }, labelStyle: { color: "var(--tx-4)", marginBottom: 2, fontWeight: 600 },
   cursor: { fill: "color-mix(in srgb, var(--tx-7) 12%, transparent)" },
 }
@@ -56,7 +56,7 @@ const CHART_H = 230
 // Un chart categórico conmutable: barras / línea / área / dona sobre [{ name, value, color }].
 // xShort: formateador opcional para acortar etiquetas del eje X (el tooltip mantiene el nombre).
 const CatChart = ({ type, data, unit, xShort }) => {
-  const fmt = (v) => (unit === "km" ? fmtKm(v) : Number(v || 0).toLocaleString("es-AR"))
+  const fmt = (v) => (unit === "km" ? fmtKm(v) : fmtMiles(v))
   if (!data.length) return <div style={{ height: CHART_H, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--tx-6)", fontSize: 13 }}>Sin datos todavía</div>
 
   if (type === "pie") {
@@ -67,7 +67,7 @@ const CatChart = ({ type, data, unit, xShort }) => {
             {data.map((d, i) => <Cell key={i} fill={d.color} />)}
           </Pie>
           <Tooltip {...TOOLTIP} formatter={(v, n) => [fmt(v), n]} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, fontFamily: "var(--font-sans)" }} formatter={(v) => <span style={{ color: "var(--tx-4)" }}>{v}</span>} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, fontFamily: "var(--font-sans)" }} formatter={(v) => <span style={{ color: "var(--tx-4)" }}>{v}</span>} />
         </PieChart>
       </ResponsiveContainer>
     )
@@ -84,7 +84,7 @@ const CatChart = ({ type, data, unit, xShort }) => {
   }
   const xAxis = (
     <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: "var(--bd)" }} interval={0}
-      tick={{ fill: "var(--tx-4)", fontSize: 12, fontFamily: "var(--font-mono)" }}
+      tick={{ fill: "var(--tx-4)", fontSize: 13, fontFamily: "var(--font-mono)" }}
       tickFormatter={fmtTick} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
   )
   const yAxis = <YAxis {...AXIS} tickFormatter={unit === "km" ? fmtKmShort : undefined} width={44} />
@@ -130,7 +130,7 @@ const PosScatter = ({ data }) => {
       <ScatterChart margin={{ top: 10, right: 18, left: -4, bottom: 30 }}>
         <CartesianGrid stroke="var(--bd-faint)" />
         <XAxis type="category" dataKey="pos" name="Posición" interval={0} tickLine={false} axisLine={{ stroke: "var(--bd)" }}
-          tick={{ fill: "var(--tx-4)", fontSize: 12, fontFamily: "var(--font-mono)" }} angle={-25} textAnchor="end" height={54} />
+          tick={{ fill: "var(--tx-4)", fontSize: 13, fontFamily: "var(--font-mono)" }} angle={-25} textAnchor="end" height={54} />
         <YAxis type="number" dataKey="km" name="Km" {...AXIS} tickFormatter={fmtKmShort} width={48} />
         <Tooltip {...TOOLTIP} cursor={{ strokeDasharray: "3 3", stroke: "var(--bd-strong)" }}
           formatter={(v, n) => (n === "Km" ? [fmtKm(v), "Km"] : [v, "Posición"])} />
@@ -154,13 +154,13 @@ const TruckHeatmap = ({ wear }) => {
       <div title={`${p.code} · ${fmtKm(p.km)}${p.current ? ` · #${p.current.code} ${p.current.status}` : " · libre"}`}
         style={{ width: 62, height: 50, borderRadius: "var(--r-md)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, background: tint(c, 16), border: `1px solid ${tint(c, 38)}` }}>
         <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15, lineHeight: 1, color: c }}>{pct}%</span>
-        <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.current ? `R${p.current.level ?? 0}·` : ""}{p.code.split("-")[1]}</span>
+        <span style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{p.current ? `R${p.current.level ?? 0}·` : ""}{p.code.split("-")[1]}</span>
       </div>
     )
   }
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginBottom: 10, fontSize: 12, letterSpacing: ".14em", color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginBottom: 10, fontSize: 13, letterSpacing: ".14em", color: "var(--tx-6)", fontFamily: "var(--font-mono)" }}>
         FRENTE <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
       </div>
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
@@ -205,7 +205,7 @@ const WearResumen = ({ wear }) => {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--tx-4)" }}>Resumen</div>
+      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tx-4)" }}>Resumen</div>
       {flags.map((f, i) => (
         <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 9, padding: "10px 12px", borderRadius: "var(--r-md)", background: f.warn ? "color-mix(in srgb, var(--st-orange) 8%, var(--elev))" : "var(--elev)", border: `1px solid ${f.warn ? "color-mix(in srgb, var(--st-orange) 30%, transparent)" : "var(--bd)"}` }}>
           <span style={{ display: "inline-flex", flex: "none", marginTop: 1, color: f.warn ? "var(--ink-orange)" : "var(--ink-lime)" }}>
@@ -213,7 +213,7 @@ const WearResumen = ({ wear }) => {
               ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
               : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>}
           </span>
-          <span style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.45 }}>{f.text}</span>
+          <span style={{ fontSize: 13, color: "var(--tx-3)", lineHeight: 1.45 }}>{f.text}</span>
         </div>
       ))}
     </div>
@@ -241,7 +241,7 @@ const ChartCard = ({ title, sub, type, onType, typeOpts, extraSelector, insight,
     <div className="mb-4 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-3">
       <div style={{ flex: "1 1 240px", minWidth: 0 }}>
         <div style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 600, color: "var(--tx)" }}>{title}</div>
-        <div style={{ fontSize: 12, color: "var(--tx-6)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>
+        <div style={{ fontSize: 13, color: "var(--tx-6)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>
       </div>
       {(extraSelector || typeOpts) && (
         <div className="flex flex-wrap items-center gap-2">
@@ -252,7 +252,7 @@ const ChartCard = ({ title, sub, type, onType, typeOpts, extraSelector, insight,
     </div>
     {children}
     {insight && (
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--bd-soft)", fontSize: 12, color: "var(--tx-4)", lineHeight: 1.5 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--bd-soft)", fontSize: 13, color: "var(--tx-4)", lineHeight: 1.5 }}>
         <span style={{ display: "inline-flex", color: "var(--ink-lime)", flexShrink: 0, marginTop: 1 }}><BoltOutlinedIcon sx={{ fontSize: 15 }} /></span>{insight}
       </div>
     )}
@@ -415,11 +415,11 @@ const Reportes = () => {
           <div className="mt-4 overflow-hidden rounded-[var(--r-lg)]" style={{ background: "var(--card)", border: "1px solid var(--bd)" }}>
             <div className="px-6 pb-1 pt-5">
               <h2 className="font-display text-[17px] font-semibold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>Ranking de marcas</h2>
-              <p className="mt-[3px] text-[12.5px]" style={{ color: "var(--tx-6)" }}>Ordenado por vida útil promedio. La base para decidir qué marca conviene comprar.</p>
+              <p className="mt-[3px] text-[13px]" style={{ color: "var(--tx-6)" }}>Ordenado por vida útil promedio. La base para decidir qué marca conviene comprar.</p>
             </div>
             <div className="scroll-x px-4 pb-1.5 pt-3.5 md:px-6">
               <div style={{ minWidth: 620 }}>
-              <div className="grid gap-3.5 border-b pb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+              <div className="grid gap-3.5 border-b pb-2.5 text-[13px] font-semibold uppercase tracking-wider" style={{ gridTemplateColumns: RANK_COLS, borderColor: "var(--bd-soft)", fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
                 <div>#</div><div>Marca</div><div className="text-right">Cubiertas</div><div>Vida útil promedio</div><div className="text-right">Recap. prom.</div><div className="text-right">Descarte</div>
               </div>
               {brandsDot.map((b, i) => (
@@ -433,15 +433,15 @@ const Reportes = () => {
                     <div className="h-2 flex-1 overflow-hidden rounded-[var(--r-sm)]" style={{ background: "var(--bd-soft)" }}>
                       <div className="h-full rounded-[var(--r-sm)]" style={{ width: `${(b.life / maxLife) * 100}%`, background: b.dot }} />
                     </div>
-                    <span className="w-[88px] whitespace-nowrap text-right text-[12.5px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{fmtKm(b.life)}</span>
+                    <span className="w-[88px] whitespace-nowrap text-right text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{fmtKm(b.life)}</span>
                   </div>
-                  <div className="text-right text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-3)" }}>{b.recaps}</div>
-                  <div className="text-right text-[12.5px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: b.discardRate > 15 ? "var(--ink-red)" : "var(--tx-3)" }}>{b.discardRate}%</div>
+                  <div className="text-right text-[13px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-3)" }}>{b.recaps}</div>
+                  <div className="text-right text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: b.discardRate > 15 ? "var(--ink-red)" : "var(--tx-3)" }}>{b.discardRate}%</div>
                 </div>
               ))}
               </div>
             </div>
-            <div className="flex items-center gap-2 px-6 pb-[18px] pt-3 text-[12px]" style={{ color: "var(--tx-6)" }}>
+            <div className="flex items-center gap-2 px-6 pb-[18px] pt-3 text-[13px]" style={{ color: "var(--tx-6)" }}>
               <span className="inline-flex" style={{ color: "var(--ink-lime)" }}><BoltOutlinedIcon sx={{ fontSize: 15 }} /></span>{brandInsight}
             </div>
           </div>
@@ -492,11 +492,11 @@ const Reportes = () => {
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2" style={{ marginTop: 18, paddingTop: 18, borderTop: "1px solid var(--bd-soft)" }}>
                     <div>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--tx-3)", marginBottom: 6 }}>Desgaste promedio por eje</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tx-3)", marginBottom: 6 }}>Desgaste promedio por eje</div>
                       <CatChart type="bar" data={axleBars} unit="km" />
                     </div>
                     <div>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--tx-3)", marginBottom: 6 }}>Kilometraje por posición</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tx-3)", marginBottom: 6 }}>Kilometraje por posición</div>
                       <PosScatter data={posDots} />
                     </div>
                   </div>

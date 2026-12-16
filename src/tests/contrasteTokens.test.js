@@ -42,6 +42,20 @@ describe('contraste AA de los tokens de texto', () => {
   })
 })
 
+// Patricio pidió más contraste en los textos chicos y tenues (2026-12-15), sin salirse de la
+// paleta: AA (4.5) quedaba justo y en la tablet se leían flojos. Piso nuevo: 6:1 en oscuro y
+// 5.5:1 en claro para toda la rampa que se usa como texto secundario.
+describe('contraste reforzado de los textos secundarios', () => {
+  it.each([['--tx-3'], ['--tx-4'], ['--tx-5'], ['--tx-6']])('tema oscuro: %s llega a 6:1', (nombre) => {
+    const fg = token(oscuro, nombre)
+    for (const bg of [...fondos(oscuro), token(oscuro, '--toast')]) expect(razon(fg, bg)).toBeGreaterThanOrEqual(6)
+  })
+  it.each([['--tx-3'], ['--tx-4'], ['--tx-5'], ['--tx-6']])('tema claro: %s llega a 5.5:1', (nombre) => {
+    const fg = token(claro, nombre)
+    for (const bg of fondos(claro)) expect(razon(fg, bg)).toBeGreaterThanOrEqual(5.5)
+  })
+})
+
 describe('borde de los campos (no texto, WCAG 1.4.11: 3:1)', () => {
   const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8')
   const tok = (bloque, n) => bloque.match(new RegExp(String.raw`--${n}:\s*(#[0-9A-Fa-f]{6})`))[1]
