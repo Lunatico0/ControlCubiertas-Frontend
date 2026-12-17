@@ -1,9 +1,9 @@
 // Botón del sidebar que abre el modal de actualizaciones (solo desktop).
 // Ceñido al diseño: mismo lenguaje que el toggle de tema del sidebar.
-const UpdaterButton = ({ current, bip, onClick }) => (
+const UpdaterButton = ({ current, bip, onClick, compact = true }) => (
   <button
     onClick={onClick}
-    className="relative flex w-full items-center gap-[11px] rounded-[var(--r-md)] px-3 py-[10px]"
+    className={`relative flex w-full items-center rounded-[var(--r-md)] ${compact ? "flex-col gap-[3px] px-0.5 py-[7px] lg:flex-row lg:gap-[11px] lg:px-3 lg:py-[10px]" : "gap-[11px] px-3 py-[10px]"}`}
     style={{ border: "1px solid var(--bd)", background: "var(--elev)", color: "var(--tx-3)" }}
   >
     <span className="relative inline-flex h-5 w-5 flex-none items-center" style={{ color: "var(--ink-lime)" }}>
@@ -19,10 +19,10 @@ const UpdaterButton = ({ current, bip, onClick }) => (
         />
       )}
     </span>
-    <span className="text-[13px] font-medium" style={{ color: "var(--tx-2)" }}>
+    <span className={`font-medium ${compact ? "text-[11px] leading-none tracking-tight lg:text-[13px] lg:leading-normal lg:tracking-normal" : "text-[13px]"}`} style={{ color: "var(--tx-2)" }}>
       Actualizar
     </span>
-    <span className="ml-auto text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
+    <span className={`ml-auto text-[12.5px] ${compact ? "hidden lg:inline" : ""}`} style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>
       v{current}
     </span>
   </button>

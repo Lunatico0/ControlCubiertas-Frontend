@@ -34,7 +34,7 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined"
 //               labels, sin el rail ni el `hidden` de mobile. La operativa, con tres secciones de
 //               uso diario, usa <MobileNav/> y no pasa por aca.
 // Responsive: < 768px el aside no se muestra (la navegacion baja a la barra inferior o al drawer);
-// 768-1023px es un rail de 64px solo con iconos; desde 1024px, completo.
+// 768-1023px es un rail de 80px solo con iconos; desde 1024px, completo.
 const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawer = false }) => {
   const { isDarkMode, toggleTheme } = useTheme()
   const [helpMenu, setHelpMenu] = useState(false) // popover de ayuda en el perfil
@@ -55,7 +55,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
     // pantallas anchas (Reportes, Editor de comprobante) se recortaban SIN scroll: había
     // elementos con right > 768 a los que el usuario no podía llegar de ninguna manera.
     // Colapsado quedan iconos con su `title` como etiqueta accesible.
-    <aside className={`flex flex-none flex-col ${drawer ? "h-full w-64" : "group/rail hidden w-16 md:flex lg:w-64"}`} style={{ background: "var(--sidebar)", borderRight: "1px solid var(--bd-faint)" }}>
+    <aside className={`flex flex-none flex-col ${drawer ? "h-full w-64" : "group/rail hidden w-20 md:flex lg:w-64"}`} style={{ background: "var(--sidebar)", borderRight: "1px solid var(--bd-faint)" }}>
       {/* Zona scrolleable: con el teclado abierto (tablet Android) la ventana se achica y, sin esto,
           los hijos se comprimían y se pisaban con "Actualizar". El perfil queda fijo abajo, afuera. */}
       <div data-sidebar-scroll className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -129,7 +129,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
 
       {/* Updater (solo desktop) + toggle de tema, pegados al fondo */}
       <div className="mt-auto flex shrink-0 flex-col gap-2 px-2 pt-2 pb-3 lg:px-3">
-        {upd.isDesktop && <UpdaterButton current={upd.current} bip={upd.bip} onClick={upd.openModal} />}
+        {upd.isDesktop && <UpdaterButton current={upd.current} bip={upd.bip} onClick={upd.openModal} compact={!drawer} />}
         <button
           onClick={toggleTheme}
           title={isDarkMode ? "Tema oscuro" : "Tema claro"}
