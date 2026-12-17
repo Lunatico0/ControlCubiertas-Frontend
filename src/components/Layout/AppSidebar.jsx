@@ -125,7 +125,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
       </nav>
 
       {/* Contenido opcional debajo del nav (acceso admin / chip de cuenta) */}
-      {belowNav && <div className={drawer ? "shrink-0 px-3" : "hidden shrink-0 px-3 lg:block"}>{belowNav}</div>}
+      {belowNav && <div className={drawer ? "shrink-0 px-3" : "shrink-0 px-2 lg:px-3"}>{belowNav}</div>}
 
       {/* Updater (solo desktop) + toggle de tema, pegados al fondo */}
       <div className="mt-auto flex shrink-0 flex-col gap-2 px-2 pt-2 pb-3 lg:px-3">
