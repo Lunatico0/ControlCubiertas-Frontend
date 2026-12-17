@@ -1,7 +1,7 @@
 {
   "name": "controlcubiertasfront",
   "private": true,
-  "version": "2.5.3",
+  "version": "2.5.4",
   "type": "module",
   "main": "src/app.jsx",
   "scripts": {
