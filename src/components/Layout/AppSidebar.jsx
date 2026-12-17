@@ -56,12 +56,15 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
     // elementos con right > 768 a los que el usuario no podía llegar de ninguna manera.
     // Colapsado quedan iconos con su `title` como etiqueta accesible.
     <aside className={`flex flex-none flex-col ${drawer ? "h-full w-64" : "group/rail hidden w-16 md:flex lg:w-64"}`} style={{ background: "var(--sidebar)", borderRight: "1px solid var(--bd-faint)" }}>
+      {/* Zona scrolleable: con el teclado abierto (tablet Android) la ventana se achica y, sin esto,
+          los hijos se comprimían y se pisaban con "Actualizar". El perfil queda fijo abajo, afuera. */}
+      <div data-sidebar-scroll className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       {/* Logo — completo con el sidebar abierto, sólo la ilustración (la rueda) en el rail.
 
           La visibilidad va en un <span> que ENVUELVE al logo y no en el propio <img>: BrandLogo
           fija `display: block` por style inline, y un style inline le gana a la clase `hidden`
           de Tailwind, así que puestas ahí las dos versiones se veían a la vez. */}
-      <div className={`flex items-center pb-5 pt-[22px] ${drawer ? "px-5" : "justify-center px-2 lg:justify-start lg:px-5"}`}>
+      <div className={`flex shrink-0 items-center pb-5 pt-[22px] ${drawer ? "px-5" : "justify-center px-2 lg:justify-start lg:px-5"}`}>
         {drawer ? (
           <BrandLogo height={65} />
         ) : (
@@ -82,7 +85,7 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
           cursor pointer era su única señal de que se podían tocar.
           El hover cambia fondo y color: la transición ya estaba declarada, pero no había ningún
           estado que animar, así que pasar el mouse por encima no producía absolutamente nada. */}
-      <nav className="flex flex-col gap-1 px-2 pt-2 lg:px-3">
+      <nav className="flex shrink-0 flex-col gap-1 px-2 pt-2 lg:px-3">
         {nav.map((item) => (
           <button
             key={item.key}
@@ -122,10 +125,10 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
       </nav>
 
       {/* Contenido opcional debajo del nav (acceso admin / chip de cuenta) */}
-      {belowNav && <div className={drawer ? "px-3" : "hidden px-3 lg:block"}>{belowNav}</div>}
+      {belowNav && <div className={drawer ? "shrink-0 px-3" : "hidden shrink-0 px-3 lg:block"}>{belowNav}</div>}
 
       {/* Updater (solo desktop) + toggle de tema, pegados al fondo */}
-      <div className="mt-auto flex flex-col gap-2 px-2 pt-2 pb-3 lg:px-3">
+      <div className="mt-auto flex shrink-0 flex-col gap-2 px-2 pt-2 pb-3 lg:px-3">
         {upd.isDesktop && <UpdaterButton current={upd.current} bip={upd.bip} onClick={upd.openModal} />}
         <button
           onClick={toggleTheme}
@@ -143,8 +146,10 @@ const AppSidebar = ({ nav, belowNav, upd, user, help, onLogout, onAccount, drawe
         </button>
       </div>
 
+      </div>
+
       {/* Perfil + ayuda + logout */}
-      <div className={`relative flex gap-[11px] p-3 ${drawer ? "items-center" : "flex-col items-center lg:flex-row"}`} style={{ borderTop: "1px solid var(--bd-faint)" }}>
+      <div className={`relative flex flex-none gap-[11px] p-3 ${drawer ? "items-center" : "flex-col items-center lg:flex-row"}`} style={{ borderTop: "1px solid var(--bd-faint)" }}>
         {/* Con onAccount, avatar y nombre son UN botón (alto táctil 44px mínimo). */}
         {(() => {
           const contenido = (
