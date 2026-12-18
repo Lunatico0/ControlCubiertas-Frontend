@@ -45,6 +45,11 @@ const heatColor = (pct) => (pct >= 70 ? "var(--st-red)" : pct >= 40 ? "var(--st-
 const tint = (c, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
 const fmtKmShort = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${Math.round(n || 0)}`)
 
+// El eje Y reserva su ancho completo y el margen izquierdo NO es negativo: con left:-12 las
+// etiquetas ("140k") se salían del área y salían recortadas (".40k") en la tablet.
+export const Y_AXIS_WIDTH = 52
+export const CHART_MARGIN = { top: 8, right: 12, left: 0 }
+
 // Estilos de chart compartidos (temeados a los tokens).
 const AXIS = { tick: { fill: "var(--tx-6)", fontSize: 12.5, fontFamily: "var(--font-mono)" }, tickLine: false, axisLine: { stroke: "var(--bd)" } }
 const TOOLTIP = {
@@ -88,8 +93,8 @@ const CatChart = ({ type, data, unit, xShort }) => {
       tick={{ fill: "var(--tx-4)", fontSize: 12.5, fontFamily: "var(--font-mono)" }}
       tickFormatter={fmtTick} angle={needAngle ? -25 : 0} textAnchor={needAngle ? "end" : "middle"} height={needAngle ? 58 : 22} />
   )
-  const yAxis = <YAxis {...AXIS} tickFormatter={unit === "km" ? fmtKmShort : undefined} width={44} />
-  const margin = { top: 8, right: 12, left: -12, bottom: needAngle ? 6 : 0 }
+  const yAxis = <YAxis {...AXIS} tickFormatter={unit === "km" ? fmtKmShort : undefined} width={Y_AXIS_WIDTH} />
+  const margin = { ...CHART_MARGIN, bottom: needAngle ? 6 : 0 }
 
   if (type === "line" || type === "area") {
     const Chart = type === "area" ? AreaChart : LineChart

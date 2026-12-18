@@ -19,7 +19,7 @@ import { tituloPantalla } from "@utils/tokens"
 import { mensajeDeError } from "@utils/apiError"
 import { useBreakpoint } from "@hooks/useBreakpoint"
 
-const COLS = "1.15fr 0.85fr 0.75fr 1.35fr 0.9fr 0.75fr"
+const COLS = "minmax(max-content,1.15fr) 0.85fr 0.75fr 1.35fr 0.9fr 0.75fr"
 const LIMIT = 15
 const FILTERS = [
   { label: "Todos", value: "" },
@@ -74,7 +74,9 @@ const toEntry = (c) => ({
 
 const Comprobantes = () => {
   const can = useCan()
-  const { isMobile } = useBreakpoint()
+  // Mobile y tablet vertical (800px de pantalla con sidebar) no tienen lugar para seis columnas:
+  // ahí cada fila es una tarjeta, y los textos largos pasan a otra línea en vez de cortarse con "…".
+  const { isCompact: isMobile } = useBreakpoint()
   const reprint = useReprint()
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
@@ -212,18 +214,18 @@ const Comprobantes = () => {
                 <div key={c.id} className="flex flex-col gap-2.5 px-4 py-3.5" style={{ borderBottom: "1px solid var(--bd-faint)" }}>
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
+                      <div className="whitespace-nowrap text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
                       <div className="text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
                     </div>
                     {badgeTipo}
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12.5px]" style={{ color: "var(--tx-3)" }}>{detalle(c, plateSep)}</span>
+                    <span className="min-w-0 flex-1 break-words text-[12.5px]" style={{ color: "var(--tx-3)" }}>{detalle(c, plateSep)}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="flex flex-none items-center justify-center rounded-full text-[12.5px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
+                    <span className="min-w-0 flex-1 break-words text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
                     <div className="flex flex-none items-center gap-1.5">{acciones}</div>
                   </div>
                 </div>
@@ -233,15 +235,15 @@ const Comprobantes = () => {
             return (
               <div key={c.id} className="grid items-center gap-3 px-5 py-[13px]" style={{ gridTemplateColumns: COLS, borderBottom: "1px solid var(--bd-faint)" }}>
                 <div>
-                  <div className="text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
+                  <div className="whitespace-nowrap text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{c.numero}</div>
                   <div className="text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>{fmtDate(c.fecha)}</div>
                 </div>
                 <div>{badgeTipo}</div>
                 <div className="font-display text-[14px] font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--tx)" }}>{c.cubierta ? `#${c.cubierta.code}` : "—"}</div>
-                <div className="truncate text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c, plateSep)}>{detalle(c, plateSep)}</div>
+                <div className="min-w-0 break-words text-[12.5px]" style={{ color: "var(--tx-3)" }} title={detalle(c, plateSep)}>{detalle(c, plateSep)}</div>
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="flex flex-none items-center justify-center rounded-full text-[12.5px] font-bold" style={{ width: 24, height: 24, background: "var(--bd-strong)", color: "var(--tx-2)", fontFamily: "var(--font-display)" }}>{initialsOf(c)}</span>
-                  <span className="truncate text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
+                  <span className="min-w-0 break-words text-[12.5px]" style={{ color: "var(--tx-2)" }}>{autorDeComprobante(c)}</span>
                 </div>
                 <div className="flex items-center justify-end gap-1.5">{acciones}</div>
               </div>
