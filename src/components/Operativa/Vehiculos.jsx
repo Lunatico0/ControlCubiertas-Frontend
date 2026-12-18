@@ -1,6 +1,7 @@
 import { useState, useMemo, useContext } from "react"
 import ApiContext from "@context/apiContext"
 import { usePersistedState } from "@hooks/usePersistedState"
+import { useCan } from "@hooks/useCan"
 import { useBreakpoint } from "@hooks/useBreakpoint"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded"
@@ -44,6 +45,7 @@ const Vehiculos = () => {
   const tires = data?.tires || []
   const loading = ui?.loading
   const [query, setQuery] = useState("")
+  const can = useCan()
   const [showAlta, setShowAlta] = useState(false)
   const [showConfigEjes, setShowConfigEjes] = useState(false)
   const [fType, setFType] = useState("")
@@ -140,12 +142,12 @@ const Vehiculos = () => {
           inputRef: searchRef,
           onClear: () => setQuery(""),
         }}
-        secondaryAction={pendingAxles > 0 ? (
+        secondaryAction={pendingAxles > 0 && can("vehicles.edit") ? (
           <button onClick={() => setShowConfigEjes(true)} title="Configurar ejes de vehículos migrados" className="inline-flex h-[var(--h-field)] flex-none items-center gap-2 rounded-[var(--r-md)] px-3 text-[13.5px] font-semibold md:px-4" style={{ color: "var(--ink-orange)", background: tint("var(--ink-orange)", 12), border: `1px solid ${tint("var(--ink-orange)", 30)}` }}>
             <ReportProblemOutlinedIcon sx={{ fontSize: 17 }} /> Configurar ejes ({pendingAxles})
           </button>
         ) : null}
-        primaryAction={{ label: "Nuevo vehículo", shortLabel: "Nuevo", onClick: () => setShowAlta(true) }}
+        primaryAction={can("vehicles.create") ? { label: "Nuevo vehículo", shortLabel: "Nuevo", onClick: () => setShowAlta(true) } : undefined}
         viewToggle={{ value: vview === "table" ? "table" : "grid", onChange: setView }}
       >
         {types.length > 1 && (
@@ -260,8 +262,8 @@ const Vehiculos = () => {
         <Paginador {...pag} total={fleet.length} mostrados={pag.currentItems.length} />
       </div>
 
-      {showAlta && <NuevoVehiculo onClose={() => setShowAlta(false)} />}
-      {showConfigEjes && <ConfigurarEjes onClose={() => setShowConfigEjes(false)} />}
+      {showAlta && can("vehicles.create") && <NuevoVehiculo onClose={() => setShowAlta(false)} />}
+      {showConfigEjes && can("vehicles.edit") && <ConfigurarEjes onClose={() => setShowConfigEjes(false)} />}
       {detailVeh && <VehicleDrawer item={detailVeh} onClose={() => irA(rutaDeSeccion("vehiculos") + search)} onNavigate={onNavigate} />}
     </div>
   )

@@ -6,6 +6,7 @@ import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded"
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded"
 import { getCompany, updateCompany, getSummary } from "@api/admin"
+import { useCan } from "@hooks/useCan"
 import { invalidateCompanyCache } from "@api/company"
 import { showToast } from "@utils/toast"
 import Button from "@components/common/Button"
@@ -76,6 +77,10 @@ const PLAN_LABEL = { free: "Gratuito" }
 const STATUS_LABEL = { active: "Activa", suspended: "Suspendida" }
 
 const CompanySettings = () => {
+  const can = useCan()
+  // company.view = solo lectura; company.edit habilita guardar. El resumen (plan) pide reports.view.
+  const soloLectura = !can("company.edit")
+  const verResumen = can("reports.view")
   const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -91,7 +96,7 @@ const CompanySettings = () => {
   const [autoPrint, setAutoPrint] = useState(true) // imprimir el comprobante al confirmar una acción
 
   useEffect(() => {
-    Promise.all([getCompany(), getSummary().catch(() => null)])
+    Promise.all([getCompany(), verResumen ? getSummary().catch(() => null) : Promise.resolve(null)])
       .then(([c, s]) => {
         reset({
           name: c.name || "", cuit: c.cuit || "", phone: c.phone || "",
@@ -107,7 +112,7 @@ const CompanySettings = () => {
       })
       .catch((e) => setError(mensajeDeError(e, "No se pudo cargar la empresa")))
       .finally(() => setLoading(false))
-  }, [reset])
+  }, [reset, verResumen])
 
   // Color efectivo (persistido o automático por posición en la escalera).
   const colorAt = (i) => {
@@ -171,7 +176,8 @@ const CompanySettings = () => {
         <p className="mt-1 text-sm text-(--tx-4)">Datos y preferencias de tu empresa.</p>
       </header>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <fieldset disabled={soloLectura} className="m-0 min-w-0 space-y-6 border-0 p-0">
         {/* Datos generales */}
         <section className={cardClass}>
           <h2 className="mb-4 font-display text-lg font-semibold text-(--tx)" style={{ fontFamily: "var(--font-display)" }}>Datos generales</h2>
@@ -418,11 +424,14 @@ const CompanySettings = () => {
           </section>
         )}
 
-        <div className="flex justify-end">
-          <Button type="submit" variant="lime" disabled={isSubmitting}>
-            {isSubmitting ? "Guardando…" : "Guardar cambios"}
-          </Button>
-        </div>
+        {!soloLectura && (
+          <div className="flex justify-end">
+            <Button type="submit" variant="lime" disabled={isSubmitting}>
+              {isSubmitting ? "Guardando…" : "Guardar cambios"}
+            </Button>
+          </div>
+        )}
+      </fieldset>
       </form>
     </div>
   )

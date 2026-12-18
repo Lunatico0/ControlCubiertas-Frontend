@@ -1,4 +1,5 @@
-import { createContext, useState, useEffect, useCallback, useMemo } from "react"
+import { createContext, useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { useCan } from "@hooks/useCan"
 import { getSuggestedCode } from "@utils/suggestedCode"
 
 // Importar todas las funciones API
@@ -41,6 +42,11 @@ const initialFilters = {
 const STATE_ORDER_FALLBACK = ["Nueva", "1er Recapado", "2do Recapado", "3er Recapado", "A recapar", "Descartada"]
 
 export const ApiProvider = ({ children }) => {
+  // Sin tires.view / vehicles.view el backend contesta 403: no se piden esas listas (si no, la
+  // pantalla arrancaría con un error). Ref para que las cargas sigan siendo callbacks estables.
+  const can = useCan()
+  const canRef = useRef(can)
+  canRef.current = can
   // Estados principales
   const [tires, setTires] = useState([])
   const [vehicles, setVehicles] = useState([])
@@ -111,6 +117,7 @@ export const ApiProvider = ({ children }) => {
   // ========== FUNCIONES DE CARGA DE DATOS ==========
 
   const loadTires = useCallback(async () => {
+    if (!canRef.current("tires.view")) { setLoading(false); return }
     try {
       setLoading(true)
       setError(null)
@@ -126,6 +133,7 @@ export const ApiProvider = ({ children }) => {
   }, [])
 
   const loadVehicles = useCallback(async () => {
+    if (!canRef.current("vehicles.view")) return
     try {
       setError(null)
       const result = await fetchAllVehicles()

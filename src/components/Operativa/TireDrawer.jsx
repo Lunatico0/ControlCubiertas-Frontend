@@ -4,6 +4,8 @@ import { fetchTireById } from "@api/tires"
 import { fetchVehiclePositions } from "@api/vehicles"
 import { useTireAction } from "@hooks/useTireAction"
 import { useReprint } from "@hooks/useReprint"
+import { useCan } from "@hooks/useCan"
+import { TIRE_ACTION_PERMISSION } from "@utils/permissions"
 import { showToast } from "@utils/toast"
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded"
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded"
@@ -136,12 +138,14 @@ const aMonto = (v) => (v === "" || v == null ? undefined : Number(v))
 const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose }) => {
   useStatusCatalog() // el stepper del ciclo de vida y los guards por rol dependen del catálogo
   const { tires, orders, data } = useContext(ApiContext)
+  const can = useCan()
+  const puede = (a) => can(TIRE_ACTION_PERMISSION[a])
   const vehicles = data?.vehicles || []
   const { statuses = [], stockScale = [], discardStatus, recapStatus } = data || {}
 
   const [tire, setTire] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [action, setAction] = useState(initialAction || null) // null | assign | unassign | recap | discard | undo | editHist
+  const [action, setAction] = useState(initialAction && can(TIRE_ACTION_PERMISSION[initialAction]) ? initialAction : null) // null | assign | unassign | recap | discard | undo | editHist
   const [actionEntry, setActionEntry] = useState(null) // entrada del historial sobre la que opera undo/editHist
   const [form, setForm] = useState({})
   const [errors, setErrors] = useState({}) // marcado de campos obligatorios faltantes por acción
@@ -734,13 +738,13 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
 
                 {/* Acciones (estilo Claude Design) */}
                 <div className="mb-7 flex flex-wrap gap-2">
-                  {!tire.vehicle && !["discard", "recap"].includes(metaOf(tire.status).role) && <OpActionBtn type="assign" size={44} onClick={() => openAction("assign")} />}
-                  {tire.vehicle && <OpActionBtn type="unassign" size={44} onClick={() => openAction("unassign")} />}
-                  {metaOf(tire.status).role === "recap" && <OpActionBtn type="recap" size={44} onClick={() => openAction("recap")} />}
-                  {!tire.vehicle && recapStatus && ["initial", "stock"].includes(metaOf(tire.status).role) && <OpActionBtn type="sendRecap" size={44} onClick={() => openAction("sendRecap")} />}
-                  {metaOf(tire.status).role !== "discard" && <OpActionBtn type="edit" size={44} onClick={() => openAction("edit")} />}
-                  {lastReceiptEntry && <OpActionBtn type="print" size={44} onClick={() => reprintAct.execute({ entry: lastReceiptEntry, tire })} disabled={reprintAct.isPrinting} />}
-                  {!tire.vehicle && metaOf(tire.status).role !== "discard" && <OpActionBtn type="discard" size={44} onClick={() => openAction("discard")} />}
+                  {puede("assign") && !tire.vehicle && !["discard", "recap"].includes(metaOf(tire.status).role) && <OpActionBtn type="assign" size={44} onClick={() => openAction("assign")} />}
+                  {puede("unassign") && tire.vehicle && <OpActionBtn type="unassign" size={44} onClick={() => openAction("unassign")} />}
+                  {puede("recap") && metaOf(tire.status).role === "recap" && <OpActionBtn type="recap" size={44} onClick={() => openAction("recap")} />}
+                  {puede("sendRecap") && !tire.vehicle && recapStatus && ["initial", "stock"].includes(metaOf(tire.status).role) && <OpActionBtn type="sendRecap" size={44} onClick={() => openAction("sendRecap")} />}
+                  {puede("edit") && metaOf(tire.status).role !== "discard" && <OpActionBtn type="edit" size={44} onClick={() => openAction("edit")} />}
+                  {can("receipts.reprint") && lastReceiptEntry && <OpActionBtn type="print" size={44} onClick={() => reprintAct.execute({ entry: lastReceiptEntry, tire })} disabled={reprintAct.isPrinting} />}
+                  {puede("discard") && !tire.vehicle && metaOf(tire.status).role !== "discard" && <OpActionBtn type="discard" size={44} onClick={() => openAction("discard")} />}
                 </div>
 
                 {/* Timeline del historial */}
@@ -788,14 +792,14 @@ const TireDrawer = ({ tireId, initialAction, initialAssign, onAssigned, onClose 
                               </div>
                             )}
                             <div className="mt-[10px] flex flex-wrap gap-[6px]">
-                              {h.receiptNumber && <TimelineBtn onClick={() => reprintAct.execute({ entry: h, tire })} disabled={reprintAct.isPrinting} icon={<LocalPrintshopOutlinedIcon sx={{ fontSize: 13 }} />} label="Reimprimir" hover="var(--bd-hover)" />}
-                              {!isCorr && !corregida && <TimelineBtn onClick={() => openEntryAction("editHist", h)} icon={<EditOutlinedIcon sx={{ fontSize: 13 }} />} label="Corregir" hover="var(--ink-blue)" />}
+                              {can("receipts.reprint") && h.receiptNumber && <TimelineBtn onClick={() => reprintAct.execute({ entry: h, tire })} disabled={reprintAct.isPrinting} icon={<LocalPrintshopOutlinedIcon sx={{ fontSize: 13 }} />} label="Reimprimir" hover="var(--bd-hover)" />}
+                              {puede("editHist") && !isCorr && !corregida && <TimelineBtn onClick={() => openEntryAction("editHist", h)} icon={<EditOutlinedIcon sx={{ fontSize: 13 }} />} label="Corregir" hover="var(--ink-blue)" />}
                               {/* Deshacer SOLO en el último movimiento. Fuera de orden, el backend arma la
                                   reversión contra el estado de HOY: deshacer una asignación vieja de una
                                   cubierta ya desmontada creaba una desasignación con fecha de hoy y 0 km,
                                   de un vehículo del que ya no estaba montada. Movimientos que nunca
                                   ocurrieron, en el historial que respalda cada operación. */}
-                              {!corregida && editBaseType(h) !== "Alta" && String(h._id) === String(ultimaEntrada?._id) && (
+                              {puede("undo") && !corregida && editBaseType(h) !== "Alta" && String(h._id) === String(ultimaEntrada?._id) && (
                                 <TimelineBtn onClick={() => openEntryAction("undo", h)} icon={<UndoRoundedIcon sx={{ fontSize: 13 }} />} label="Deshacer" hover="var(--ink-red)" />
                               )}
                             </div>

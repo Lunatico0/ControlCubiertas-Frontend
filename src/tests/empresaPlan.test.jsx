@@ -11,6 +11,7 @@ import { getCompany, updateCompany } from '@api/admin'
 //   A1     desmarcar formatos y guardar tiene que mandar la lista que quedó marcada.
 
 vi.mock('@utils/toast', () => ({ showToast: vi.fn() }))
+vi.mock('@context/AuthContext', () => ({ useAuth: () => ({ user: { name: 'X', permissions: ['company.view', 'company.edit', 'reports.view'] } }) }))
 vi.mock('@api/company', () => ({ invalidateCompanyCache: vi.fn() }))
 vi.mock('@api/admin', () => ({
   getCompany: vi.fn(),

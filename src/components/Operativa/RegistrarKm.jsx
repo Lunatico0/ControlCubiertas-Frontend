@@ -1,6 +1,6 @@
 import { useState, useContext } from "react"
 import ApiContext from "@context/apiContext"
-import { useAuth } from "@context/AuthContext"
+import { useCan } from "@hooks/useCan"
 import { updateVehicleKilometers } from "@api/vehicles"
 import { showToast } from "@utils/toast"
 import Button from "@components/common/Button"
@@ -12,7 +12,8 @@ import MonoLabel from "@components/common/MonoLabel"
 // un round-trip y para que el aviso llegue AL LADO del campo.
 const RegistrarKm = ({ vehicle, onSaved }) => {
   const { utils } = useContext(ApiContext)
-  const { isAdmin } = useAuth()
+  const can = useCan()
+  const puedeBajar = can("vehicles.kmDown")
   const actual = Number(vehicle?.kilometers ?? 0)
   const [km, setKm] = useState(String(actual))
   const [reason, setReason] = useState("")
@@ -24,7 +25,7 @@ const RegistrarKm = ({ vehicle, onSaved }) => {
 
   const submit = async () => {
     if (!Number.isFinite(nuevo) || nuevo < 0) { setErrors({ kilometers: "Ingresá un km válido." }); return }
-    if (baja && !isAdmin) { setErrors({ kilometers: "Solo un administrador puede bajar los km." }); return }
+    if (baja && !puedeBajar) { setErrors({ kilometers: "No tenés permiso para bajar los km." }); return }
     if (baja && !reason.trim()) { setErrors({ reason: "Indicá el motivo de la baja de km." }); return }
     setErrors({})
     setSaving(true)
@@ -56,7 +57,7 @@ const RegistrarKm = ({ vehicle, onSaved }) => {
           error={errors.kilometers || false}
           onChange={(e) => { setKm(e.target.value); setErrors((p) => (p.kilometers ? { ...p, kilometers: false } : p)) }}
         />
-        {baja && isAdmin && (
+        {baja && puedeBajar && (
           <FloatingField
             label="Motivo"
             required

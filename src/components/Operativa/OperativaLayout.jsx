@@ -1,5 +1,7 @@
 import { useState } from "react"
-import { etiquetaDeRol } from "@utils/roles"
+import { etiquetaDePermisos, hasAdminAccess } from "@utils/permissions"
+import { effectivePermissions } from "@constants/permissions"
+import { useCan } from "@hooks/useCan"
 import { useNavigate, useLocation, Outlet } from "react-router-dom"
 import { seccionDeRuta, rutaDeSeccion, rutaDeVehiculo, rutaDeCubierta, queryDesdeIntent } from "@utils/opRoutes"
 import { useTheme } from "@context/ThemeContext"
@@ -41,7 +43,11 @@ const OP_STEPS = [
 
 const OperativaLayout = () => {
   const { isDarkMode } = useTheme()
-  const { user, logout, isAdmin } = useAuth()
+  const { user, logout } = useAuth()
+  const can = useCan()
+  const puedeAdmin = hasAdminAccess(can) // al menos una sección del panel
+  const navPermitido = NAV.filter((item) =>
+    item.key === "cubiertas" ? can("tires.view") : item.key === "vehiculos" ? can("vehicles.view") : can.any("tires.view", "vehicles.view"))
   const upd = useUpdater() // auto-updater (solo desktop): botón sidebar + modal
   useCacheTenantLogo() // cachea el logo del tenant para el splash del desktop (no-op en web)
   const goToRoute = useNavigate()
@@ -69,7 +75,7 @@ const OperativaLayout = () => {
 
   // Perfil y ayuda se comparten entre el sidebar (desktop/tablet) y la barra inferior (mobile):
   // un solo objeto para que las dos navegaciones no se despeguen.
-  const perfil = { name: displayName, roleLabel: etiquetaDeRol(user?.role), initials, avatarBg: "#18B89E", avatarColor: "#04201B" }
+  const perfil = { name: displayName, roleLabel: user ? etiquetaDePermisos(effectivePermissions(user)) : "", initials, avatarBg: "#18B89E", avatarColor: "#04201B" }
   const ayuda = {
     dataTour: "help-btn",
     onStartTour: () => { navigate("inicio"); setTourOpen(true) },
@@ -86,7 +92,7 @@ const OperativaLayout = () => {
     >
       {/* ============ SIDEBAR ============ */}
       <AppSidebar
-        nav={NAV.map((item) => ({
+        nav={navPermitido.map((item) => ({
           key: item.key,
           label: item.label,
           icon: item.icon,
@@ -95,7 +101,7 @@ const OperativaLayout = () => {
           dataTour: item.key === "cubiertas" ? "nav-cubiertas" : item.key === "vehiculos" ? "nav-vehiculos" : undefined,
         }))}
         belowNav={
-          isAdmin ? (
+          puedeAdmin ? (
             <>
               <div className="mx-1 my-2 h-px" style={{ background: "var(--bd-faint)" }} />
               {/* <button> y no <div>: es un control real, tiene que entrar en el orden de
@@ -138,7 +144,7 @@ const OperativaLayout = () => {
         {isMobile && (
           <div className="z-2 flex h-14 flex-none items-center gap-3 px-4" style={{ background: "var(--sidebar)", borderBottom: "1px solid var(--bd-faint)" }}>
             <BrandLogo height={26} />
-            {isAdmin && (
+            {puedeAdmin && (
               <button
                 type="button"
                 onClick={() => goToRoute("/admin")}
@@ -164,7 +170,7 @@ const OperativaLayout = () => {
       {/* Navegación inferior: solo en mobile, donde el sidebar no se renderiza. */}
       {isMobile && (
         <MobileNav
-          items={NAV.map((item) => ({ key: item.key, label: item.label, icon: item.icon, active: active === item.key, onClick: () => navigate(item.key) }))}
+          items={navPermitido.map((item) => ({ key: item.key, label: item.label, icon: item.icon, active: active === item.key, onClick: () => navigate(item.key) }))}
           user={perfil}
           extra={(
             <>
@@ -177,7 +183,7 @@ const OperativaLayout = () => {
                 <span className="inline-flex h-6 w-6 flex-none items-center justify-center" style={{ color: "var(--tx-4)" }}><PersonOutlineOutlinedIcon sx={{ fontSize: 20 }} /></span>
                 Mi cuenta
               </button>
-              {isAdmin && <MobileAdminLink onClick={() => goToRoute("/admin")} />}
+              {puedeAdmin && <MobileAdminLink onClick={() => goToRoute("/admin")} />}
             </>
           )}
           help={ayuda}

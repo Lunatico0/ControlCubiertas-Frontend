@@ -5,8 +5,10 @@ import VehicleDrawer from '@components/Operativa/VehicleDrawer'
 
 // Q4: "Registrar km" en el drawer del vehículo.
 
-const auth = { isAdmin: false }
-vi.mock('@context/AuthContext', () => ({ useAuth: () => ({ user: { name: 'X' }, isAdmin: auth.isAdmin }) }))
+const auth = { kmDown: false }
+vi.mock('@context/AuthContext', () => ({
+  useAuth: () => ({ user: { name: 'X', permissions: auth.kmDown ? ['vehicles.view', 'vehicles.km', 'vehicles.kmDown'] : ['vehicles.view', 'vehicles.km'] } }),
+}))
 vi.mock('@components/Operativa/status', async (orig) => {
   const real = await orig()
   return { ...real, useStatusCatalog: () => [], metaOf: () => ({ role: 'stock', level: 0, color: '#999' }) }
@@ -35,7 +37,7 @@ const registrar = () => fireEvent.click(screen.getByRole('button', { name: /Regi
 describe('Q4 · registrar km', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    auth.isAdmin = false
+    auth.kmDown = false
     fetchVehicleHistory.mockResolvedValue([])
   })
 
@@ -59,16 +61,16 @@ describe('Q4 · registrar km', () => {
     await waitFor(() => expect(fetchVehicleHistory).toHaveBeenCalledTimes(2))
   })
 
-  it('no admin que baja: avisa y NO manda', async () => {
+  it('sin vehicles.kmDown, al bajar: avisa y NO manda', async () => {
     renderDrawer()
     escribir(campoKm(), '900')
     registrar()
-    expect(await screen.findByText('Solo un administrador puede bajar los km.')).toBeInTheDocument()
+    expect(await screen.findByText('No tenés permiso para bajar los km.')).toBeInTheDocument()
     expect(updateVehicleKilometers).not.toHaveBeenCalled()
   })
 
-  it('admin que baja: pide Motivo obligatorio y lo manda', async () => {
-    auth.isAdmin = true
+  it('con vehicles.kmDown, al bajar: pide Motivo obligatorio y lo manda', async () => {
+    auth.kmDown = true
     updateVehicleKilometers.mockResolvedValue({ ...v, kilometers: 900 })
     renderDrawer()
     expect(screen.queryByLabelText(/Motivo/i)).not.toBeInTheDocument()

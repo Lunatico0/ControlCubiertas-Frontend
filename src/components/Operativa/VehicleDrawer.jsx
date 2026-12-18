@@ -11,6 +11,7 @@ import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined
 import EditarVehiculo from "./EditarVehiculo"
 import ConfigurarEjes from "./ConfigurarEjes"
 import RegistrarKm from "./RegistrarKm"
+import { useCan } from "@hooks/useCan"
 import HistorialVehiculo from "./HistorialVehiculo"
 import { formatPlate } from "@utils/plateFormat"
 import { setVehicleService } from "@api/vehicles"
@@ -26,6 +27,7 @@ import MonoLabel from "@components/common/MonoLabel"
 // computado por Vehiculos (v + positions derivadas de axles + cubiertas montadas).
 const VehicleDrawer = ({ item, onClose, onNavigate }) => {
   const { data, utils } = useContext(ApiContext)
+  const can = useCan()
   const [showEdit, setShowEdit] = useState(false)
   const [showReconfig, setShowReconfig] = useState(false)
   // t145: fuera de servicio es un HECHO del vehículo, no una preferencia del dispositivo: si
@@ -102,12 +104,12 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
               pista desde arriba de que existían — y corregir un esquema mal cargado es justo
               lo que se hace apenas se da de alta el vehículo. */}
           <div className="flex flex-none items-center gap-1.5">
-            <button onClick={() => setShowReconfig(true)} title="Reconfigurar ejes" aria-label="Reconfigurar ejes" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
+            {can("vehicles.edit") && <button onClick={() => setShowReconfig(true)} title="Reconfigurar ejes" aria-label="Reconfigurar ejes" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
               <SettingsInputComponentOutlinedIcon sx={{ fontSize: 17 }} />
-            </button>
-            <button onClick={() => setShowEdit(true)} title="Editar datos del vehículo" aria-label="Editar datos del vehículo" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
+            </button>}
+            {can("vehicles.edit") && <button onClick={() => setShowEdit(true)} title="Editar datos del vehículo" aria-label="Editar datos del vehículo" className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-[var(--r-md)]" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx-3)" }}>
               <EditOutlinedIcon sx={{ fontSize: 17 }} />
-            </button>
+            </button>}
             <button onClick={onClose} title="Cerrar" className="rounded-[var(--r-md)] p-1.5 pointer-coarse:p-3" style={{ color: "var(--tx-5)" }}><CloseRoundedIcon sx={{ fontSize: 20 }} /></button>
           </div>
         </div>
@@ -148,11 +150,11 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
                         </div>
                       )}
                     </div>
-                    {p.empty ? (
+                    {p.empty ? (can("tires.mount") ? (
                       <button onClick={() => montar(p)} className="inline-flex h-[34px] pointer-coarse:h-11 flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--ink-lime)" }}>
                         <AddRoundedIcon sx={{ fontSize: 15 }} /> Montar
                       </button>
-                    ) : (
+                    ) : null) : (
                       <button onClick={() => verCubierta(p)} className="inline-flex h-[34px] pointer-coarse:h-11 flex-none items-center gap-1.5 rounded-[var(--r-md)] px-3 text-[12.5px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-2)" }}>
                         Ver <ChevronRightRoundedIcon sx={{ fontSize: 15 }} />
                       </button>
@@ -169,18 +171,18 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
 
           {/* Acciones. Se mantienen acá ADEMÁS de en la cabecera (t146): el que ya scrolleó
               hasta el fondo no tiene que volver arriba, y con rótulo se leen mejor que un ícono. */}
-          <div className="mt-5 flex gap-2.5">
+          {can("vehicles.edit") && <div className="mt-5 flex gap-2.5">
             <button onClick={() => setShowReconfig(true)} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--r-md)] text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx)" }}>
               <SettingsInputComponentOutlinedIcon sx={{ fontSize: 16 }} /> Reconfigurar ejes
             </button>
             <button onClick={() => setShowEdit(true)} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--r-md)] text-[13px] font-semibold" style={{ border: "1px solid var(--bd-strong)", background: "var(--card)", color: "var(--tx)" }}>
               <EditOutlinedIcon sx={{ fontSize: 16 }} /> Editar datos
             </button>
-          </div>
+          </div>}
 
           {/* t145: la salida para el acoplado de temporada y el móvil parado, que si no quedan
               clavados en "PARA HOY" todos los días hasta que la lista deja de creerse. */}
-          <button
+          {can("vehicles.km") && <button
             onClick={toggleServicio}
             disabled={cambiandoServicio}
             className="mt-2.5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--r-md)] text-[13px] font-semibold"
@@ -194,15 +196,15 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
             {fueraDeServicio
               ? <><PlayCircleOutlineRoundedIcon sx={{ fontSize: 17 }} /> Volver al servicio</>
               : <><PauseCircleOutlineRoundedIcon sx={{ fontSize: 17 }} /> Marcar fuera de servicio</>}
-          </button>
-          <div className="mt-1.5 text-center text-[12.5px]" style={{ color: "var(--tx-5)" }}>
+          </button>}
+          {can("vehicles.km") && <div className="mt-1.5 text-center text-[12.5px]" style={{ color: "var(--tx-5)" }}>
             {fueraDeServicio
               ? "No cuenta como pendiente. Las cubiertas montadas siguen montadas."
               : "Un vehículo parado deja de aparecer en los pendientes del día."}
-          </div>
+          </div>}
 
           {/* Q4: registrar km. Al guardar se recarga el historial (entrada nueva de tipo Km). */}
-          <RegistrarKm vehicle={v} onSaved={() => setHistorialKey((k) => k + 1)} />
+          {can("vehicles.km") && <RegistrarKm vehicle={v} onSaved={() => setHistorialKey((k) => k + 1)} />}
 
           {/* Q5: historial del vehículo */}
           <HistorialVehiculo vehicleId={v._id} reloadKey={historialKey} />
@@ -210,7 +212,7 @@ const VehicleDrawer = ({ item, onClose, onNavigate }) => {
       </Drawer>
 
       {/* Editar datos: modal sobre el drawer. Al guardar cierra todo → la lista se refresca. */}
-      {showEdit && <EditarVehiculo vehicle={v} onClose={() => setShowEdit(false)} onSaved={onClose} />}
+      {showEdit && can("vehicles.edit") && <EditarVehiculo vehicle={v} onClose={() => setShowEdit(false)} onSaved={onClose} />}
     </>
   )
 }

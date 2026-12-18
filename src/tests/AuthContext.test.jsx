@@ -8,6 +8,7 @@ vi.mock('@api/auth', () => ({
   loginRequest: vi.fn(),
   changePasswordRequest: vi.fn(),
   refreshRequest: vi.fn(),
+  meRequest: vi.fn().mockResolvedValue(null),
 }))
 // Las caches a nivel módulo tocan otros módulos (empresa, desgaste, catálogo de estados) que
 // no son parte de lo que se prueba acá.
@@ -35,7 +36,7 @@ const montar = () => render(<AuthProvider><Sonda /></AuthProvider>)
 const RESPUESTA_LOGIN = {
   accessToken: 'access-1',
   refreshToken: 'refresh-1',
-  user: { id: 'u1', email: 'admin@qa.test', role: 'tenant-admin', mustChangePassword: false },
+  user: { id: 'u1', email: 'admin@qa.test', role: 'tenant-admin', permissions: ['users.view', 'users.manage', 'users.permissions'], mustChangePassword: false },
 }
 
 describe('AuthContext', () => {

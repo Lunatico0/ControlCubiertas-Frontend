@@ -3,7 +3,8 @@ import { resolve } from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
-import { etiquetaDeRol } from '@utils/roles'
+import { etiquetaDePermisos } from '@utils/permissions'
+import { PERMISSION_TEMPLATES } from '@constants/permissions'
 import NotFound from '@components/NotFound.jsx'
 
 // t121, t148, t149, t151 y t152 de la auditoría.
@@ -20,15 +21,15 @@ import NotFound from '@components/NotFound.jsx'
 
 vi.mock('@context/ThemeContext', () => ({ useTheme: () => ({ isDarkMode: true }) }))
 
-describe('t121 · una sola etiqueta de rol en toda la app', () => {
-  it('el vocabulario es el del panel donde el rol se administra', () => {
-    expect(etiquetaDeRol('tenant-admin')).toBe('Administrador')
-    expect(etiquetaDeRol('operator')).toBe('Operario')
+describe('t121 · una sola etiqueta de permisos en toda la app', () => {
+  it('un set igual a una plantilla muestra su nombre', () => {
+    const t = PERMISSION_TEMPLATES.find((x) => x.key === 'operario')
+    expect(etiquetaDePermisos(t.permissions)).toBe('Operario de taller')
   })
 
-  it('un rol desconocido cae al menos privilegiado, no a un texto crudo', () => {
-    expect(etiquetaDeRol('cualquiera')).toBe('Operario')
-    expect(etiquetaDeRol(undefined)).toBe('Operario')
+  it('un set que no coincide con ninguna plantilla es Personalizado', () => {
+    expect(etiquetaDePermisos(['tires.view'])).toBe('Personalizado')
+    expect(etiquetaDePermisos([])).toBe('Sin nada')
   })
 
   it('ningún shell hardcodea su propia etiqueta', () => {
@@ -38,8 +39,8 @@ describe('t121 · una sola etiqueta de rol en toda la app', () => {
 
     expect(op).not.toMatch(/roleLabel: "Operativo"/)
     expect(admin).not.toMatch(/roleLabel: "Tenant Admin"/)
-    expect(op).toMatch(/etiquetaDeRol\(user\?\.role\)/)
-    expect(admin).toMatch(/etiquetaDeRol\(user\?\.role\)/)
+    expect(op).toMatch(/etiquetaDePermisos\(/)
+    expect(admin).toMatch(/etiquetaDePermisos\(/)
   })
 })
 
