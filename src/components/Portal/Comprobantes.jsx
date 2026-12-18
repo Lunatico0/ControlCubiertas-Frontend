@@ -11,6 +11,7 @@ import { buildReprintData, vehiculoDeComprobante, COMPROBANTES_CSV_HEAD, comprob
 import { formatPlate } from "@utils/plateFormat"
 import { autorDeComprobante, SIN_REGISTRO } from "@utils/historialAutor"
 import { useReprint } from "@hooks/useReprint"
+import { useCan } from "@hooks/useCan"
 import { showToast } from "@utils/toast"
 import { downloadCSV } from "@utils/csv"
 import Pager from "./Pager"
@@ -72,6 +73,7 @@ const toEntry = (c) => ({
 })
 
 const Comprobantes = () => {
+  const can = useCan()
   const { isMobile } = useBreakpoint()
   const reprint = useReprint()
   const [rows, setRows] = useState([])
@@ -188,10 +190,10 @@ const Comprobantes = () => {
             const col = typeColor(c.tipo)
             const acciones = (
               <>
-                <button onClick={() => reprint.execute({ entry: toEntry(c), tire: toTire(c) })} disabled={reprint.isPrinting} title="Reimprimir" aria-label={`Reimprimir comprobante ${c.numero}`}
+                {can("receipts.reprint") && <button onClick={() => reprint.execute({ entry: toEntry(c), tire: toTire(c) })} disabled={reprint.isPrinting} title="Reimprimir" aria-label={`Reimprimir comprobante ${c.numero}`}
                   className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                   <PrintOutlinedIcon sx={{ fontSize: 15 }} />
-                </button>
+                </button>}
                 <button onClick={() => openView(c)} title="Ver" aria-label={`Ver comprobante ${c.numero}`}
                   className="inline-flex h-[var(--h-control)] w-[var(--h-control)] items-center justify-center rounded-[var(--r-sm)] pointer-fine:h-[34px] pointer-fine:w-[34px]" style={{ border: "1px solid var(--bd-strong)", background: "var(--elev)", color: "var(--tx-3)" }}>
                   <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />

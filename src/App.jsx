@@ -8,6 +8,7 @@ import Login from '@components/Auth/Login.jsx'
 import ChangePassword from '@components/Auth/ChangePassword.jsx'
 import Recuperar from '@components/Auth/Recuperar.jsx'
 import RequireAuth from '@components/Auth/RequireAuth.jsx'
+import RequirePermission from '@components/Auth/RequirePermission.jsx'
 import OperativaLayout from '@components/Operativa/OperativaLayout.jsx'
 import Inicio from '@components/Operativa/Inicio.jsx'
 import Cubiertas from '@components/Operativa/Cubiertas.jsx'
@@ -93,14 +94,14 @@ function App() {
               </RequireAuth>
             }
           >
-            <Route index element={<Dashboard />} />
-            <Route path="usuarios" element={<Users />} />
-            <Route path="empresa" element={<CompanySettings />} />
-            <Route path="comprobantes" element={<Comprobantes />} />
-            <Route path="reportes" element={<Reportes />} />
+            <Route index element={<RequirePermission any={["reports.view"]}><Dashboard /></RequirePermission>} />
+            <Route path="usuarios" element={<RequirePermission any={["users.view"]}><Users /></RequirePermission>} />
+            <Route path="empresa" element={<RequirePermission any={["company.view"]}><CompanySettings /></RequirePermission>} />
+            <Route path="comprobantes" element={<RequirePermission any={["receipts.list"]}><Comprobantes /></RequirePermission>} />
+            <Route path="reportes" element={<RequirePermission any={["reports.view"]}><Reportes /></RequirePermission>} />
             <Route path="cuenta" element={<Cuenta />} />
             {/* Editor de comprobante: vista del portal (dentro del shell, con sidebar visible). */}
-            <Route path="comprobante" element={<EditorComprobante />} />
+            <Route path="comprobante" element={<RequirePermission any={["receipts.design"]}><EditorComprobante /></RequirePermission>} />
           </Route>
 
           {/* Guía de uso completa (manual): pantalla propia, se abre desde Ayuda (pestaña nueva). */}
@@ -130,11 +131,13 @@ function App() {
             }
           >
             <Route index element={<Navigate to="/inicio" replace />} />
-            <Route path="inicio" element={<Inicio />} />
-            <Route path="cubiertas" element={<Cubiertas />} />
-            <Route path="cubiertas/:code" element={<Cubiertas />} />
-            <Route path="vehiculos" element={<Vehiculos />} />
-            <Route path="vehiculos/:id" element={<Vehiculos />} />
+            {/* Sin tires.view o vehicles.view la ruta no se ofrece ni se entra por URL: redirige al
+                primer destino permitido. */}
+            <Route path="inicio" element={<RequirePermission any={["tires.view", "vehicles.view"]}><Inicio /></RequirePermission>} />
+            <Route path="cubiertas" element={<RequirePermission any={["tires.view"]}><Cubiertas /></RequirePermission>} />
+            <Route path="cubiertas/:code" element={<RequirePermission any={["tires.view"]}><Cubiertas /></RequirePermission>} />
+            <Route path="vehiculos" element={<RequirePermission any={["vehicles.view"]}><Vehiculos /></RequirePermission>} />
+            <Route path="vehiculos/:id" element={<RequirePermission any={["vehicles.view"]}><Vehiculos /></RequirePermission>} />
             {/* Cuenta del usuario (cambio de contraseña y código de recuperación), cualquier rol. */}
             <Route path="cuenta" element={<Cuenta padded />} />
           </Route>

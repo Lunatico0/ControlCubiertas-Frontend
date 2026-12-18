@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import Cuenta from '@components/Auth/Cuenta'
+import { PERMISSION_TEMPLATES } from '@constants/permissions'
 
 // Pantalla Cuenta: la misma para el admin (dentro de /admin) y para el operario (dentro de la
 // operativa). Datos del usuario, cambio de contraseña y código de recuperación.
@@ -20,25 +21,25 @@ const escribir = (label, valor) => fireEvent.change(screen.getByLabelText(label)
 
 beforeEach(() => {
   vi.clearAllMocks()
-  usuario = { name: 'Ana Pérez', email: 'ana@empresa.com', role: 'operator' }
+  usuario = { name: 'Ana Pérez', email: 'ana@empresa.com', permissions: ['tires.view', 'vehicles.view'] }
   getRecoveryCodeStatus.mockResolvedValue({ hasRecoveryCode: true, createdAt: '2026-12-01T15:00:00.000Z' })
 })
 
 describe('Cuenta · datos', () => {
-  it('muestra nombre, email y rol del usuario', async () => {
+  it('muestra nombre, email y la etiqueta de permisos del usuario', async () => {
     montar()
 
     expect(screen.getByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('ana@empresa.com')).toBeInTheDocument()
-    expect(screen.getByText('Operario')).toBeInTheDocument()
+    expect(screen.getByText('Personalizado')).toBeInTheDocument()
     await screen.findByText(/código de recuperación activo/i)
   })
 
-  it('un admin ve "Administrador"', async () => {
-    usuario = { ...usuario, role: 'tenant-admin' }
+  it('con las llaves de una plantilla, ve el nombre de la plantilla', async () => {
+    usuario = { ...usuario, permissions: PERMISSION_TEMPLATES.find((t) => t.key === 'operario').permissions }
     montar()
 
-    expect(screen.getByText('Administrador')).toBeInTheDocument()
+    expect(screen.getByText('Operario de taller')).toBeInTheDocument()
     await screen.findByText(/código de recuperación activo/i)
   })
 })

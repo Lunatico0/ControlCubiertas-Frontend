@@ -1,12 +1,13 @@
 import { createAPI } from "./client"
 
-// Panel del tenant-admin. baseURL → ${VITE_API_URL}/api/admin (admin-only en el back).
+// Panel de administración. baseURL → ${VITE_API_URL}/api/admin. Cada endpoint exige su permiso en el back.
 const adminClient = createAPI("admin")
 
 // Usuarios del tenant
 export const listUsers = () => adminClient.get("/users").then((r) => r.data)
+// data: { email, name, permissions }. Sin permissions el backend usa la plantilla operario.
 export const createUser = (data) => adminClient.post("/users", data).then((r) => r.data) // → { user, tempPassword }
-// Edita name y/o role de un usuario (el email no se edita). → user actualizado
+// Edita name (users.manage) y/o permissions (users.permissions). El email no se edita. → user actualizado
 export const updateUser = (id, data) => adminClient.patch(`/users/${id}`, data).then((r) => r.data)
 export const setUserStatus = (id, status) =>
   adminClient.patch(`/users/${id}/status`, { status }).then((r) => r.data)

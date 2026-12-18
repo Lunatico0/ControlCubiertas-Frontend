@@ -13,6 +13,7 @@ import Callout from "@components/common/Callout"
 import StatCard from "@components/common/StatCard"
 import { tituloPantalla } from "@utils/tokens"
 import { mensajeDeError } from "@utils/apiError"
+import { useCan } from "@hooks/useCan"
 import {
   ResponsiveContainer, BarChart, Bar, LineChart, Line, AreaChart, Area,
   PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ScatterChart, Scatter,
@@ -270,6 +271,7 @@ const VEH_METRICS = [
 ]
 
 const Reportes = () => {
+  const can = useCan()
   const [range, setRange] = useState("12m")
   const [data, setData] = useState(null)
   const [vehicles, setVehicles] = useState([])
@@ -386,10 +388,10 @@ const Reportes = () => {
         <div className="flex w-full items-center gap-3 sm:ml-auto sm:w-auto">
           <Selector value={range} onChange={setRange} options={RANGES} label="Período del reporte"
             icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>} />
-          <button onClick={exportCSV} className="inline-flex items-center gap-2 rounded-[var(--r-md)] px-[17px] py-[11px] text-sm font-semibold"
+          {can("reports.export") && <button onClick={exportCSV} className="inline-flex items-center gap-2 rounded-[var(--r-md)] px-[17px] py-[11px] text-sm font-semibold"
             style={{ background: "var(--elev)", border: "1px solid var(--bd-strong)", color: "var(--tx-2)" }}>
             <FileDownloadRoundedIcon sx={{ fontSize: 17 }} /> Exportar
-          </button>
+          </button>}
         </div>
       </div>
 

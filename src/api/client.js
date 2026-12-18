@@ -5,6 +5,10 @@ import * as Sentry from '@sentry/react'
 
 const BASE_URL = import.meta.env.VITE_API_URL
 
+// Mismo nombre que escucha AuthContext (duplicado a propósito: importarlo acá sería circular).
+const ES_ME = /\/me$/
+const PERMISSIONS_STALE_EVENT = "cc:permissions-stale"
+
 // Refresh compartido entre TODOS los clients (tires, vehicles, admin, auth): si varios
 // requests dan 401 a la vez, se hace UN solo POST /refresh y todos esperan esa promesa.
 let refreshing = null
@@ -15,6 +19,8 @@ async function refreshAccessToken() {
   // axios crudo (no createAPI) para no pasar por este interceptor ni crear import circular.
   const { data } = await axios.post(`${BASE_URL}/api/auth/refresh`, { refreshToken: rt })
   setTokens({ accessToken: data.accessToken })
+  // Los permisos se leen de la base: tras refrescar pueden haber cambiado.
+  window.dispatchEvent(new Event(PERMISSIONS_STALE_EVENT))
   return data.accessToken
 }
 
@@ -85,6 +91,13 @@ export const createAPI = (path) => {
         return Promise.reject(new Error(msg))
       }
 
+      // Usuario desactivado o borrado con el token todavía vivo: igual que TENANT_INACTIVE.
+      if (error.response?.data?.code === "USER_INACTIVE") {
+        const msg = error.response.data.message || "Tu usuario ya no está activo."
+        forceLogout(msg)
+        return Promise.reject(new Error(msg))
+      }
+
       if (error.response?.data?.code === "PASSWORD_CHANGE_REQUIRED") {
         const msg = error.response.data.message || "Tenés que cambiar tu contraseña antes de seguir."
         goToChangePassword()
@@ -125,6 +138,11 @@ export const createAPI = (path) => {
       const err = new Error(message)
       if (data?.field) err.field = data.field
       if (status) err.status = status
+      if (data?.code) err.code = data.code
+      // 403 de permiso: la UI no se rompe (el caller muestra el message), y los permisos
+      // guardados están viejos, así que AuthContext vuelve a pedir /me. Sin bucle: el propio /me
+      // no dispara el evento.
+      if (data?.code === "FORBIDDEN" && !ES_ME.test(url)) window.dispatchEvent(new Event(PERMISSIONS_STALE_EVENT))
 
       // Los 5xx y los errores de red son fallas reales: van a Sentry con el detalle técnico
       // completo, que es justamente lo que NO se le muestra al operario. Los 4xx no: son

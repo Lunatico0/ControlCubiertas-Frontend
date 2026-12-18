@@ -6,24 +6,28 @@ import { neutralBtn, primaryBtn } from "@components/dialog/overlayTokens"
 import Callout from "@components/common/Callout"
 import FloatingField from "@components/common/FloatingField"
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"
-import { createUser, updateUser } from "../../api/admin"
+import { createUser, updateUser } from "@api/admin"
 import { mensajeDeError } from "@utils/apiError"
+import { useCan } from "@hooks/useCan"
+import { KEY_PERMISSION, PERMISSION_TEMPLATES, effectivePermissions } from "@constants/permissions"
+import PermissionEditor from "./PermissionEditor"
 
-// Roles como cards seleccionables (ceñido al diseño Panel Admin). Los títulos siguen la
-// nomenclatura del resto del panel (Operario / Administrador); la descripción es la del diseño.
-const ROLES = [
-  { value: "operator", title: "Operario", desc: "Usa la app día a día" },
-  { value: "tenant-admin", title: "Administrador", desc: "Todo + este panel" },
-]
+const PLANTILLA_POR_DEFECTO = PERMISSION_TEMPLATES.find((t) => t.key === "operario").permissions
 
-// Alta / edición de usuario del tenant (modal propio, ceñido a Panel Admin.dc.html).
+// Alta / edición de usuario del tenant (modal propio).
 // - SIN `user`: alta. Devuelve { user, tempPassword } vía onCreated (la temporal se muestra UNA vez).
-// - CON `user`: edición de name + role. El email es el identificador → NO se edita (readonly).
-//   Devuelve el usuario actualizado vía onSaved. El guard de auto-degradación se valida en backend.
-// El shell (overlay + card + header + X + portal + Escape) lo aporta <Modal/>.
-const UserForm = ({ user, onClose, onCreated, onSaved }) => {
+// - CON `user`: edición. El email es el identificador, no se edita.
+// Los tildes los ve y los edita solo quien tiene users.permissions. Con solo users.manage el alta
+// sale con la plantilla operario (sin editor) y la edición cambia solo el nombre.
+// Las reglas de la llave (siempre queda alguien con ella, nadie se la saca a sí mismo, solo se da
+// lo que se tiene) las hace cumplir el backend: acá se muestra su mensaje ante un 400.
+// `isSelf`: el usuario editado es quien está logueado (la llave queda bloqueada).
+// `soleKeyHolder`: es la única persona activa con la llave.
+const UserForm = ({ user, isSelf = false, soleKeyHolder = false, onClose, onCreated, onSaved }) => {
   const isEdit = Boolean(user)
-  const [role, setRole] = useState(isEdit ? user.role : "operator")
+  const can = useCan()
+  const editaPermisos = can(KEY_PERMISSION)
+  const [permissions, setPermissions] = useState(() => (isEdit ? effectivePermissions(user) : PLANTILLA_POR_DEFECTO))
   const {
     register,
     handleSubmit,
@@ -33,10 +37,12 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
   const onSubmit = async (data) => {
     try {
       if (isEdit) {
-        const updated = await updateUser(user._id, { name: data.name, role })
+        const body = { name: data.name }
+        if (editaPermisos) body.permissions = permissions
+        const updated = await updateUser(user._id, body)
         onSaved(updated)
       } else {
-        const result = await createUser({ email: data.email, name: data.name, role })
+        const result = await createUser({ email: data.email, name: data.name, permissions })
         onCreated(result)
       }
       onClose()
@@ -44,8 +50,6 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
       showToast("error", mensajeDeError(err, (isEdit ? "No se pudo actualizar el usuario" : "No se pudo crear el usuario")))
     }
   }
-
-  const labelCls = "mb-[7px] block text-[12.5px] font-semibold"
 
   // El pie usa los MISMOS botones que los diálogos de DialogHost (overlayTokens): antes Cancelar
   // media 43px con radio 9 y el primario 40px con radio 10, pegados uno al lado del otro.
@@ -68,6 +72,8 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
       onSubmit={handleSubmit(onSubmit)}
       footer={footer}
       bodyClassName="flex flex-col gap-[15px] p-[22px]"
+      maxWidth={editaPermisos ? 760 : undefined}
+      bodyStyle={editaPermisos ? { maxHeight: "68vh", overflowY: "auto" } : undefined}
     >
       <FloatingField
         label="Email"
@@ -81,28 +87,23 @@ const UserForm = ({ user, onClose, onCreated, onSaved }) => {
 
       <FloatingField label="Nombre" type="text" autoComplete="off" {...register("name")} />
 
-      <div>
-        <span className={labelCls} style={{ color: "var(--tx-4)" }}>Rol</span>
-        <div className="flex gap-2.5">
-          {ROLES.map((r) => {
-            const on = role === r.value
-            return (
-              <button
-                type="button"
-                key={r.value}
-                onClick={() => setRole(r.value)}
-                className="flex-1 rounded-[var(--r-md)] px-[13px] py-3 text-left transition-colors"
-                style={{ border: `1.5px solid ${on ? "var(--ink-lime)" : "var(--bd-strong)"}`, background: on ? "rgba(196,237,43,.08)" : "var(--input)" }}
-              >
-                <div className="text-[13.5px] font-semibold" style={{ color: on ? "var(--ink-lime)" : "var(--tx)" }}>{r.title}</div>
-                <div className="mt-0.5 text-[12.5px]" style={{ color: on ? "var(--tx-4)" : "var(--tx-5)" }}>{r.desc}</div>
-              </button>
-            )
-          })}
-        </div>
-      </div>
+      {editaPermisos && (
+        <>
+          {soleKeyHolder && (
+            <Callout Icon={InfoOutlinedIcon} tone="var(--ink-orange)" className="">
+              Es la única persona activa que puede dar permisos. Si le quitás la llave el sistema no te lo va a dejar: primero tiene que haber otra.
+            </Callout>
+          )}
+          <PermissionEditor
+            value={permissions}
+            onChange={setPermissions}
+            actorCan={can}
+            lockedKeys={isSelf ? [KEY_PERMISSION] : []}
+          />
+        </>
+      )}
 
-      {/* Nota de contraseña temporal — solo en alta */}
+      {/* Nota de contraseña temporal, solo en alta */}
       {!isEdit && (
         // Ámbar: el design system no tiene var ámbar, se conserva el hex del diseño como tono.
         <Callout Icon={InfoOutlinedIcon} tone="var(--ink-orange)" className="">

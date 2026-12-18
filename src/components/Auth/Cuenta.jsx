@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form"
 import { useAuth } from "@context/AuthContext"
 import { getRecoveryCodeStatus, regenerateRecoveryCodeRequest } from "@api/auth"
 import { mensajeDeError } from "@utils/apiError"
-import { etiquetaDeRol } from "@utils/roles"
+import { etiquetaDePermisos } from "@utils/permissions"
+import { effectivePermissions } from "@constants/permissions"
 import { formatDateOnly } from "@utils/date"
 import { showToast } from "@utils/toast"
 import { tituloPantalla } from "@utils/tokens"
@@ -173,7 +174,7 @@ const Cuenta = ({ padded = false }) => {
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {dato("NOMBRE", name)}
               {dato("EMAIL", user?.email)}
-              {dato("ROL", etiquetaDeRol(user?.role))}
+              {dato("PERMISOS", user ? etiquetaDePermisos(effectivePermissions(user)) : "")}
             </dl>
           </Tarjeta>
 

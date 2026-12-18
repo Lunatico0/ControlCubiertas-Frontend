@@ -6,7 +6,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"
 // Guía del ADMINISTRADOR (rediseño Claude Design "Guia Admin.dc.html"). Página propia
 // (ruta /admin/guia). Comparte el shell con la guía operativa (GuiaShell).
 const TOC = [
-  { num: "1", label: "Acceso y roles", href: "#acceso" },
+  { num: "1", label: "Acceso y permisos", href: "#acceso" },
   { num: "2", label: "Resumen", href: "#resumen" },
   { num: "3", label: "Usuarios", href: "#usuarios" },
   { num: "4", label: "Empresa y estados", href: "#empresa" },
@@ -15,31 +15,31 @@ const TOC = [
   { num: "7", label: "Preguntas frecuentes", href: "#faq" },
 ]
 const FAQS = [
-  { q: "¿Cómo agrego a alguien del equipo?", a: "En Usuarios → Crear usuario. Cargás nombre, email y rol; se le envía una contraseña temporal que deberá cambiar en su primer ingreso." },
+  { q: "¿Cómo agrego a alguien del equipo?", a: "En Usuarios → Crear usuario. Cargás nombre y email, y elegís una plantilla de permisos para tildar lo que puede hacer; se le genera una contraseña temporal que deberá cambiar en su primer ingreso." },
   { q: "Quiero permitir un recapado más", a: "En Empresa → Estados de stock, subí “Recapados permitidos” con el control +. Se agrega un estado intermedio al ciclo automáticamente." },
   { q: "¿Dónde cambio el pie o el prefijo del comprobante?", a: "En el Editor de comprobante. Toda la configuración del comprobante impreso vive ahí, con vista previa en vivo — ya no está en la sección Empresa." },
-  { q: "No puedo desactivarme", a: "Si sos el único admin activo, el sistema lo impide para no dejar la empresa sin administrador. Designá a otro admin primero y luego podrás desactivarte." },
+  { q: "No puedo desactivarme", a: "Si sos la única persona activa que puede dar permisos, el sistema lo impide para no dejar la empresa sin quien los administre. Dale ese permiso a otra persona primero y luego podrás desactivarte." },
 ]
 
 const GuiaAdmin = () => (
   <GuiaShell
     sidebarTitle="GUÍA DEL ADMIN"
-    badge="SOLO TENANT-ADMIN"
+    badge="SEGÚN TUS PERMISOS"
     eyebrow="MANUAL DEL ADMINISTRADOR"
     title="Administrar tu empresa en TireOps"
-    intro="El panel de administración es donde configurás tu organización: el equipo que accede, el ciclo de estados de las cubiertas, el diseño del comprobante impreso y el histórico de comprobantes. Solo lo ven los usuarios con rol tenant-admin."
+    intro="El panel de administración es donde configurás tu organización: el equipo que accede, el ciclo de estados de las cubiertas, el diseño del comprobante impreso y el histórico de comprobantes. Cada sección aparece solo si tu usuario tiene el permiso correspondiente."
     toc={TOC}
     backTo="/admin"
     backLabel="Volver al panel"
     footer="TireOps · Guía del administrador"
   >
-    <H2 id="acceso">1 · Acceso y roles</H2>
-    <P>Hay dos roles en TireOps:</P>
+    <H2 id="acceso">1 · Acceso y permisos</H2>
+    <P>Cada persona tiene sus propios permisos, que se tildan uno por uno (o se arrancan desde una plantilla):</P>
     <UL>
-      <li><B>Tenant-admin:</B> además de operar, accede a este panel para gestionar equipo y configuración.</li>
-      <li><B>Operativo:</B> usa la app del día a día (cubiertas, vehículos, comprobantes). No ve el panel de administración.</li>
+      <li><B>Panel de administración:</B> aparece si tenés al menos un permiso de reportes, usuarios, empresa o comprobantes. Cada sección se ve solo con el suyo.</li>
+      <li><B>Operación:</B> las acciones del día a día (alta, montar, recapar, dar de baja, cargar km) se ofrecen solo a quien tiene el permiso.</li>
     </UL>
-    <Callout Icon={CheckCircleOutlinedIcon} tone="var(--ink-lime)"><B>Primer ingreso:</B> el alta del admin llega con una contraseña temporal. Al entrar por primera vez se te pide cambiarla antes de continuar.</Callout>
+    <Callout Icon={CheckCircleOutlinedIcon} tone="var(--ink-lime)"><B>Primer ingreso:</B> el alta llega con una contraseña temporal. Al entrar por primera vez se te pide cambiarla antes de continuar.</Callout>
 
     <H2 id="resumen">2 · Resumen (panorama)</H2>
     <P>La pantalla de inicio del panel muestra el estado general de la flota: totales de cubiertas por ubicación (en circulación, en depósito), cantidad de vehículos, la distribución por estado del ciclo y señales de atención (por ejemplo, cubiertas a recapar o vehículos sin cubiertas). Es solo lectura: un vistazo rápido para decidir dónde actuar.</P>
@@ -47,11 +47,11 @@ const GuiaAdmin = () => (
     <H2 id="usuarios">3 · Usuarios</H2>
     <P>Gestionás quién accede a TireOps dentro de tu empresa.</P>
     <UL>
-      <li><B>Crear usuario:</B> nombre, email y rol. Se le envía una contraseña temporal para su primer ingreso.</li>
-      <li><B>Editar / cambiar rol:</B> ajustás datos o pasás a alguien de operativo a admin y viceversa.</li>
+      <li><B>Crear usuario:</B> nombre, email y permisos. Se le genera una contraseña temporal para su primer ingreso.</li>
+      <li><B>Editar permisos:</B> ajustás el nombre y los tildes. La lista muestra “Igual a: plantilla” o “Personalizado”.</li>
       <li><B>Desactivar:</B> corta el acceso sin borrar el historial. Pide confirmación.</li>
     </UL>
-    <Callout Icon={WarningOutlinedIcon} tone="var(--ink-orange)">Si sos el <B>único administrador</B>, no podés desactivarte a vos mismo: siempre debe quedar al menos un admin activo. Primero designá a otro admin.</Callout>
+    <Callout Icon={WarningOutlinedIcon} tone="var(--ink-orange)">Si sos la <B>única persona con el permiso de dar permisos</B>, no podés quitártelo: siempre debe quedar al menos una activa. Primero dáselo a otra persona.</Callout>
 
     <H2 id="empresa">4 · Empresa y ciclo de estados</H2>
     <P>Acá viven los <B>datos de la organización</B> (nombre, CUIT, dirección, teléfono) y el <B>ciclo de estados</B> de las cubiertas.</P>

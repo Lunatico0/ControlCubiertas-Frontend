@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react"
-import { etiquetaDeRol } from "@utils/roles"
+import { etiquetaDePermisos, adminSections } from "@utils/permissions"
+import { effectivePermissions } from "@constants/permissions"
+import { useCan } from "@hooks/useCan"
 import { useNavigate, useLocation, Outlet } from "react-router-dom"
 import { useAuth } from "@context/AuthContext"
 import { useTheme } from "@context/ThemeContext"
-import { getCompany } from "@api/admin"
+import { getCompanyCached } from "@api/company"
 import { useCacheTenantLogo } from "@hooks/useCacheTenantLogo"
 import { useUpdater } from "@hooks/useUpdater"
 import { useBreakpoint } from "@hooks/useBreakpoint"
@@ -25,20 +27,24 @@ import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined"
 // operación. Cada sección entra por <Outlet/>. "Comprobantes" (histórico) es un hito
 // aparte → queda como "próximamente" hasta que exista su vista. Cuenta es un ítem más del nav
 // (así también se ve en el rail de tablet y en el drawer del celular).
-const NAV = [
-  { to: "/admin", end: true, label: "Resumen", Icon: HomeOutlinedIcon },
-  { to: "/admin/reportes", label: "Reportes", Icon: InsightsOutlinedIcon, tour: "a-reportes" },
-  { to: "/admin/usuarios", label: "Usuarios", Icon: GroupOutlinedIcon, tour: "a-usuarios" },
-  { to: "/admin/empresa", label: "Empresa", Icon: ApartmentOutlinedIcon, tour: "a-empresa" },
-  { to: "/admin/comprobantes", label: "Comprobantes", Icon: ReceiptLongOutlinedIcon, tour: "a-comprobantes" },
-  { to: "/admin/comprobante", label: "Editor de comprobante", Icon: EditOutlinedIcon, tour: "a-editor" },
-  { to: "/admin/cuenta", label: "Cuenta", Icon: PersonOutlineOutlinedIcon },
-]
+// Las secciones salen de adminSections(can) (@utils/permissions): cada una aparece solo con su
+// permiso. Acá se les agrega el ícono y el data-tour.
+const SECTION_UI = {
+  resumen: { Icon: HomeOutlinedIcon },
+  reportes: { Icon: InsightsOutlinedIcon, tour: "a-reportes" },
+  usuarios: { Icon: GroupOutlinedIcon, tour: "a-usuarios" },
+  empresa: { Icon: ApartmentOutlinedIcon, tour: "a-empresa" },
+  comprobantes: { Icon: ReceiptLongOutlinedIcon, tour: "a-comprobantes" },
+  editor: { Icon: EditOutlinedIcon, tour: "a-editor" },
+}
+const CUENTA = { to: "/admin/cuenta", label: "Cuenta", Icon: PersonOutlineOutlinedIcon }
+// Permiso de la sección que presenta cada paso del tour (los pasos sin data-tour de sección van siempre).
+const STEP_PERM = { "a-usuarios": "users.view", "a-reportes": "reports.view", "a-empresa": "company.view", "a-comprobantes": "receipts.list", "a-editor": "receipts.design" }
 
 // Pasos del tour del panel admin. screen = pantalla (ruta); sel = data-tour del elemento.
 const ADMIN_STEPS = [
   { screen: "resumen", sel: null, place: "center", title: "Panel de administración", body: "Un recorrido corto por la administración de tu empresa. Podés salir cuando quieras y volver desde el botón de ayuda." },
-  { screen: "resumen", sel: "a-usuarios", place: "right", title: "Usuarios", body: "Das de alta a tu equipo, definís su rol (admin u operativo) y activás o desactivás accesos. El único admin no puede desactivarse a sí mismo." },
+  { screen: "resumen", sel: "a-usuarios", place: "right", title: "Usuarios", body: "Das de alta a tu equipo, definís qué puede hacer cada uno con sus permisos y activás o desactivás accesos. Siempre tiene que quedar alguien que pueda dar permisos." },
   { screen: "reportes", sel: "a-reportes", place: "right", title: "Reportes", body: "Trazabilidad y rendimiento por kilometraje: ranking de marcas por vida útil, km por etapa del ciclo y tasa de descarte. La base para decidir qué comprar." },
   { screen: "empresa", sel: "a-empresa", place: "right", title: "Empresa", body: "Los datos de la organización y el ciclo de estados de las cubiertas: nombre y color de cada estado y cuántos recapados se permiten antes de descartar." },
   { screen: "comprobantes", sel: "a-comprobantes", place: "right", title: "Comprobantes", body: "El histórico de todos los comprobantes emitidos por cada movimiento. Podés buscar, filtrar por tipo, reimprimir y exportar a CSV." },
@@ -58,6 +64,7 @@ const screenOf = (path) =>
 
 const AdminLayout = () => {
   const { user, logout } = useAuth()
+  const can = useCan()
   useCacheTenantLogo() // cachea el logo del tenant para el splash del desktop (no-op en web)
   const { isDarkMode } = useTheme()
   const upd = useUpdater() // auto-updater (solo desktop): botón sidebar + modal
@@ -67,7 +74,7 @@ const AdminLayout = () => {
   const [tourOpen, setTourOpen] = useState(false) // guía interactiva del admin (tour)
 
   useEffect(() => {
-    getCompany().then((c) => setCompanyName(c?.name || "")).catch(() => {})
+    getCompanyCached().then((c) => setCompanyName(c?.name || "")).catch(() => {})
   }, [])
 
   const displayName = user?.name || user?.email?.split("@")[0] || "admin"
@@ -81,7 +88,7 @@ const AdminLayout = () => {
 
   // Navegación, perfil y ayuda se declaran UNA vez: el sidebar fijo (desktop/tablet) y el drawer
   // (mobile) montan el mismo AppSidebar con los mismos datos, así no pueden desincronizarse.
-  const itemsNav = NAV.map(({ to, label, Icon, tour }) => ({
+  const itemsNav = [...adminSections(can).map((s) => ({ ...s, ...SECTION_UI[s.key] })), CUENTA].map(({ to, label, Icon, tour }) => ({
     key: to,
     label,
     icon: <Icon sx={{ fontSize: 19 }} />,
@@ -89,7 +96,7 @@ const AdminLayout = () => {
     onClick: () => navigate(to),
     dataTour: tour,
   }))
-  const perfil = { name: displayName, roleLabel: etiquetaDeRol(user?.role), initials, avatarBg: "var(--ink-lime)", avatarColor: "var(--bg)" }
+  const perfil = { name: displayName, roleLabel: user ? etiquetaDePermisos(effectivePermissions(user)) : "", initials, avatarBg: "var(--ink-lime)", avatarColor: "var(--bg)" }
   const ayuda = { dataTour: "a-help", onStartTour: () => { navigate("/admin"); setTourOpen(true) }, guideHref: "/admin/guia", guideLabel: "Guía del administrador", guideSubtitle: "Manual detallado · pestaña nueva" }
 
   return (
@@ -170,7 +177,7 @@ const AdminLayout = () => {
         </div>
       </main>
 
-      {tourOpen && <OpTour steps={ADMIN_STEPS} active={screenOf(location.pathname)} onNavigate={(s) => navigate(SCREEN_ROUTE[s] || "/admin")} onClose={() => setTourOpen(false)} />}
+      {tourOpen && <OpTour steps={ADMIN_STEPS.filter((s) => !STEP_PERM[s.sel] || can(STEP_PERM[s.sel]))} active={screenOf(location.pathname)} onNavigate={(s) => navigate(SCREEN_ROUTE[s] || "/admin")} onClose={() => setTourOpen(false)} />}
     </div>
   )
 }

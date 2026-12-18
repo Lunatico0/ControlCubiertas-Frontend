@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useContext } from "react"
 import ApiContext from "@context/apiContext"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
 import { usePersistedState } from "@hooks/usePersistedState"
+import { useCan } from "@hooks/useCan"
 import { useBreakpoint } from "@hooks/useBreakpoint"
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded"
@@ -77,6 +78,7 @@ const Cubiertas = () => {
   const [tab, setTab] = useState("todas")
   const [view, setView] = usePersistedState("op_tireview", "grid")
   const [pendingAction, setPendingAction] = useState(null)
+  const can = useCan()
   const [showAlta, setShowAlta] = useState(false)
   const [assignTo, setAssignTo] = useState(null) // montaje dirigido desde una posición de vehículo: { vehicleId, mobile, position }
   const [sortBy, setSortBy] = useState("code")
@@ -206,7 +208,7 @@ const Cubiertas = () => {
           inputRef: searchRef,
           onClear: () => setQuery(""),
         }}
-        primaryAction={{ label: "Alta de cubierta", shortLabel: "Alta", onClick: () => setShowAlta(true), tour: "cub-alta" }}
+        primaryAction={can("tires.create") ? { label: "Alta de cubierta", shortLabel: "Alta", onClick: () => setShowAlta(true), tour: "cub-alta" } : undefined}
         viewToggle={{ value: view, onChange: setView, tour: "cub-viewtoggle" }}
       >
         {/* Tabs en UNA fila con scroll horizontal en mobile (envueltos ocupaban cinco filas a 390px).
@@ -330,9 +332,9 @@ const Cubiertas = () => {
                     <Row label="Actualizada" value={fmtDate(t.updatedAt)} mono />
                   </div>
                   <div className="flex border-t pt-[11px]" style={{ borderColor: "var(--bd-soft)", gap: "clamp(5px, 2.5cqi, 8px)", containerType: "inline-size" }} onClick={(e) => e.stopPropagation()}>
-                    {!t.vehicle && !["discard", "recap"].includes(metaOf(t.status).role) && <OpActionBtn type="assign" full onClick={openDrawer(t._id, "assign")} />}
-                    {t.vehicle && <OpActionBtn type="unassign" full onClick={openDrawer(t._id, "unassign")} />}
-                    {metaOf(t.status).role === "recap" && <OpActionBtn type="recap" full onClick={openDrawer(t._id, "recap")} />}
+                    {can("tires.mount") && !t.vehicle && !["discard", "recap"].includes(metaOf(t.status).role) && <OpActionBtn type="assign" full onClick={openDrawer(t._id, "assign")} />}
+                    {can("tires.mount") && t.vehicle && <OpActionBtn type="unassign" full onClick={openDrawer(t._id, "unassign")} />}
+                    {can("tires.recap") && metaOf(t.status).role === "recap" && <OpActionBtn type="recap" full onClick={openDrawer(t._id, "recap")} />}
                     <OpActionBtn type="view" square onClick={openDrawer(t._id)} />
                   </div>
                 </div>
@@ -377,10 +379,10 @@ const Cubiertas = () => {
                   <div className="text-right text-[13px] font-semibold" style={{ fontFamily: "var(--font-mono)", color: "var(--tx)" }}>{fmtKm(t.kilometers)}</div>
                   <div className="text-right text-[12.5px]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-5)" }}>{fmtDate(t.updatedAt)}</div>
                   <div className="flex items-center justify-end gap-1.5">
-                    {!t.vehicle && !["discard", "recap"].includes(metaOf(t.status).role) && <OpActionBtn type="assign" square size={36} onClick={openDrawer(t._id, "assign")} />}
-                    {t.vehicle && <OpActionBtn type="unassign" square size={36} onClick={openDrawer(t._id, "unassign")} />}
-                    {metaOf(t.status).role === "recap" && <OpActionBtn type="recap" square size={36} onClick={openDrawer(t._id, "recap")} />}
-                    {!t.vehicle && metaOf(t.status).role !== "discard" && <OpActionBtn type="discard" square size={36} onClick={openDrawer(t._id, "discard")} />}
+                    {can("tires.mount") && !t.vehicle && !["discard", "recap"].includes(metaOf(t.status).role) && <OpActionBtn type="assign" square size={36} onClick={openDrawer(t._id, "assign")} />}
+                    {can("tires.mount") && t.vehicle && <OpActionBtn type="unassign" square size={36} onClick={openDrawer(t._id, "unassign")} />}
+                    {can("tires.recap") && metaOf(t.status).role === "recap" && <OpActionBtn type="recap" square size={36} onClick={openDrawer(t._id, "recap")} />}
+                    {can("tires.discard") && !t.vehicle && metaOf(t.status).role !== "discard" && <OpActionBtn type="discard" square size={36} onClick={openDrawer(t._id, "discard")} />}
                     <OpActionBtn type="view" square size={36} onClick={openDrawer(t._id)} />
                   </div>
                 </div>
@@ -406,7 +408,7 @@ const Cubiertas = () => {
           onClose={closeDrawer}
         />
       )}
-      {showAlta && <AltaDrawer onClose={() => setShowAlta(false)} />}
+      {showAlta && can("tires.create") && <AltaDrawer onClose={() => setShowAlta(false)} />}
     </div>
   )
 }

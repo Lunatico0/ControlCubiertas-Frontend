@@ -2,6 +2,7 @@ import { useState, useContext, useEffect, useMemo } from "react"
 import ApiContext from "@context/apiContext"
 import { useAuth } from "@context/AuthContext"
 import { useHotkeyFocus } from "@hooks/useHotkeyFocus"
+import { useCan } from "@hooks/useCan"
 import { useBreakpoint } from "@hooks/useBreakpoint"
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded"
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
@@ -38,6 +39,8 @@ const Inicio = () => {
   const { data, ui } = useContext(ApiContext)
   const loading = ui?.loading
   const { user } = useAuth()
+  const can = useCan()
+  const verCubiertas = can("tires.view")
   const tires = data?.tires || []
   const vehicles = data?.vehicles || []
   const [q, setQ] = useState("")
@@ -145,10 +148,10 @@ const Inicio = () => {
   }
 
   const TILES = [
-    { key: "alta", title: "Alta de cubierta", sub: "Registrar una nueva", icon: <AddRoundedIcon />, primary: true, onClick: () => onNavigate("cubiertas", { alta: true }) },
-    { key: "buscar", title: "Buscar cubierta", sub: "Ver el inventario", icon: <TripOriginOutlinedIcon />, accent: "var(--ink-lime)", onClick: () => onNavigate("cubiertas") },
-    { key: "asignar", title: "Asignar a vehículo", sub: "Montar una cubierta", icon: <LocalShippingOutlinedIcon />, accent: "var(--ink-blue)", onClick: () => onNavigate("cubiertas", { tab: "disponibles" }) }, // t147: el que va a montar quiere las montables, no el depósito entero
-  ]
+    can("tires.create") && { key: "alta", title: "Alta de cubierta", sub: "Registrar una nueva", icon: <AddRoundedIcon />, primary: true, onClick: () => onNavigate("cubiertas", { alta: true }) },
+    verCubiertas && { key: "buscar", title: "Buscar cubierta", sub: "Ver el inventario", icon: <TripOriginOutlinedIcon />, accent: "var(--ink-lime)", onClick: () => onNavigate("cubiertas") },
+    verCubiertas && can("tires.mount") && { key: "asignar", title: "Asignar a vehículo", sub: "Montar una cubierta", icon: <LocalShippingOutlinedIcon />, accent: "var(--ink-blue)", onClick: () => onNavigate("cubiertas", { tab: "disponibles" }) }, // t147: el que va a montar quiere las montables, no el depósito entero
+  ].filter(Boolean)
 
   const ACCESS = [
     { label: "En depósito", count: counts.stock, icon: <Inventory2OutlinedIcon />, accent: "var(--ink-lime)", tab: "stock" },
@@ -170,7 +173,7 @@ const Inicio = () => {
       </p>
 
       {/* Buscador grande */}
-      <div data-tour="inicio-search" className="relative mt-[26px]">
+      {verCubiertas && <div data-tour="inicio-search" className="relative mt-[26px]">
         <span className="absolute left-5 top-1/2 -translate-y-1/2" style={{ color: "var(--tx-7)" }}>
           <SearchRoundedIcon sx={{ fontSize: 22 }} />
         </span>
@@ -230,7 +233,7 @@ const Inicio = () => {
             )}
           </ul>
         )}
-      </div>
+      </div>}
 
       {/* Tiles de acción. En mobile apilados: a 390px tres columnas dejan cada tile en ~110px y el título parte en tres líneas. La acción primaria queda primera. */}
       <div className="mt-[26px] grid grid-cols-1 gap-[14px] sm:grid-cols-3">
@@ -295,8 +298,8 @@ const Inicio = () => {
       )}
 
       {/* Accesos rápidos por estado */}
-      <div className="mb-3 mt-[30px] text-[12.5px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>
-      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3">
+      {verCubiertas && <div className="mb-3 mt-[30px] text-[12.5px] tracking-[.08em]" style={{ fontFamily: "var(--font-mono)", color: "var(--tx-6)" }}>ACCESO RÁPIDO</div>}
+      {verCubiertas && <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-3">
         {ACCESS.map((a) => (
           <button
             key={a.tab}
@@ -316,7 +319,7 @@ const Inicio = () => {
             </span>
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }
