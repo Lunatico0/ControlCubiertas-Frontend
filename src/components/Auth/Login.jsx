@@ -45,6 +45,10 @@ const BAD = "var(--ink-red)"
 // La versión anterior prometía que lo cargado "no se guarda en la base, queda solo en este
 // equipo": eso describía un sandbox en el navegador que nunca existió.
 
+// Cuentas públicas de la demo (el recuadro ya las muestra). La clave es la misma para las dos.
+const DEMO_ADMIN = { email: "admin@andescargo.com", pwd: "tireops" }
+const DEMO_OPERARIO = { email: "operario@andescargo.com", pwd: "tireops" }
+
 const Login = () => {
   const { login, isAuthenticated, mustChangePassword } = useAuth()
   const { isDarkMode } = useTheme()
@@ -78,18 +82,20 @@ const Login = () => {
 
   if (isAuthenticated) return <Navigate to={mustChangePassword ? "/cambiar-password" : from} replace />
 
-  const doLogin = async () => {
+  // `creds` es el acceso de un click de la demo: entra directo, sin pasar por los campos.
+  const doLogin = async (creds) => {
     const e = {}
-    const em = email.trim().toLowerCase()
+    const em = (creds?.email ?? email).trim().toLowerCase()
+    const clave = creds?.pwd ?? pwd
     if (!em) e.email = "Ingresá tu email."
     else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) e.email = "Ese email no parece válido."
-    if (!pwd) e.pwd = "Ingresá tu contraseña."
+    if (!clave) e.pwd = "Ingresá tu contraseña."
     if (Object.keys(e).length) { setErr(e); return }
     // Limpiar el mensaje de cierre forzado: el usuario ya lo vio y va a reintentar.
     try { sessionStorage.removeItem("cc_logout_msg") } catch { /* noop */ }
     setErr({}); setCredErr(""); setLogoutMsg(""); setLoggingIn(true)
     try {
-      const user = await login(em, pwd)
+      const user = await login(em, clave)
       navigate(user.mustChangePassword ? "/cambiar-password" : from, { replace: true })
     } catch (error) {
       setCredErr(error?.message || "Email o contraseña incorrectos. Revisá los datos e intentá de nuevo.")
@@ -173,7 +179,7 @@ const Login = () => {
                   </div>
                 </div>
 
-                <button onClick={doLogin} disabled={loggingIn} style={{ width: "100%", height: 50, border: "none", background: LIME_FILL, color: "var(--brand-ink)", borderRadius: "var(--r-lg)", fontSize: 15, fontWeight: 700, fontFamily: "var(--font-sans)", cursor: loggingIn ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 4, opacity: loggingIn ? 0.75 : 1 }}>
+                <button onClick={() => doLogin()} disabled={loggingIn} style={{ width: "100%", height: 50, border: "none", background: LIME_FILL, color: "var(--brand-ink)", borderRadius: "var(--r-lg)", fontSize: 15, fontWeight: 700, fontFamily: "var(--font-sans)", cursor: loggingIn ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 4, opacity: loggingIn ? 0.75 : 1 }}>
                   {loggingIn && <span className="animate-spin" style={{ width: 17, height: 17, borderRadius: "50%", border: "2.5px solid color-mix(in srgb, var(--brand-ink) 25%, transparent)", borderTopColor: "var(--brand-ink)" }} />}
                   {loggingIn ? "Ingresando…" : "Ingresar"}
                 </button>
@@ -187,6 +193,19 @@ const Login = () => {
                       <Pill size="tag" style={{ color: "var(--ink-purple)", background: "color-mix(in srgb, var(--ink-purple) 16%, transparent)", marginRight: 8 }}>DEMO · ANDES CARGO</Pill>
                       admin@andescargo.com / operario@andescargo.com · contraseña:{" "}
                       <span style={{ fontFamily: "var(--font-mono)", color: "var(--tx-3)" }}>tireops</span>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                      {[["Entrar como administrador", DEMO_ADMIN], ["Entrar como operario", DEMO_OPERARIO]].map(([texto, cuenta]) => (
+                        <button
+                          key={texto}
+                          type="button"
+                          disabled={loggingIn}
+                          onClick={() => doLogin(cuenta)}
+                          style={{ flex: "1 1 150px", minHeight: 44, padding: "0 12px", border: "1px solid var(--bd-strong)", background: "transparent", color: LIME_TEXTO, borderRadius: "var(--r-md)", fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: loggingIn ? "default" : "pointer", opacity: loggingIn ? 0.75 : 1 }}
+                        >
+                          {texto}
+                        </button>
+                      ))}
                     </div>
                     <div style={{ marginTop: 9 }}>
                       Entorno de prueba: al ingresar se crea una <b style={{ color: "var(--tx-3)" }}>copia privada</b> de los datos de Andes Cargo, sólo para vos. Lo que cargues no lo ve nadie más y se borra a las <b style={{ color: "var(--tx-3)" }}>48 horas</b>.
