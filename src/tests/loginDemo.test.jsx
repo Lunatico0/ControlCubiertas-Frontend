@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Login from '@components/Auth/Login'
@@ -19,7 +20,8 @@ import Login from '@components/Auth/Login'
 //    el browser. Lo que sí se construyó es un tenant efímero por visitante: una copia privada
 //    en el servidor, con el backend real, que se borra a las 48 hs. La leyenda dice eso.
 
-vi.mock('@context/AuthContext', () => ({ useAuth: () => ({ login: vi.fn(), isAuthenticated: false }) }))
+const loginMock = vi.hoisted(() => vi.fn())
+vi.mock('@context/AuthContext', () => ({ useAuth: () => ({ login: loginMock, isAuthenticated: false }) }))
 vi.mock('@context/ThemeContext', () => ({ useTheme: () => ({ isDarkMode: true }) }))
 
 const renderLogin = () => render(<MemoryRouter><Login /></MemoryRouter>)
@@ -29,6 +31,7 @@ const renderLogin = () => render(<MemoryRouter><Login /></MemoryRouter>)
 const llegarDesdeLaLanding = () => window.history.replaceState({}, '', '/login?demo=1')
 
 beforeEach(() => {
+  loginMock.mockReset()
   sessionStorage.clear()
   window.history.replaceState({}, '', '/login')
   vi.resetModules()
@@ -105,4 +108,35 @@ describe('recuadro demo · encendido y llegando desde la landing', () => {
 
     expect(caja).not.toHaveTextContent(/se restauran/i)
   })
+})
+
+describe('recuadro demo · acceso con un click', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_DEMO_LOGIN', 'true')
+    llegarDesdeLaLanding()
+    loginMock.mockResolvedValue({ mustChangePassword: false })
+  })
+
+  it('el botón de administrador ingresa con la cuenta admin de la demo, sin tipear nada', async () => {
+    renderLogin()
+    await userEvent.click(screen.getByRole('button', { name: /entrar como administrador/i }))
+
+    await waitFor(() => expect(loginMock).toHaveBeenCalledWith('admin@andescargo.com', 'tireops'))
+  })
+
+  it('el botón de operario ingresa con la cuenta operario de la demo', async () => {
+    renderLogin()
+    await userEvent.click(screen.getByRole('button', { name: /entrar como operario/i }))
+
+    await waitFor(() => expect(loginMock).toHaveBeenCalledWith('operario@andescargo.com', 'tireops'))
+  })
+
+  it('si la demo está llena, muestra el mensaje del servidor', async () => {
+    loginMock.mockRejectedValue(new Error('La demo tiene mucha demanda en este momento.'))
+    renderLogin()
+    await userEvent.click(screen.getByRole('button', { name: /entrar como administrador/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/mucha demanda/i)
+  })
+
 })
